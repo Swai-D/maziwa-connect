@@ -1,0 +1,97 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useActionState, useEffect, useState } from "react";
+import { login, type LoginState } from "../login/actions";
+import { initials } from "@/lib/ui/format";
+
+type Locked = { name: string; email: string; next?: string };
+
+/** Shown after the screen is locked (idle for 15 minutes, or "Lock screen" in the user menu).
+ *  The person only types the password; "Not you?" goes to the normal sign-in. */
+export default function LockScreen() {
+  const router = useRouter();
+  const [user, setUser] = useState<Locked | null>(null);
+
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem("mc.lock.user");
+      const parsed = raw ? (JSON.parse(raw) as Locked) : null;
+      if (parsed?.email && parsed?.name) setUser(parsed);
+      else router.replace("/login");
+    } catch {
+      router.replace("/login");
+    }
+  }, [router]);
+
+  if (!user) return null;
+
+  return (
+    <div className="login-bg d-flex align-items-center justify-content-center min-vh-100 p-3">
+      <div className="card" style={{ width: "100%", maxWidth: 400 }}>
+        <div className="card-body p-4">
+          <div className="text-center mb-4">
+            <h5 className="mb-1">Screen locked</h5>
+            <p className="text-muted mb-3">Enter your password to continue.</p>
+            <div
+              className="rounded-circle d-inline-flex align-items-center justify-content-center bg-primary-subtle text-primary fw-semibold"
+              style={{ width: 80, height: 80, fontSize: 26 }}
+            >
+              {initials(user.name)}
+            </div>
+            <h5 className="font-size-15 mt-3 mb-1">{user.name}</h5>
+            <small className="text-muted">{user.email}</small>
+          </div>
+          {/* The email is fixed to the locked user; the field is hidden and pre-filled. */}
+          <LockedLogin user={user} />
+          <div className="mt-4 text-center">
+            <span className="text-muted">Not you? </span>
+            <Link
+              href="/login"
+              className="text-primary fw-semibold"
+              onClick={() => {
+                try {
+                  sessionStorage.removeItem("mc.lock.user");
+                } catch {}
+              }}
+            >
+              Sign in as another user
+            </Link>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function LockedLogin({ user }: { user: Locked }) {
+  const [state, action, pending] = useActionState<LoginState, FormData>(login, {});
+  const [typed, setTyped] = useState(false);
+  return (
+    <form action={action} onSubmit={() => setTyped(false)} noValidate>
+      <input type="hidden" name="email" value={user.email} />
+      {user.next && <input type="hidden" name="next" value={user.next} />}
+      <div className="form-floating mb-3">
+        <input
+          id="lock-pw"
+          name="password"
+          type="password"
+          className="form-control"
+          placeholder="Password"
+          autoComplete="current-password"
+          autoFocus
+          required
+          onChange={() => setTyped(true)}
+        />
+        <label htmlFor="lock-pw">Password</label>
+      </div>
+      <div className="text-danger small mb-2" role="alert" aria-live="polite">
+        {typed ? undefined : state.error}
+      </div>
+      <button type="submit" className="btn btn-primary w-100" disabled={pending}>
+        {pending ? "Unlocking…" : "Unlock"}
+      </button>
+    </form>
+  );
+}

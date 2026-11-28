@@ -6,6 +6,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { DUMMY_HASH, verifyPassword } from "@/lib/auth/password";
 import { homeFor } from "@/lib/auth/permissions";
+import { safeNext } from "@/lib/auth/redirect";
 import { clearFailures, isLimited, recordFailure } from "@/lib/auth/rate-limit";
 import { SESSION_COOKIE, SESSION_TTL_SECONDS, signSession } from "@/lib/auth/session";
 
@@ -42,6 +43,7 @@ export async function login(_prev: LoginState, form: FormData): Promise<LoginSta
     organizationId: user.organizationId,
     centerId: user.centerId,
     name: user.name,
+    email: user.email,
     role: user.role,
   });
   const jar = await cookies();
@@ -56,11 +58,18 @@ export async function login(_prev: LoginState, form: FormData): Promise<LoginSta
     data: { organizationId: user.organizationId, actorId: user.id, action: "LOGIN", entity: "User", entityId: user.id },
   });
 
-  redirect(homeFor(user.role));
+  redirect(safeNext(form.get("next"), user.role) ?? homeFor(user.role));
 }
 
 export async function logout(): Promise<void> {
   const jar = await cookies();
   jar.delete(SESSION_COOKIE);
   redirect("/login");
+}
+
+/** Lock the screen: drop the session cookie; the lock page asks for the password again. */
+export async function lockSession(): Promise<void> {
+  const jar = await cookies();
+  jar.delete(SESSION_COOKIE);
+  redirect("/lock");
 }

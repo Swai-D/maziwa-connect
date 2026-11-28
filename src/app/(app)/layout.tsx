@@ -7,7 +7,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   const session = await requireSession();
   const nav = navFor(session.role).map(({ href, label, icon }) => ({ href, label, icon }));
   return (
-    <AppShell nav={nav} userName={session.name} roleLabel={ROLE_LABELS[session.role]}>
+    <AppShell nav={nav} userName={session.name} userEmail={session.email} roleLabel={ROLE_LABELS[session.role]}>
       {children}
     </AppShell>
   );

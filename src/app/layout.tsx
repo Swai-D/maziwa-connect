@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { FeedbackProvider } from "@/components/ui/Feedback";
 
 export const metadata: Metadata = {
   title: "Maziwa Connect",
@@ -15,8 +16,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <link href="/assets/css/bootstrap.min.css" rel="stylesheet" />
         <link href="/assets/css/icons.min.css" rel="stylesheet" />
         <link href="/assets/css/app.min.css" rel="stylesheet" />
+        <link href="/assets/css/theme.css" rel="stylesheet" />
       </head>
-      <body data-topbar="dark">{children}</body>
+      <body data-topbar="dark" data-sidebar-size="sm">
+        <FeedbackProvider>{children}</FeedbackProvider>
+      </body>
     </html>
   );
 }

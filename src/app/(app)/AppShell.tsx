@@ -2,104 +2,139 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
-import { logout } from "../login/actions";
+import { useEffect, type ReactNode } from "react";
+import { logout, lockSession } from "../login/actions";
+import { useDropdown } from "@/components/ui/useDropdown";
+import { initials } from "@/lib/ui/format";
+import IdleLock, { rememberUser } from "./IdleLock";
+import NavSearch from "./NavSearch";
 
 export type ShellNavItem = { href: string; label: string; icon: string };
+export type NotificationItem = { id: string; text: string; href: string; when: string; unread: boolean };
+
+function Logo() {
+  return (
+    <>
+      <span className="logo-sm">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/assets/images/logo-sm.svg" alt="" height={30} />
+      </span>
+      <span className="logo-lg">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/assets/images/logo-sm.svg" alt="" height={24} /> <span className="logo-txt">Maziwa Connect</span>
+      </span>
+    </>
+  );
+}
 
 export default function AppShell({
   nav,
   userName,
+  userEmail,
   roleLabel,
+  notifications = [],
   children,
 }: {
   nav: ShellNavItem[];
   userName: string;
+  userEmail: string;
   roleLabel: string;
+  notifications?: NotificationItem[];
   children: ReactNode;
 }) {
   const pathname = usePathname();
-  const [menuOpen, setMenuOpen] = useState(false);
+  const user = useDropdown();
+  const bell = useDropdown();
+  const unread = notifications.filter((n) => n.unread).length;
 
-  // Close the mobile sidebar and the user menu after navigating.
+  // After every navigation: close the mobile menu and fold the sidebar back to the icon rail.
   useEffect(() => {
     document.body.classList.remove("sidebar-enable");
-    setMenuOpen(false);
+    document.body.setAttribute("data-sidebar-size", "sm");
+    user.setOpen(false);
+    bell.setOpen(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
 
   function toggleSidebar() {
     const body = document.body;
     body.classList.toggle("sidebar-enable");
     if (window.innerWidth >= 992) {
-      body.setAttribute(
-        "data-sidebar-size",
-        body.getAttribute("data-sidebar-size") === "sm" ? "lg" : "sm",
-      );
+      body.setAttribute("data-sidebar-size", body.getAttribute("data-sidebar-size") === "sm" ? "lg" : "sm");
     }
   }
 
   return (
     <div id="layout-wrapper">
+      <IdleLock user={{ name: userName, email: userEmail }} />
       <header id="page-topbar">
         <div className="navbar-header">
           <div className="d-flex">
             <div className="navbar-brand-box">
               <Link href="/" className="logo logo-dark">
-                <span className="logo-sm">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/assets/images/logo-sm.svg" alt="" height={30} />
-                </span>
-                <span className="logo-lg">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/assets/images/logo-sm.svg" alt="" height={24} />{" "}
-                  <span className="logo-txt">Maziwa</span>
-                </span>
+                <Logo />
               </Link>
               <Link href="/" className="logo logo-light">
-                <span className="logo-sm">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/assets/images/logo-sm.svg" alt="" height={30} />
-                </span>
-                <span className="logo-lg">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/assets/images/logo-sm.svg" alt="" height={24} />{" "}
-                  <span className="logo-txt">Maziwa</span>
-                </span>
+                <Logo />
               </Link>
             </div>
-            <button
-              type="button"
-              className="btn btn-sm px-3 font-size-16 header-item"
-              onClick={toggleSidebar}
-              aria-label="Toggle menu"
-            >
+            <button type="button" className="btn btn-sm px-3 font-size-16 header-item" onClick={toggleSidebar} aria-label="Toggle menu">
               <i className="bx bx-menu" />
             </button>
+            <NavSearch nav={nav} />
           </div>
 
-          <div className="d-flex">
-            <div className={`dropdown d-inline-block ${menuOpen ? "show" : ""}`}>
-              <button
-                type="button"
-                className="btn header-item bg-light-subtle border-start border-end"
-                onClick={() => setMenuOpen((o) => !o)}
-                aria-expanded={menuOpen}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  className="rounded-circle header-profile-user"
-                  src="/assets/images/users/avatar-1.jpg"
-                  alt=""
-                />
-                <span className="d-none d-xl-inline-block ms-1 fw-medium">{userName}</span>
-                <i className="mdi mdi-chevron-down d-none d-xl-inline-block" />
+          <div className="d-flex align-items-center">
+            <div ref={bell.ref} className={`dropdown d-inline-block ${bell.open ? "show" : ""}`}>
+              <button type="button" className="btn header-item position-relative" title="Notifications" aria-label="Notifications" aria-expanded={bell.open} onClick={() => bell.setOpen((o) => !o)}>
+                <i className="bx bx-bell font-size-22" />
+                {unread > 0 && (
+                  <span className="badge bg-danger rounded-pill position-absolute" style={{ top: 14, right: 6, fontSize: 10 }}>
+                    {unread}
+                  </span>
+                )}
               </button>
-              <div className={`dropdown-menu dropdown-menu-end ${menuOpen ? "show" : ""}`}>
-                <span className="dropdown-item-text text-muted font-size-12">{roleLabel}</span>
+              <div className={`dropdown-menu dropdown-menu-end notif-menu ${bell.open ? "show" : ""}`} style={{ minWidth: 330 }}>
+                <h6 className="dropdown-header d-flex justify-content-between align-items-center">
+                  Notifications {unread > 0 && <span className="badge bg-primary-subtle text-primary">{unread}</span>}
+                </h6>
+                <div style={{ maxHeight: 360, overflow: "auto" }}>
+                  {notifications.length ? (
+                    notifications.map((n) => (
+                      <Link key={n.id} href={n.href} className={`dropdown-item${n.unread ? " notif-unread" : ""}`}>
+                        <div>{n.text}</div>
+                        <small className="text-muted">{n.when}</small>
+                      </Link>
+                    ))
+                  ) : (
+                    <div className="px-3 py-2 text-muted small">No notifications yet.</div>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div ref={user.ref} className={`dropdown d-inline-block ${user.open ? "show" : ""}`}>
+              <button type="button" className="btn header-item bg-light-subtle border-start border-end d-flex align-items-center" aria-expanded={user.open} onClick={() => user.setOpen((o) => !o)}>
+                <span className="header-profile-user hdr-avatar rounded-circle d-inline-flex align-items-center justify-content-center flex-shrink-0" aria-hidden="true">
+                  {initials(userName)}
+                </span>
+                <span className="d-none d-xl-inline-block ms-2 fw-medium">{userName}</span>
+                <i className="mdi mdi-chevron-down d-none d-xl-inline-block ms-1" />
+              </button>
+              <div className={`dropdown-menu dropdown-menu-end ${user.open ? "show" : ""}`}>
+                <span className="dropdown-item-text text-muted">{roleLabel}</span>
+                <form
+                  action={lockSession}
+                  onSubmit={() => rememberUser({ name: userName, email: userEmail }, pathname)}
+                >
+                  <button type="submit" className="dropdown-item">
+                    <i className="mdi mdi-lock font-size-16 align-middle me-1" /> Lock screen
+                  </button>
+                </form>
                 <div className="dropdown-divider" />
                 <form action={logout}>
                   <button type="submit" className="dropdown-item">
-                    <i className="mdi mdi-logout font-size-16 align-middle me-1" /> Logout
+                    <i className="mdi mdi-logout font-size-16 align-middle me-1" /> Sign out
                   </button>
                 </form>
               </div>
@@ -136,7 +171,10 @@ export default function AppShell({
         <footer className="footer">
           <div className="container-fluid">
             <div className="row">
-              <div className="col-sm-6">© {new Date().getFullYear()} Maziwa Connect</div>
+              <div className="col-sm-6">© {new Date().getFullYear()} Maziwa Connect.</div>
+              <div className="col-sm-6">
+                <div className="text-sm-end d-none d-sm-block">Milk collection and payments</div>
+              </div>
             </div>
           </div>
         </footer>
