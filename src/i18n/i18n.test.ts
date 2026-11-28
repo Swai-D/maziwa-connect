@@ -8,7 +8,7 @@ const sw = flatten(dictionaries.sw);
 const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
 
 // Words that are the same in both languages on purpose.
-const SAME_ON_PURPOSE = new Set(["nav.sms", "footer.copyright", "dashboard.litresUnit"]);
+const SAME_ON_PURPOSE = new Set(["nav.sms", "footer.copyright", "dashboard.litresUnit", "grading.param.ph"]);
 
 describe("dictionaries", () => {
   it("English and Swahili have exactly the same keys", () => {

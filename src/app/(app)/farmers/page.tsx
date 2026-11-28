@@ -7,7 +7,7 @@ import { formatPhone } from "@/lib/phone";
 import { Avatar, EmptyState } from "@/components/ui/Display";
 import PageTitle from "../PageTitle";
 import FarmerModal from "./FarmerModal";
-import FarmersPager from "./FarmersPager";
+import UrlPager from "@/components/ui/UrlPager";
 
 export async function generateMetadata() {
   const { t } = await getT();
@@ -81,7 +81,7 @@ export default async function FarmersPage({ searchParams }: { searchParams: Prom
                   </table>
                 </div>
               )}
-              <FarmersPager page={page} size={PAGE_SIZE} total={data.total} q={q} />
+              <UrlPager path="/farmers" page={page} size={PAGE_SIZE} total={data.total} q={q} />
             </>
           )}
         </div>
