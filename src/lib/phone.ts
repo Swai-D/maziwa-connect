@@ -19,3 +19,8 @@ export function maskAccount(account: string): string {
   const digits = account.replace(/\s/g, "");
   return digits.length <= 4 ? "••••" : `••••${digits.slice(-4)}`;
 }
+
+/** 255712345678 -> 255*****678. For logs: enough to tell numbers apart, not enough to call anyone. */
+export function maskPhone(p: string): string {
+  return p.length > 6 ? `${p.slice(0, 3)}${"*".repeat(p.length - 6)}${p.slice(-3)}` : "***";
+}

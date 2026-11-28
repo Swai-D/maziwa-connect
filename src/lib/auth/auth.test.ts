@@ -83,6 +83,8 @@ describe("permissions", () => {
     expect(canAccess("BANK_OFFICER", "farmers")).toBe(false);
     expect(canAccess("BANK_OFFICER", "payments")).toBe(true);
     expect(canAccess("ADMIN", "settings")).toBe(true);
+    expect(canAccess("ADMIN", "logs")).toBe(true);
+    for (const role of ["OPERATOR", "CENTER_MANAGER", "BANK_OFFICER"] as Role[]) expect(canAccess(role, "logs")).toBe(false);
     for (const role of ["OPERATOR", "CENTER_MANAGER", "BANK_OFFICER"] as Role[]) {
       expect(canAccess(role, "settings")).toBe(false);
     }

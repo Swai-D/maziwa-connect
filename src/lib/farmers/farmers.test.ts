@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { randomBytes } from "node:crypto";
 import { decrypt, encrypt } from "@/lib/crypto";
-import { formatPhone, maskAccount, normalizeTzPhone } from "@/lib/phone";
+import { formatPhone, maskAccount, maskPhone, normalizeTzPhone } from "@/lib/phone";
 import { formatNumber } from "@/lib/sequence";
 import { diffFields } from "@/lib/audit";
 import { validateFarmer } from "./schema";
@@ -22,6 +22,8 @@ describe("phone", () => {
     expect(formatPhone("255712345678")).toBe("+255 712 345 678");
     expect(maskAccount("0150 1234 5678")).toBe("••••5678");
     expect(maskAccount("12")).toBe("••••");
+    expect(maskPhone("255712345678")).toBe("255******678");
+    expect(maskPhone("12")).toBe("***");
   });
 });
 

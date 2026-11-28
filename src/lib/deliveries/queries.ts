@@ -118,7 +118,10 @@ export type DeliveryDetail = {
   assessment: Assessment[];
   limiting: string[];
   profile: { name: string; version: number; rules: GradingRules } | null;
-  events: { id: string; toStatus: string; createdAt: Date }[];
+  recordedById: string;
+  approvedBy: string | null;
+  approvedAt: Date | null;
+  events: { id: string; toStatus: string; createdAt: Date; actor: string | null; note: string | null }[];
 };
 
 export async function getDelivery(session: Session, id: string): Promise<DeliveryDetail | null> {
@@ -128,11 +131,16 @@ export async function getDelivery(session: Session, id: string): Promise<Deliver
       include: {
         farmer: { select: { id: true, fullName: true, code: true } },
         recordedBy: { select: { name: true } },
+        approvedBy: { select: { name: true } },
         gradingProfile: true,
-        events: { orderBy: { createdAt: "asc" }, select: { id: true, toStatus: true, createdAt: true } },
+        events: { orderBy: { createdAt: "asc" }, select: { id: true, toStatus: true, createdAt: true, actorId: true, note: true } },
       },
     });
     if (!d) return null;
+    const events = d.events as { id: string; toStatus: string; createdAt: Date; actorId: string | null; note: string | null }[];
+    const actorIds = [...new Set(events.map((e) => e.actorId).filter((x): x is string => !!x && x !== "system"))];
+    const users = actorIds.length ? ((await db.user.findMany({ where: { id: { in: actorIds } }, select: { id: true, name: true } })) as { id: string; name: string }[]) : [];
+    const names = new Map(users.map((u) => [u.id, u.name]));
     const m = (d.measurements ?? {}) as { readings?: Readings; assessment?: Assessment[]; limiting?: string[] };
     let profile: DeliveryDetail["profile"] = null;
     if (d.gradingProfile) {
@@ -158,10 +166,55 @@ export async function getDelivery(session: Session, id: string): Promise<Deliver
       assessment: m.assessment ?? [],
       limiting: m.limiting ?? [],
       profile,
-      events: d.events as DeliveryDetail["events"],
+      recordedById: d.recordedById,
+      approvedBy: d.approvedBy?.name ?? null,
+      approvedAt: d.approvedAt,
+      events: events.map((e) => ({ id: e.id, toStatus: e.toStatus, createdAt: e.createdAt, actor: e.actorId === "system" ? null : (e.actorId && names.get(e.actorId)) || null, note: e.note })),
     };
   } catch (e) {
     console.error("Delivery lookup failed:", e);
+    return null;
+  }
+}
+
+export type ApprovalRow = {
+  id: string;
+  number: string;
+  farmer: string;
+  litres: number;
+  grade: Grade | null;
+  total: number | null;
+  recordedBy: string;
+  own: boolean;
+  createdAt: Date;
+};
+
+type DbApproval = { id: string; number: string; litres: unknown; grade: Grade | null; totalAmount: unknown; recordedById: string; createdAt: Date; farmer: { fullName: string }; recordedBy: { name: string } };
+
+/** What a manager has to act on: prices waiting for a decision (oldest first) and deliveries waiting for a price. */
+export async function listApprovals(session: Session): Promise<{ pending: ApprovalRow[]; unpriced: ApprovalRow[] } | null> {
+  const scope = farmerScope(session);
+  const select = { id: true, number: true, litres: true, grade: true, totalAmount: true, recordedById: true, createdAt: true, farmer: { select: { fullName: true } }, recordedBy: { select: { name: true } } };
+  const map = (rows: DbApproval[]): ApprovalRow[] =>
+    rows.map((d) => ({
+      id: d.id,
+      number: d.number,
+      farmer: d.farmer.fullName,
+      litres: Number(d.litres),
+      grade: d.grade,
+      total: d.totalAmount === null ? null : Number(d.totalAmount),
+      recordedBy: d.recordedBy.name,
+      own: d.recordedById === session.userId,
+      createdAt: d.createdAt,
+    }));
+  try {
+    const [pending, unpriced] = await Promise.all([
+      db.delivery.findMany({ where: { ...scope, status: "PENDING_APPROVAL" }, orderBy: { createdAt: "asc" }, take: 50, select }),
+      db.delivery.findMany({ where: { ...scope, status: "GRADED" }, orderBy: { createdAt: "asc" }, take: 50, select }),
+    ]);
+    return { pending: map(pending as DbApproval[]), unpriced: map(unpriced as DbApproval[]) };
+  } catch (e) {
+    console.error("Approvals list failed:", e);
     return null;
   }
 }

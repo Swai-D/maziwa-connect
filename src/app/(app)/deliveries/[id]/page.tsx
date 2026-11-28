@@ -1,14 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireSection } from "@/lib/auth/guard";
-import type { Key } from "@/i18n";
 import { getT } from "@/i18n/server";
 import { getDelivery } from "@/lib/deliveries/queries";
 import { GRADES } from "@/lib/grading/engine";
 import { paramLabel, readingText } from "@/lib/grading/labels";
 import { formatDate, formatLitres, formatTzs, timeAgo } from "@/lib/ui/format";
 import { statusLabel } from "@/lib/ui/status";
+import { canAccess } from "@/lib/auth/permissions";
 import { GradeBadge, StatusBadge } from "@/components/ui/Display";
+import ApprovalActions from "../../approvals/ApprovalActions";
 import PageTitle from "../../PageTitle";
 
 export const dynamic = "force-dynamic";
@@ -36,7 +37,14 @@ export default async function DeliveryPage({ params }: { params: Promise<{ id: s
             <Link href="/deliveries">{t("delivery.back2")}</Link> · {formatDate(d.createdAt, locale)}
           </>
         }
-        actions={<StatusBadge status={d.status} t={t} />}
+        actions={
+          <>
+            <StatusBadge status={d.status} t={t} />
+            {d.status === "PENDING_APPROVAL" && canAccess(session.role, "approvals") && (
+              <ApprovalActions id={d.id} number={d.number} total={d.total} own={d.recordedById === session.userId} mode="decide" />
+            )}
+          </>
+        }
       />
       <div className="row g-3">
         <div className="col-lg-5">
@@ -49,7 +57,8 @@ export default async function DeliveryPage({ params }: { params: Promise<{ id: s
               {row(t("delivery.pricePerLitre"), d.pricePerLitre === null ? t("delivery.notPriced") : formatTzs(d.pricePerLitre, locale))}
               {row(t("delivery.total"), d.total === null ? "—" : formatTzs(d.total, locale))}
               {row(t("delivery.recordedBy"), d.recordedBy)}
-              {d.rejectionReason && <div className="alert alert-danger mt-3 mb-0">{t(`delivery.rejection.${d.rejectionReason}` as Key)}</div>}
+              {d.approvedBy && row(t("delivery.approvedBy"), `${d.approvedBy}${d.approvedAt ? ` · ${formatDate(d.approvedAt, locale)}` : ""}`)}
+              {d.rejectionReason && <div className="alert alert-danger mt-3 mb-0">{d.rejectionReason === "grade4" ? t("delivery.rejection.grade4") : d.rejectionReason}</div>}
             </div>
           </div>
         </div>
@@ -90,7 +99,10 @@ export default async function DeliveryPage({ params }: { params: Promise<{ id: s
                 {d.events.map((e) => (
                   <li key={e.id}>
                     <span className="dx-dot" />
-                    <div><b>{statusLabel(e.toStatus, t)}</b></div>
+                    <div>
+                      <b>{statusLabel(e.toStatus, t)}</b> <span className="text-muted">{t("delivery.by", { name: e.actor ?? t("delivery.system") })}</span>
+                    </div>
+                    {e.note && <div className="dx-s">{e.note === "grade4" ? t("delivery.rejection.grade4") : e.note}</div>}
                     <div className="text-muted dx-s">{formatDate(e.createdAt, locale)} · {timeAgo(e.createdAt, t)}</div>
                   </li>
                 ))}
