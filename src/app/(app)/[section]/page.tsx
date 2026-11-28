@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { requireSection } from "@/lib/auth/guard";
 import { NAV_ITEMS } from "@/lib/auth/permissions";
+import { EmptyState } from "@/components/ui/Display";
 import PageTitle from "../PageTitle";
 
 export default async function SectionPlaceholder({
@@ -16,14 +17,14 @@ export default async function SectionPlaceholder({
   return (
     <>
       <PageTitle title={item.label} />
-      <div className="card">
-        <div className="card-body text-center py-5">
-          <i className={`bx ${item.icon} display-4 text-muted`} />
-          <h5 className="mt-3">{item.label}</h5>
-          <p className="text-muted mb-0">
-            This section is built in a later pull request
-            {item.pr ? ` (PR ${item.pr} of the roadmap)` : ""}.
-          </p>
+      <div className="card dx-card">
+        <div className="card-body py-5">
+          <EmptyState
+            tone="primary"
+            icon={item.icon}
+            title={`${item.label} is coming soon`}
+            text={item.pr ? `This page is built in PR ${item.pr} of the roadmap.` : undefined}
+          />
         </div>
       </div>
     </>

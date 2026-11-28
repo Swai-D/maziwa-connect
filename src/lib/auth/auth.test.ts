@@ -10,6 +10,7 @@ import {
   sectionForPath,
   type Role,
 } from "./permissions";
+import { safeNext } from "./redirect";
 import { MAX_ATTEMPTS, clearFailures, isLimited, recordFailure, WINDOW_MS } from "./rate-limit";
 
 const SECRET = "test-secret-test-secret-test-secret";
@@ -18,6 +19,7 @@ const session: Session = {
   organizationId: "o1",
   centerId: "c1",
   name: "Asha",
+  email: "asha@maziwa.local",
   role: "OPERATOR",
 };
 
@@ -98,5 +100,20 @@ describe("rate limit", () => {
     expect(isLimited(key, t0)).toBe(true);
     expect(isLimited(key, t0 + WINDOW_MS + 1)).toBe(false);
     clearFailures(key);
+  });
+});
+
+describe("safeNext", () => {
+  it("allows in-app paths the role may open", () => {
+    expect(safeNext("/farmers", "OPERATOR")).toBe("/farmers");
+    expect(safeNext("/farmers/abc", "OPERATOR")).toBe("/farmers/abc");
+  });
+  it("rejects other roles' pages, outside links and junk", () => {
+    expect(safeNext("/approvals", "OPERATOR")).toBeNull();
+    expect(safeNext("//evil.com", "ADMIN")).toBeNull();
+    expect(safeNext("https://evil.com", "ADMIN")).toBeNull();
+    expect(safeNext("/farmers?x=<script>", "ADMIN")).toBeNull();
+    expect(safeNext(undefined, "ADMIN")).toBeNull();
+    expect(safeNext("/", "ADMIN")).toBeNull();
   });
 });

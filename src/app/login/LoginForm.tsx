@@ -1,62 +1,70 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 import { login, type LoginState } from "./actions";
 
-export default function LoginForm() {
+/** Email + password form shared by the sign-in page. The Enter key in the email box moves to the
+ *  password box, and the error clears as soon as you type (as in BRELA Desk). */
+export default function LoginForm({ next }: { next?: string }) {
   const [state, action, pending] = useActionState<LoginState, FormData>(login, {});
   const [show, setShow] = useState(false);
+  const [typed, setTyped] = useState(false);
+  const pw = useRef<HTMLInputElement>(null);
+  const error = typed ? undefined : state.error;
 
   return (
-    <form className="mt-4 pt-2" action={action}>
-      {state.error && (
-        <div className="alert alert-danger py-2" role="alert">
-          {state.error}
-        </div>
-      )}
-      <div className="form-floating form-floating-custom mb-4">
+    <form action={action} onSubmit={() => setTyped(false)} noValidate>
+      {next && <input type="hidden" name="next" value={next} />}
+      <label className="form-label" htmlFor="em">
+        Email
+      </label>
+      <input
+        id="em"
+        name="email"
+        type="email"
+        className="form-control mb-3"
+        autoComplete="username"
+        autoCapitalize="off"
+        autoCorrect="off"
+        spellCheck={false}
+        enterKeyHint="next"
+        required
+        onChange={() => setTyped(true)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            pw.current?.focus();
+          }
+        }}
+      />
+      <label className="form-label" htmlFor="pw">
+        Password
+      </label>
+      <div className="input-group mb-3">
         <input
-          type="email"
-          name="email"
-          className="form-control"
-          id="input-email"
-          placeholder="Email"
-          autoComplete="username"
-          required
-        />
-        <label htmlFor="input-email">Email</label>
-        <div className="form-floating-icon">
-          <i className="bx bx-user" />
-        </div>
-      </div>
-      <div className="form-floating form-floating-custom mb-4 auth-pass-inputgroup">
-        <input
-          type={show ? "text" : "password"}
+          id="pw"
+          ref={pw}
           name="password"
-          className="form-control pe-5"
-          id="input-password"
-          placeholder="Password"
+          type={show ? "text" : "password"}
+          className="form-control"
           autoComplete="current-password"
+          autoCapitalize="off"
+          autoCorrect="off"
+          spellCheck={false}
+          enterKeyHint="go"
           required
+          onChange={() => setTyped(true)}
         />
-        <button
-          type="button"
-          className="btn btn-link position-absolute h-100 end-0 top-0"
-          onClick={() => setShow((s) => !s)}
-          aria-label={show ? "Hide password" : "Show password"}
-        >
-          <i className={`mdi ${show ? "mdi-eye-off-outline" : "mdi-eye-outline"} font-size-18 text-muted`} />
-        </button>
-        <label htmlFor="input-password">Password</label>
-        <div className="form-floating-icon">
-          <i className="bx bx-lock-alt" />
-        </div>
-      </div>
-      <div className="mb-3">
-        <button className="btn btn-primary w-100" type="submit" disabled={pending}>
-          {pending ? "Signing in…" : "Log In"}
+        <button type="button" className="btn btn-light" tabIndex={-1} title="Show / hide password" onClick={() => setShow((s) => !s)}>
+          <i className={`bx ${show ? "bx-hide" : "bx-show"}`} />
         </button>
       </div>
+      <div className="text-danger mb-2" role="alert" aria-live="polite">
+        {error}
+      </div>
+      <button type="submit" className="btn btn-primary w-100" disabled={pending}>
+        {pending ? "Signing in…" : "Sign in"}
+      </button>
     </form>
   );
 }

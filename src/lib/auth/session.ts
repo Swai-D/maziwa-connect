@@ -9,6 +9,7 @@ export type Session = {
   organizationId: string;
   centerId: string | null;
   name: string;
+  email: string;
   role: Role;
 };
 
@@ -36,11 +37,12 @@ export async function readSession(
   if (!token) return null;
   try {
     const { payload } = await jwtVerify(token, key(secret), { algorithms: ["HS256"] });
-    const { userId, organizationId, centerId, name, role } = payload as Record<string, unknown>;
+    const { userId, organizationId, centerId, name, email, role } = payload as Record<string, unknown>;
     if (
       typeof userId !== "string" ||
       typeof organizationId !== "string" ||
       typeof name !== "string" ||
+      typeof email !== "string" ||
       !isRole(role)
     ) {
       return null;
@@ -50,6 +52,7 @@ export async function readSession(
       organizationId,
       centerId: typeof centerId === "string" ? centerId : null,
       name,
+      email,
       role,
     };
   } catch {
