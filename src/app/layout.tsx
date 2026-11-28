@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   title: "Maziwa Connect",
   description:
     "Milk collection-center platform: quality grading, price approval, bank payments and farmer records.",
-  icons: { icon: "/assets/images/favicon.ico" },
+  icons: { icon: "/assets/images/eating.png" },
 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {

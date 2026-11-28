@@ -30,6 +30,7 @@ export function KpiCard({
   hint,
   tone,
   icon,
+  iconImage,
   pct,
   alert = false,
 }: {
@@ -37,7 +38,8 @@ export function KpiCard({
   value: ReactNode;
   hint: string;
   tone: Tone;
-  icon: string;
+  icon?: string;
+  iconImage?: string;
   pct?: number;
   alert?: boolean;
 }) {
@@ -47,7 +49,12 @@ export function KpiCard({
         <div className="card-body">
           <div className="d-flex align-items-center justify-content-between mb-3">
             <span className={`dx-ic bg-${tone}-subtle text-${tone}`}>
-              <i className={`bx ${icon}`} />
+              {iconImage ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={iconImage} alt="" width={28} height={28} />
+              ) : (
+                icon && <i className={`bx ${icon}`} />
+              )}
             </span>
             {pct !== undefined && <span className={`dx-pct text-${tone}`}>{pct}%</span>}
           </div>

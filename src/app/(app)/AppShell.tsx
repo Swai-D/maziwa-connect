@@ -19,11 +19,11 @@ function Logo() {
     <>
       <span className="logo-sm">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/assets/images/logo-sm.svg" alt="" height={30} />
+        <img src="/assets/images/eating.png" alt="Maziwa Connect" height={30} />
       </span>
       <span className="logo-lg">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/assets/images/logo-sm.svg" alt="" height={24} /> <span className="logo-txt">Maziwa Connect</span>
+        <img src="/assets/images/eating.png" alt="" height={24} /> <span className="logo-txt">Maziwa Connect</span>
       </span>
     </>
   );
