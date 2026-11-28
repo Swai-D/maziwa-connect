@@ -5,6 +5,7 @@
  */
 import { PrismaClient, type Role } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import { ILLUSTRATIVE_PRICES, ILLUSTRATIVE_PROFILE_NAME, ILLUSTRATIVE_RULES } from "../src/lib/grading/default-rules";
 
 const db = new PrismaClient();
 
@@ -42,6 +43,25 @@ async function main() {
         passwordHash,
         organizationId: org.id,
         centerId: u.atCenter ? center.id : null,
+      },
+    });
+  }
+  // Grading rules and prices so a delivery can be recorded straight away.
+  // ILLUSTRATIVE numbers, not the TDB regulation: replace them once TDB confirms the rules.
+  const hasProfile = await db.gradingProfile.findFirst({ where: { organizationId: org.id, active: true } });
+  if (!hasProfile) {
+    await db.gradingProfile.create({
+      data: { organizationId: org.id, name: ILLUSTRATIVE_PROFILE_NAME, version: 1, active: true, rules: JSON.parse(JSON.stringify(ILLUSTRATIVE_RULES)) },
+    });
+  }
+  const hasPrices = await db.priceList.findFirst({ where: { organizationId: org.id, active: true } });
+  if (!hasPrices) {
+    await db.priceList.create({
+      data: {
+        organizationId: org.id,
+        name: "Illustrative prices",
+        active: true,
+        items: { create: Object.entries(ILLUSTRATIVE_PRICES).map(([grade, pricePerLitre]) => ({ grade: grade as "GRADE_1" | "GRADE_2" | "GRADE_3", pricePerLitre })) },
       },
     });
   }
