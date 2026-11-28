@@ -64,6 +64,49 @@ Provider: messaging-service.co.tz. Basic auth, `POST /api/sms/v1/text/single` wi
 `text`; the `/api/sms/v1/test/...` endpoints are used until go-live. Phone numbers are stored as
 `255XXXXXXXXX`. Every message is logged in `SmsMessage`.
 
+## 5b. Order numbers, receipts, statements, tracking, logs, languages
+
+These follow patterns already proven in Odessa POS (`Swai-D/Odessa-POS`): document numbers from a locked
+counter, frozen and verifiable documents, an audit trail, and English/Swahili everywhere.
+
+**Order number (Order#).** Every delivery gets a number such as `DL-000042`, unique per organisation, from
+`DocumentSequence` (a counter row locked and incremented inside the same transaction that creates the delivery,
+so a rolled-back delivery burns no number). The number appears on every screen, receipt and SMS and is what
+people quote when they call.
+
+**Receipts ("Kutoa risiti").** Two kinds, both frozen when issued (`Receipt.data` + HMAC `checksum`) and never edited:
+
+| Kind | When | Shows |
+|---|---|---|
+| Delivery receipt | The operator hands it over when the milk is received | Order#, farmer, litres, test readings, grade; price and total once approved |
+| Payment receipt | After the bank confirms payment | Order#, litres, price per litre, total, bank reference, date |
+
+Formats: A4 and thermal (58/80 mm) from the same page with print CSS, plus raw ESC/POS bytes for thermal printers
+(as in Odessa POS `EscPosReceipt`). Each receipt has a number (`RC-000017`), a code (`K7M2-9QXA-4TBE`) and a QR code
+that opens a public verify page which shows only what is printed on the paper and whether the record is intact.
+Reprints are counted (`printCount`) and logged. The farmer also gets the SMS receipt.
+
+**Transaction statement.** A farmer's statement for a period (this month, 3, 6 or 12 months): every delivery with
+Order#, date, litres, grade, price, total, status, plus totals for litres, gross, paid and still pending. Printable
+(A4), frozen and verifiable like a receipt (`FarmerStatement`, number `ST-000005`, code, QR). It is the record a
+bank or lender can rely on for a loan. Issuing one needs the farmer's consent (`Farmer.consentAt`). Centers also get
+a transaction list with CSV export for their own books.
+
+**Tracking.** Each delivery page shows a timeline built from `DeliveryEvent` (entered, graded, awaiting approval,
+approved, sent to bank, bank accepted, paid, or rejected/failed) with who and when. A **public tracking page**
+(`/track`) lets a farmer check status with the Order# and the phone number's last four digits; it shows only the
+status and amounts, never other farmers' data. Lookups are throttled.
+
+**Logs.** (1) **Audit log**: who did what and when, with old and new values, for every create, change, delete,
+approval, receipt print and export; entries cannot be edited or removed; filter by person, action, record and date.
+(2) **SMS log** (every message, status, error). (3) **Bank API log** (every call from a bank: path, result, time).
+Secrets and phone numbers are never written to logs in full.
+
+**Languages (English and Swahili).** Every screen, receipt, statement and SMS exists in both. Language is chosen
+per user (falling back to the organisation default) and switched from the top bar. A farmer's SMS and receipts use
+`Farmer.locale` (default Swahili); a statement is stored with the language it was issued in. Text lives in
+dictionaries, never inside components, and a test fails if a key exists in one language but not the other.
+
 ## 6. AI assistant
 
 The organisation adds its own LLM API key in Settings; it is stored encrypted
@@ -73,9 +116,10 @@ payment, only reads scoped data, and is never given farmers' phone numbers or pa
 
 ## 7. Dashboard sections (Dason layout)
 
-Dashboard · New Delivery (wizard) · Deliveries · Approvals · Payments · Farmers (profile and
-history) · Prices and Grading rules · SMS · AI Assistant · Bank API (keys, webhooks, logs) ·
-Settings (users, SMS, LLM key) · Login/2FA.
+Dashboard · New Delivery (wizard) · Deliveries (with Order#, tracking timeline and receipt) · Approvals ·
+Payments · Farmers (profile, history and transaction statement) · Prices and Grading rules · SMS (with log) ·
+Receipts and Statements · Logs (audit, SMS, bank API) · AI Assistant · Bank API (keys, webhooks) ·
+Settings (users, language, SMS, LLM key) · Login, lock screen.
 
 Note: Dason is a commercial template. Keep the repository private and check that its license
 covers distributing it inside a product that will be sold.
@@ -92,17 +136,21 @@ covers distributing it inside a product that will be sold.
 
 ## 9. Pull request roadmap
 
-| PR | Content |
-|---|---|
-| 1 | Scaffold, Prisma schema, CI, this plan |
-| 2 | Auth and roles, Dason layout |
-| 3 | Farmers |
-| 4 | Grading engine (tested) and New Delivery wizard |
-| 5 | Approvals and delivery state machine |
-| 6 | Bank API and mock bank |
-| 7 | SMS service |
-| 8 | Dashboard, records, export |
-| 9 | Settings and LLM assistant |
-| 10 | Seed data, demo script, polish |
+| PR | Content | Status |
+|---|---|---|
+| 1 | Scaffold, Prisma schema, CI, this plan | merged |
+| 2 | Auth, roles, Dason layout | merged |
+| 2b | BRELA Desk design system, lock screen, dashboard | in review |
+| 2c | Plan and data model for Order#, receipts, statements, languages, logs (this document and `schema.prisma`) | in review |
+| 2d | Languages: EN/SW dictionaries, switcher, missing-key test | next |
+| 3 | Farmers (with language and consent) | |
+| 4 | Grading engine (tested), Order# counter, New Delivery wizard | |
+| 5 | Approvals, delivery state machine, tracking timeline, audit recorder and Logs page | |
+| 6 | Bank API, mock bank, bank API log | |
+| 7 | SMS service and log, receipts (A4, thermal, ESC/POS, QR verify), public tracking page | |
+| 8 | Dashboard figures, farmer transaction statements (frozen, verifiable), export | |
+| 9 | Settings and LLM assistant | |
+| 10 | Seed data, demo script, polish | |
 
-Targets: PRs 1–5 before 2 Dec (mid-point check-in); full demo on 8 Dec.
+Targets: PRs 1-5 before 2 Dec (mid-point check-in); full demo on 8 Dec. Receipts, statements and public tracking
+moved into PRs 7-8, so the 2 Dec check-in shows farmers, grading, Order# and approvals but not yet printed receipts.
