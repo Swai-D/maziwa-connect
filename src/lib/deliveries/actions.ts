@@ -39,8 +39,10 @@ export async function searchFarmers(q: string): Promise<FarmerHit[]> {
   }
 }
 
+type SavedStatus = "PENDING_APPROVAL" | "GRADED" | "REJECTED";
+
 export type RecordResult =
-  | { ok: true; id: string; number: string; grade: Grade; status: "PENDING_APPROVAL" | "GRADED" | "REJECTED"; total: number | null }
+  | { ok: true; id: string; number: string; grade: Grade; status: SavedStatus; total: number | null }
   | { ok: false; error?: Key; litres?: Key; readings?: Record<string, ReadingError> };
 
 const ERR = {
@@ -75,7 +77,7 @@ export async function recordDelivery(input: unknown): Promise<RecordResult> {
     const result = gradeMilk(setup.profile.rules, parsed.readings);
     const price = result.accepted ? setup.prices[result.grade as keyof typeof setup.prices] : null;
     const total = price === null ? null : priceDelivery(litres, price);
-    const status = !result.accepted ? "REJECTED" : price === null ? "GRADED" : "PENDING_APPROVAL";
+    const status: SavedStatus = !result.accepted ? "REJECTED" : price === null ? "GRADED" : "PENDING_APPROVAL";
     const temperature = typeof parsed.readings.temperature === "number" ? parsed.readings.temperature : null;
 
     const created = await db.$transaction(async (tx: Tx) => {
