@@ -119,7 +119,7 @@ export default async function DashboardPage() {
       )}
 
       <div className="row g-3 mb-3 align-items-stretch">
-        <KpiCard label={t("dashboard.litresToday")} value={formatLitres(data.litresToday, locale)} hint={t(data.deliveriesToday === 1 ? "dashboard.deliveriesTodayOne" : "dashboard.deliveriesTodayMany", { count: data.deliveriesToday })} tone="primary" icon="bx-droplet" />
+        <KpiCard label={t("dashboard.litresToday")} value={formatLitres(data.litresToday, locale)} hint={t(data.deliveriesToday === 1 ? "dashboard.deliveriesTodayOne" : "dashboard.deliveriesTodayMany", { count: data.deliveriesToday })} tone="primary" iconImage="/assets/images/drop.png" />
         <KpiCard label={t("dashboard.awaitingApproval")} value={c.PENDING_APPROVAL} hint={t("dashboard.awaitingApprovalHint")} tone="warning" icon="bx-time-five" pct={pct(c.PENDING_APPROVAL)} alert={c.PENDING_APPROVAL > 0} />
         <KpiCard label={t("dashboard.withBank")} value={withBank} hint={t("dashboard.withBankHint")} tone="info" icon="bx-transfer" pct={pct(withBank)} />
         <KpiCard label={t("dashboard.paid")} value={c.PAID} hint={t("dashboard.paidHint")} tone="success" icon="bx-check-circle" pct={pct(c.PAID)} />
