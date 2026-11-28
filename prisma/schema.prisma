@@ -1,0 +1,334 @@
+// Maziwa Connect data model.
+// Multi-tenant: every business table carries organizationId so the platform can be
+// handed over (or sold) to another organisation without changing the schema.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ───────────── Enums ─────────────
+
+enum Role {
+  ADMIN
+  CENTER_MANAGER
+  OPERATOR
+  BANK_OFFICER
+}
+
+/// TDB raw-milk grades. GRADE_4 is not accepted for processing (reject).
+enum MilkGrade {
+  GRADE_1
+  GRADE_2
+  GRADE_3
+  GRADE_4
+}
+
+enum DeliveryStatus {
+  DRAFT
+  GRADED
+  PENDING_APPROVAL
+  APPROVED
+  SENT_TO_BANK
+  BANK_APPROVED
+  PAID
+  REJECTED
+  FAILED
+}
+
+enum PayoutChannel {
+  MOBILE_MONEY
+  BANK_ACCOUNT
+}
+
+enum PaymentStatus {
+  PENDING
+  APPROVED
+  PAID
+  REJECTED
+  FAILED
+}
+
+enum SmsStatus {
+  QUEUED
+  SENT
+  FAILED
+}
+
+// ───────────── Tenancy and users ─────────────
+
+model Organization {
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now())
+
+  centers         Center[]
+  users           User[]
+  farmers         Farmer[]
+  gradingProfiles GradingProfile[]
+  priceLists      PriceList[]
+  deliveries      Delivery[]
+  bankClients     BankClient[]
+  smsMessages     SmsMessage[]
+  settings        Setting[]
+  auditLogs       AuditLog[]
+}
+
+model Center {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  name           String
+  region         String?
+  district       String?
+  createdAt      DateTime     @default(now())
+
+  users      User[]
+  farmers    Farmer[]
+  deliveries Delivery[]
+
+  @@index([organizationId])
+}
+
+model User {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  centerId       String?
+  center         Center?      @relation(fields: [centerId], references: [id])
+  name           String
+  email          String       @unique
+  passwordHash   String
+  role           Role
+  active         Boolean      @default(true)
+  createdAt      DateTime     @default(now())
+
+  recordedDeliveries Delivery[] @relation("RecordedBy")
+  approvedDeliveries Delivery[] @relation("ApprovedBy")
+
+  @@index([organizationId])
+}
+
+// ───────────── Farmers ─────────────
+
+model Farmer {
+  id             String        @id @default(cuid())
+  organizationId String
+  organization   Organization  @relation(fields: [organizationId], references: [id])
+  centerId       String
+  center         Center        @relation(fields: [centerId], references: [id])
+  code           String // human-friendly farmer number, unique per organisation
+  fullName       String
+  phone          String // 255XXXXXXXXX
+  payoutChannel  PayoutChannel @default(MOBILE_MONEY)
+  /// Mobile-money number or bank account. Encrypted at rest by the application.
+  payoutAccountEnc String?
+  consentAt      DateTime? // farmer consent to share records with banks
+  createdAt      DateTime      @default(now())
+
+  deliveries Delivery[]
+
+  @@unique([organizationId, code])
+  @@index([organizationId, centerId])
+}
+
+// ───────────── Grading and pricing (configurable, versioned) ─────────────
+
+model GradingProfile {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  name           String // e.g. "TDB Raw Milk Grading Regulations 2007"
+  version        Int          @default(1)
+  /// Parameter definitions and grade thresholds. Kept as JSON so rules can change
+  /// (after TDB confirmation) without a code release.
+  rules          Json
+  active         Boolean      @default(false)
+  effectiveFrom  DateTime     @default(now())
+  createdAt      DateTime     @default(now())
+
+  deliveries Delivery[]
+
+  @@unique([organizationId, name, version])
+}
+
+model PriceList {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  name           String
+  active         Boolean      @default(false)
+  effectiveFrom  DateTime     @default(now())
+  createdAt      DateTime     @default(now())
+
+  items PriceListItem[]
+
+  @@index([organizationId, active])
+}
+
+model PriceListItem {
+  id            String    @id @default(cuid())
+  priceListId   String
+  priceList     PriceList @relation(fields: [priceListId], references: [id], onDelete: Cascade)
+  grade         MilkGrade
+  pricePerLitre Decimal   @db.Decimal(12, 2) // TZS
+
+  @@unique([priceListId, grade])
+}
+
+// ───────────── Deliveries and payments ─────────────
+
+model Delivery {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  centerId       String
+  center         Center       @relation(fields: [centerId], references: [id])
+  farmerId       String
+  farmer         Farmer       @relation(fields: [farmerId], references: [id])
+  recordedById   String
+  recordedBy     User         @relation("RecordedBy", fields: [recordedById], references: [id])
+  approvedById   String?
+  approvedBy     User?        @relation("ApprovedBy", fields: [approvedById], references: [id])
+
+  litres        Decimal @db.Decimal(10, 2)
+  temperatureC  Decimal? @db.Decimal(4, 1)
+  /// Test readings as entered (fat, pH, acidity, density, alcohol test, organoleptic ...).
+  measurements  Json
+
+  gradingProfileId String?
+  gradingProfile   GradingProfile? @relation(fields: [gradingProfileId], references: [id])
+  grade            MilkGrade?
+  pricePerLitre    Decimal?        @db.Decimal(12, 2)
+  totalAmount      Decimal?        @db.Decimal(14, 2)
+
+  status          DeliveryStatus @default(DRAFT)
+  rejectionReason String?
+  approvedAt      DateTime?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  events         DeliveryEvent[]
+  paymentRequest PaymentRequest?
+  smsMessages    SmsMessage[]
+
+  @@index([organizationId, centerId, createdAt])
+  @@index([farmerId])
+  @@index([status])
+}
+
+/// Append-only status history for every delivery.
+model DeliveryEvent {
+  id         String         @id @default(cuid())
+  deliveryId String
+  delivery   Delivery       @relation(fields: [deliveryId], references: [id], onDelete: Cascade)
+  fromStatus DeliveryStatus?
+  toStatus   DeliveryStatus
+  actorId    String? // user id, bank client id or "system"
+  note       String?
+  createdAt  DateTime       @default(now())
+
+  @@index([deliveryId, createdAt])
+}
+
+model PaymentRequest {
+  id            String        @id @default(cuid())
+  deliveryId    String        @unique
+  delivery      Delivery      @relation(fields: [deliveryId], references: [id])
+  bankClientId  String
+  bankClient    BankClient    @relation(fields: [bankClientId], references: [id])
+  amount        Decimal       @db.Decimal(14, 2)
+  channel       PayoutChannel
+  status        PaymentStatus @default(PENDING)
+  bankReference String?
+  failureReason String?
+  sentAt        DateTime      @default(now())
+  decidedAt     DateTime?
+  paidAt        DateTime?
+
+  @@index([bankClientId, status])
+}
+
+// ───────────── Bank API access ─────────────
+
+model BankClient {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  name           String
+  /// SHA-256 hash of the API key; the key itself is shown once at creation.
+  apiKeyHash     String       @unique
+  webhookUrl     String?
+  /// Webhook signing secret, encrypted at rest.
+  webhookSecretEnc String?
+  active         Boolean      @default(true)
+  createdAt      DateTime     @default(now())
+
+  paymentRequests PaymentRequest[]
+  idempotencyKeys IdempotencyKey[]
+
+  @@index([organizationId])
+}
+
+model IdempotencyKey {
+  id           String     @id @default(cuid())
+  bankClientId String
+  bankClient   BankClient @relation(fields: [bankClientId], references: [id], onDelete: Cascade)
+  key          String
+  requestHash  String
+  response     Json
+  createdAt    DateTime   @default(now())
+
+  @@unique([bankClientId, key])
+}
+
+// ───────────── SMS, settings, audit ─────────────
+
+model SmsMessage {
+  id                String       @id @default(cuid())
+  organizationId    String
+  organization      Organization @relation(fields: [organizationId], references: [id])
+  deliveryId        String?
+  delivery          Delivery?    @relation(fields: [deliveryId], references: [id])
+  toPhone           String
+  body              String
+  status            SmsStatus    @default(QUEUED)
+  providerMessageId String?
+  reference         String?
+  error             String?
+  createdAt         DateTime     @default(now())
+  sentAt            DateTime?
+
+  @@index([organizationId, createdAt])
+}
+
+/// Per-organisation settings. Secret values (SMS credentials, LLM API key) are
+/// stored encrypted with APP_ENCRYPTION_KEY and never returned to the browser.
+model Setting {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  key            String
+  valueEnc       String
+  updatedAt      DateTime     @updatedAt
+
+  @@unique([organizationId, key])
+}
+
+model AuditLog {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  actorId        String?
+  action         String
+  entity         String
+  entityId       String?
+  meta           Json?
+  createdAt      DateTime     @default(now())
+
+  @@index([organizationId, createdAt])
+}
