@@ -1,0 +1,28 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { canAccess, homeFor, sectionForPath } from "@/lib/auth/permissions";
+import { SESSION_COOKIE, readSession } from "@/lib/auth/session";
+
+export async function middleware(req: NextRequest) {
+  const { pathname } = req.nextUrl;
+  const session = await readSession(req.cookies.get(SESSION_COOKIE)?.value);
+
+  if (pathname === "/login") {
+    if (session) return NextResponse.redirect(new URL(homeFor(session.role), req.url));
+    return NextResponse.next();
+  }
+
+  if (!session) return NextResponse.redirect(new URL("/login", req.url));
+
+  if (pathname === "/") return NextResponse.redirect(new URL(homeFor(session.role), req.url));
+
+  const section = sectionForPath(pathname);
+  if (section && !canAccess(session.role, section)) {
+    return NextResponse.redirect(new URL(homeFor(session.role), req.url));
+  }
+  return NextResponse.next();
+}
+
+export const config = {
+  // Everything except static files, Next internals and the health check.
+  matcher: ["/((?!_next/|assets/|api/health|favicon.ico).*)"],
+};

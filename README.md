@@ -23,8 +23,15 @@ docker compose up -d db       # PostgreSQL on :5432
 npm install
 npm run db:generate
 npm run db:migrate            # creates tables from prisma/schema.prisma
+SEED_PASSWORD='a-long-password' npm run db:seed   # demo org + 4 users (admin|manager|operator|bank @maziwa.local)
 npm run dev                   # http://localhost:3000  (health: /api/health)
 ```
+
+## UI
+
+The dashboard uses the **Dason** admin template's compiled CSS, icon fonts and images (copied into
+`public/assets`). Dason is a commercial template: keep this repository private and check that your
+license covers redistribution in a product you sell.
 
 ## Scripts
 
@@ -35,6 +42,7 @@ npm run dev                   # http://localhost:3000  (health: /api/health)
 | `npm run typecheck` | TypeScript check |
 | `npm test` | Unit tests (Vitest) |
 | `npm run db:validate` | Validate the Prisma schema |
+| `npm run db:seed` | Create the demo organisation and one user per role |
 
 ## Workflow
 
