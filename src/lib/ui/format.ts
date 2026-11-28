@@ -1,3 +1,5 @@
+import { intlLocale, type Key, type Locale, type TFn } from "@/i18n";
+
 /** Small pure helpers shared by the UI (ported from BRELA Desk's brela.js). */
 
 export const AVATAR_COLORS = ["primary", "success", "info", "warning", "danger", "secondary"] as const;
@@ -16,16 +18,17 @@ export function avatarTone(name: string | null | undefined): Tone {
   return AVATAR_COLORS[sum % AVATAR_COLORS.length];
 }
 
-export function greeting(hour: number): string {
-  return hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+/** Text key for the greeting at this hour (0-23, Tanzania time). */
+export function greetingKey(hour: number): Key {
+  return hour < 12 ? "dashboard.morning" : hour < 17 ? "dashboard.afternoon" : "dashboard.evening";
 }
 
-export function timeAgo(date: Date, now = new Date()): string {
+export function timeAgo(date: Date, t: TFn, now = new Date()): string {
   const m = Math.round((now.getTime() - date.getTime()) / 60000);
-  if (m < 1) return "just now";
-  if (m < 60) return `${m} min ago`;
-  if (m < 1440) return `${Math.round(m / 60)} h ago`;
-  return `${Math.round(m / 1440)} d ago`;
+  if (m < 1) return t("time.justNow");
+  if (m < 60) return t("time.minAgo", { n: m });
+  if (m < 1440) return t("time.hoursAgo", { n: Math.round(m / 60) });
+  return t("time.daysAgo", { n: Math.round(m / 1440) });
 }
 
 const EAT_OFFSET_MS = 3 * 60 * 60 * 1000; // East Africa Time, UTC+3, no daylight saving
@@ -37,10 +40,10 @@ export function startOfTodayEAT(now = new Date()): Date {
   return new Date(midnight - EAT_OFFSET_MS);
 }
 
-export function formatLitres(n: number): string {
-  return new Intl.NumberFormat("en-GB", { maximumFractionDigits: 1 }).format(n);
+export function formatLitres(n: number, locale: Locale = "en"): string {
+  return new Intl.NumberFormat(intlLocale(locale), { maximumFractionDigits: 1 }).format(n);
 }
 
-export function formatTzs(n: number): string {
-  return "TZS " + new Intl.NumberFormat("en-GB", { maximumFractionDigits: 0 }).format(n);
+export function formatTzs(n: number, locale: Locale = "en"): string {
+  return "TZS " + new Intl.NumberFormat(intlLocale(locale), { maximumFractionDigits: 0 }).format(n);
 }

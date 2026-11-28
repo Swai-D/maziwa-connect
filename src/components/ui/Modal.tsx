@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/i18n/client";
 import { useEffect, type ReactNode } from "react";
 
 /** Form modal (BRELA: modal()). The body is yours; the footer has Cancel and a primary button. */
@@ -8,7 +9,7 @@ export default function Modal({
   title,
   onClose,
   onOk,
-  okLabel = "Save",
+  okLabel,
   busy = false,
   error,
   size,
@@ -24,6 +25,7 @@ export default function Modal({
   size?: "sm" | "lg" | "xl";
   children: ReactNode;
 }) {
+  const t = useT();
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -38,7 +40,7 @@ export default function Modal({
           <div className="modal-content">
             <div className="modal-header">
               <h5 className="modal-title">{title}</h5>
-              <button className="btn-close" aria-label="Close" onClick={onClose} />
+              <button className="btn-close" aria-label={t("common.close")} onClick={onClose} />
             </div>
             <div className="modal-body">
               {children}
@@ -46,10 +48,10 @@ export default function Modal({
             </div>
             <div className="modal-footer">
               <button className="btn btn-light" onClick={onClose}>
-                Cancel
+                {t("common.cancel")}
               </button>
               <button className="btn btn-primary" onClick={onOk} disabled={busy}>
-                {busy ? "Please wait…" : okLabel}
+                {busy ? t("common.pleaseWait") : (okLabel ?? t("common.save"))}
               </button>
             </div>
           </div>

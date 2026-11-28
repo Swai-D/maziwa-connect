@@ -1,7 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import type { TFn } from "@/i18n";
 import { avatarTone, initials, type Tone } from "@/lib/ui/format";
-import { GRADE_TONES, gradeLabel, statusInfo } from "@/lib/ui/status";
+import { GRADE_TONES, gradeLabel, statusInfo, statusLabel } from "@/lib/ui/status";
 
 export function Avatar({ name, large = false }: { name: string; large?: boolean }) {
   const tone = avatarTone(name);
@@ -12,14 +13,14 @@ export function Avatar({ name, large = false }: { name: string; large?: boolean 
   );
 }
 
-export function StatusBadge({ status }: { status: string }) {
+export function StatusBadge({ status, t }: { status: string; t: TFn }) {
   const s = statusInfo(status);
-  return <span className={`badge rounded-pill bg-${s.tone}-subtle text-${s.tone} font-size-12`}>{s.label}</span>;
+  return <span className={`badge rounded-pill bg-${s.tone}-subtle text-${s.tone} font-size-12`}>{statusLabel(status, t)}</span>;
 }
 
-export function GradeBadge({ grade }: { grade: string | null | undefined }) {
+export function GradeBadge({ grade, t }: { grade: string | null | undefined; t: TFn }) {
   const tone = (grade && GRADE_TONES[grade]) || "secondary";
-  return <span className={`badge bg-${tone}-subtle text-${tone} font-size-12`}>{gradeLabel(grade)}</span>;
+  return <span className={`badge bg-${tone}-subtle text-${tone} font-size-12`}>{gradeLabel(grade, t)}</span>;
 }
 
 /** Dashboard number card (BRELA: dx-kpi). Pass pct to draw the meter. */

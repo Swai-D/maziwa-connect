@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { AVATAR_COLORS, avatarTone, formatLitres, formatTzs, greeting, initials, startOfTodayEAT, timeAgo } from "./format";
-import { DELIVERY_STATUSES, GRADE_TONES, TONE_HEX, gradeLabel, statusInfo } from "./status";
+import { createT } from "@/i18n";
+import { AVATAR_COLORS, avatarTone, formatLitres, formatTzs, greetingKey, initials, startOfTodayEAT, timeAgo } from "./format";
+import { DELIVERY_STATUSES, GRADE_TONES, TONE_HEX, gradeLabel, statusInfo, statusLabel } from "./status";
+
+const en = createT("en");
+const sw = createT("sw");
 
 describe("format", () => {
   it("makes initials from one, two or many words", () => {
@@ -17,17 +21,18 @@ describe("format", () => {
   });
 
   it("greets by hour", () => {
-    expect(greeting(6)).toBe("Good morning");
-    expect(greeting(13)).toBe("Good afternoon");
-    expect(greeting(20)).toBe("Good evening");
+    expect(en(greetingKey(6), { name: "A" })).toBe("Good morning, A");
+    expect(en(greetingKey(13), { name: "A" })).toBe("Good afternoon, A");
+    expect(sw(greetingKey(20), { name: "A" })).toBe("Habari za jioni, A");
   });
 
   it("says how long ago", () => {
     const now = new Date("2026-11-28T10:00:00Z");
-    expect(timeAgo(new Date("2026-11-28T09:59:40Z"), now)).toBe("just now");
-    expect(timeAgo(new Date("2026-11-28T09:30:00Z"), now)).toBe("30 min ago");
-    expect(timeAgo(new Date("2026-11-28T07:00:00Z"), now)).toBe("3 h ago");
-    expect(timeAgo(new Date("2026-11-25T10:00:00Z"), now)).toBe("3 d ago");
+    expect(timeAgo(new Date("2026-11-28T09:59:40Z"), en, now)).toBe("just now");
+    expect(timeAgo(new Date("2026-11-28T09:30:00Z"), en, now)).toBe("30 min ago");
+    expect(timeAgo(new Date("2026-11-28T07:00:00Z"), en, now)).toBe("3 h ago");
+    expect(timeAgo(new Date("2026-11-25T10:00:00Z"), en, now)).toBe("3 d ago");
+    expect(timeAgo(new Date("2026-11-28T07:00:00Z"), sw, now)).toBe("saa 3 zilizopita");
   });
 
   it("finds midnight in Tanzania (UTC+3)", () => {
@@ -40,6 +45,7 @@ describe("format", () => {
   it("formats numbers", () => {
     expect(formatLitres(1234.56)).toBe("1,234.6");
     expect(formatTzs(1500000)).toBe("TZS 1,500,000");
+    expect(formatLitres(1234.5, "sw")).toMatch(/1[.,\s\u00a0]?234[.,]5/);
   });
 });
 
@@ -60,9 +66,13 @@ describe("status", () => {
   });
 
   it("falls back for an unknown status and labels grades", () => {
-    expect(statusInfo("WHATEVER").label).toBe("WHATEVER");
-    expect(gradeLabel("GRADE_2")).toBe("Grade 2");
-    expect(gradeLabel(null)).toBe("Not graded");
+    expect(statusLabel("WHATEVER", en)).toBe("WHATEVER");
+    expect(statusInfo("WHATEVER").tone).toBe("secondary");
+    expect(statusLabel("PAID", sw)).toBe("Imelipwa");
+    for (const s of DELIVERY_STATUSES) expect(statusLabel(s.key, en)).not.toBe(s.key);
+    expect(gradeLabel("GRADE_2", en)).toBe("Grade 2");
+    expect(gradeLabel("GRADE_2", sw)).toBe("Daraja 2");
+    expect(gradeLabel(null, en)).toBe("Not graded");
     expect(Object.keys(GRADE_TONES)).toHaveLength(4);
   });
 });

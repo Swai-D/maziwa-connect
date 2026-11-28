@@ -1,3 +1,5 @@
+import type { Key } from "@/i18n";
+
 export type Role = "ADMIN" | "CENTER_MANAGER" | "OPERATOR" | "BANK_OFFICER";
 
 export type Section =
@@ -16,24 +18,24 @@ export type Section =
 export type NavItem = {
   section: Section;
   href: string;
-  label: string;
+  labelKey: Key;
   icon: string; // Boxicons class (bundled with the Dason icon font)
   /** PR in which the real page lands; shown on placeholder pages. */
   pr: number | null;
 };
 
 export const NAV_ITEMS: NavItem[] = [
-  { section: "dashboard", href: "/dashboard", label: "Dashboard", icon: "bx-grid-alt", pr: 8 },
-  { section: "new-delivery", href: "/new-delivery", label: "New Delivery", icon: "bx-plus-circle", pr: 4 },
-  { section: "deliveries", href: "/deliveries", label: "Deliveries", icon: "bx-list-ul", pr: 4 },
-  { section: "approvals", href: "/approvals", label: "Approvals", icon: "bx-check-circle", pr: 5 },
-  { section: "payments", href: "/payments", label: "Payments", icon: "bx-wallet", pr: 6 },
-  { section: "farmers", href: "/farmers", label: "Farmers", icon: "bx-user", pr: 3 },
-  { section: "prices", href: "/prices", label: "Prices & Grading", icon: "bx-slider-alt", pr: 4 },
-  { section: "sms", href: "/sms", label: "SMS", icon: "bx-message-square-dots", pr: 7 },
-  { section: "assistant", href: "/assistant", label: "AI Assistant", icon: "bx-bot", pr: 9 },
-  { section: "bank-api", href: "/bank-api", label: "Bank API", icon: "bx-transfer", pr: 6 },
-  { section: "settings", href: "/settings", label: "Settings", icon: "bx-cog", pr: 9 },
+  { section: "dashboard", href: "/dashboard", labelKey: "nav.dashboard", icon: "bx-grid-alt", pr: 8 },
+  { section: "new-delivery", href: "/new-delivery", labelKey: "nav.newDelivery", icon: "bx-plus-circle", pr: 4 },
+  { section: "deliveries", href: "/deliveries", labelKey: "nav.deliveries", icon: "bx-list-ul", pr: 4 },
+  { section: "approvals", href: "/approvals", labelKey: "nav.approvals", icon: "bx-check-circle", pr: 5 },
+  { section: "payments", href: "/payments", labelKey: "nav.payments", icon: "bx-wallet", pr: 6 },
+  { section: "farmers", href: "/farmers", labelKey: "nav.farmers", icon: "bx-user", pr: 3 },
+  { section: "prices", href: "/prices", labelKey: "nav.prices", icon: "bx-slider-alt", pr: 4 },
+  { section: "sms", href: "/sms", labelKey: "nav.sms", icon: "bx-message-square-dots", pr: 7 },
+  { section: "assistant", href: "/assistant", labelKey: "nav.assistant", icon: "bx-bot", pr: 9 },
+  { section: "bank-api", href: "/bank-api", labelKey: "nav.bankApi", icon: "bx-transfer", pr: 6 },
+  { section: "settings", href: "/settings", labelKey: "nav.settings", icon: "bx-cog", pr: 9 },
 ];
 
 /** Which sections each role may open. Server code must still re-check on every action. */
@@ -88,10 +90,3 @@ export function sectionForPath(pathname: string): Section | null {
 export function homeFor(role: Role): string {
   return navFor(role)[0]?.href ?? "/login";
 }
-
-export const ROLE_LABELS: Record<Role, string> = {
-  ADMIN: "Admin",
-  CENTER_MANAGER: "Center Manager",
-  OPERATOR: "Operator",
-  BANK_OFFICER: "Bank Officer",
-};

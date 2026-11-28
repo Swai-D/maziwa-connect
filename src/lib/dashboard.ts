@@ -29,7 +29,7 @@ export type DashboardData = {
   }[];
   attentionKind: "approvals" | "problems";
   activity: { id: string; farmer: string; toStatus: DeliveryStatusKey; createdAt: Date }[];
-  steps: { key: string; title: string; hint: string; href: string; done: boolean }[];
+  steps: { key: "farmer" | "prices" | "delivery" | "approve"; href: string; done: boolean }[];
 };
 
 const ALL_STATUSES: DeliveryStatusKey[] = [
@@ -108,12 +108,12 @@ export async function getDashboardData(session: Session): Promise<DashboardData 
         toStatus: e.toStatus as DeliveryStatusKey,
         createdAt: e.createdAt,
       })),
-      steps: [
-        { key: "farmer", title: "Register your first farmer", hint: "Farmers are paid by their phone number, so add it with the name.", href: "/farmers", done: farmers > 0 },
-        { key: "prices", title: "Set the price list", hint: "A price per litre for each milk grade.", href: "/prices", done: prices > 0 },
-        { key: "delivery", title: "Record a delivery", hint: "Enter litres and test readings; the grade and price are worked out for you.", href: "/new-delivery", done: total > 0 },
-        { key: "approve", title: "Approve a price", hint: "The manager checks the price before the bank is asked to pay.", href: "/approvals", done: anyApproved > 0 },
-      ].filter((s) => canAccess(session.role, s.href.slice(1) as Section)),
+      steps: ([
+        { key: "farmer", href: "/farmers", done: farmers > 0 },
+        { key: "prices", href: "/prices", done: prices > 0 },
+        { key: "delivery", href: "/new-delivery", done: total > 0 },
+        { key: "approve", href: "/approvals", done: anyApproved > 0 },
+      ] as DashboardData["steps"]).filter((s) => canAccess(session.role, s.href.slice(1) as Section)),
     };
   } catch (e) {
     console.error("Dashboard query failed:", e);

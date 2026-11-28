@@ -31,3 +31,13 @@ parts (Doc Studio, template editor, registry import, case scenarios, wizard buil
   The lock is a convenience for shared computers; the session cookie itself still lasts 8 hours.
 - Login: Enter in the email box moves to the password, the error clears as you type, show/hide password.
 - Times are shown in East Africa Time; "today" starts at midnight there.
+
+## Languages (English / Kiswahili)
+
+- Text lives in `src/i18n/en.ts` (defines the shape) and `src/i18n/sw.ts` (must match it key for key).
+- Server code: `const { t, locale } = await getT()` (`@/i18n/server`). Client code: `const t = useT()` (`@/i18n/client`).
+- Values go in as `{name}`: `t("dashboard.morning", { name })`. Singular/plural are separate keys (`...One` / `...Many`).
+- Which language is used: the `mc_lang` cookie (set by the EN | SW switch), then the user's saved language, then the browser's Accept-Language, then English. A new user starts with the organisation default.
+- Tests fail if Swahili is missing a key, has different `{placeholders}`, or is an untranslated copy of the English.
+- Add a language: add `xx.ts`, register it in `src/i18n/index.ts` (`LOCALES`, `dictionaries`, `LOCALE_NAMES`, `intlLocale`).
+- Not translated on purpose: data typed by users (names, notes), API codes, and audit-log action codes. Receipts and statements are frozen in the language they were issued in (PR 7/8).

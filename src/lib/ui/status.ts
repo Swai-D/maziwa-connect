@@ -1,3 +1,4 @@
+import type { Key, TFn } from "@/i18n";
 import type { Tone } from "./format";
 
 export type DeliveryStatusKey =
@@ -11,20 +12,25 @@ export type DeliveryStatusKey =
   | "REJECTED"
   | "FAILED";
 
-export const DELIVERY_STATUSES: { key: DeliveryStatusKey; label: string; tone: Tone }[] = [
-  { key: "DRAFT", label: "Entered", tone: "secondary" },
-  { key: "GRADED", label: "Graded", tone: "info" },
-  { key: "PENDING_APPROVAL", label: "Awaiting approval", tone: "warning" },
-  { key: "APPROVED", label: "Approved", tone: "primary" },
-  { key: "SENT_TO_BANK", label: "Sent to bank", tone: "primary" },
-  { key: "BANK_APPROVED", label: "Bank accepted", tone: "info" },
-  { key: "PAID", label: "Paid", tone: "success" },
-  { key: "REJECTED", label: "Rejected", tone: "danger" },
-  { key: "FAILED", label: "Failed", tone: "danger" },
+export const DELIVERY_STATUSES: { key: DeliveryStatusKey; tone: Tone }[] = [
+  { key: "DRAFT", tone: "secondary" },
+  { key: "GRADED", tone: "info" },
+  { key: "PENDING_APPROVAL", tone: "warning" },
+  { key: "APPROVED", tone: "primary" },
+  { key: "SENT_TO_BANK", tone: "primary" },
+  { key: "BANK_APPROVED", tone: "info" },
+  { key: "PAID", tone: "success" },
+  { key: "REJECTED", tone: "danger" },
+  { key: "FAILED", tone: "danger" },
 ];
 
 export function statusInfo(key: string) {
-  return DELIVERY_STATUSES.find((s) => s.key === key) ?? { key, label: key, tone: "secondary" as Tone };
+  return DELIVERY_STATUSES.find((s) => s.key === key) ?? { key, tone: "secondary" as Tone };
+}
+
+/** The status in the reader's language (an unknown status shows as itself). */
+export function statusLabel(key: string, t: TFn): string {
+  return DELIVERY_STATUSES.some((s) => s.key === key) ? t(`status.${key}` as Key) : key;
 }
 
 export const GRADE_TONES: Record<string, Tone> = {
@@ -34,8 +40,8 @@ export const GRADE_TONES: Record<string, Tone> = {
   GRADE_4: "danger",
 };
 
-export function gradeLabel(grade: string | null | undefined): string {
-  return grade ? `Grade ${grade.replace("GRADE_", "")}` : "Not graded";
+export function gradeLabel(grade: string | null | undefined, t: TFn): string {
+  return grade ? t("grade.label", { n: grade.replace("GRADE_", "") }) : t("grade.none");
 }
 
 /** Hex colours for bars and legends (same palette as BRELA Desk). */

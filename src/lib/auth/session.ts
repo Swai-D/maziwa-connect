@@ -1,4 +1,5 @@
 import { SignJWT, jwtVerify } from "jose";
+import { isLocale, type Locale } from "@/i18n";
 import { isRole, type Role } from "./permissions";
 
 export const SESSION_COOKIE = "mc_session";
@@ -11,6 +12,8 @@ export type Session = {
   name: string;
   email: string;
   role: Role;
+  /** The user's own language, or the organisation default at sign-in. */
+  locale?: Locale;
 };
 
 function key(secret = process.env.AUTH_SECRET): Uint8Array {
@@ -37,7 +40,7 @@ export async function readSession(
   if (!token) return null;
   try {
     const { payload } = await jwtVerify(token, key(secret), { algorithms: ["HS256"] });
-    const { userId, organizationId, centerId, name, email, role } = payload as Record<string, unknown>;
+    const { userId, organizationId, centerId, name, email, role, locale } = payload as Record<string, unknown>;
     if (
       typeof userId !== "string" ||
       typeof organizationId !== "string" ||
@@ -54,6 +57,7 @@ export async function readSession(
       name,
       email,
       role,
+      ...(isLocale(locale) ? { locale } : {}),
     };
   } catch {
     return null;

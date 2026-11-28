@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useState } from "react";
+import { useT } from "@/i18n/client";
+import LanguageSwitcher from "@/i18n/LanguageSwitcher";
 import { login, type LoginState } from "../login/actions";
 import { initials } from "@/lib/ui/format";
 
@@ -11,6 +13,7 @@ type Locked = { name: string; email: string; next?: string };
 /** Shown after the screen is locked (idle for 15 minutes, or "Lock screen" in the user menu).
  *  The person only types the password; "Not you?" goes to the normal sign-in. */
 export default function LockScreen() {
+  const t = useT();
   const router = useRouter();
   const [user, setUser] = useState<Locked | null>(null);
 
@@ -32,8 +35,8 @@ export default function LockScreen() {
       <div className="card" style={{ width: "100%", maxWidth: 400 }}>
         <div className="card-body p-4">
           <div className="text-center mb-4">
-            <h5 className="mb-1">Screen locked</h5>
-            <p className="text-muted mb-3">Enter your password to continue.</p>
+            <h5 className="mb-1">{t("lock.title")}</h5>
+            <p className="text-muted mb-3">{t("lock.hint")}</p>
             <div
               className="rounded-circle d-inline-flex align-items-center justify-content-center bg-primary-subtle text-primary fw-semibold"
               style={{ width: 80, height: 80, fontSize: 26 }}
@@ -46,7 +49,7 @@ export default function LockScreen() {
           {/* The email is fixed to the locked user; the field is hidden and pre-filled. */}
           <LockedLogin user={user} />
           <div className="mt-4 text-center">
-            <span className="text-muted">Not you? </span>
+            <span className="text-muted">{t("lock.notYou")} </span>
             <Link
               href="/login"
               className="text-primary fw-semibold"
@@ -56,8 +59,11 @@ export default function LockScreen() {
                 } catch {}
               }}
             >
-              Sign in as another user
+              {t("lock.otherUser")}
             </Link>
+          </div>
+          <div className="text-center mt-3">
+            <LanguageSwitcher />
           </div>
         </div>
       </div>
@@ -66,6 +72,7 @@ export default function LockScreen() {
 }
 
 function LockedLogin({ user }: { user: Locked }) {
+  const t = useT();
   const [state, action, pending] = useActionState<LoginState, FormData>(login, {});
   const [typed, setTyped] = useState(false);
   return (
@@ -78,19 +85,19 @@ function LockedLogin({ user }: { user: Locked }) {
           name="password"
           type="password"
           className="form-control"
-          placeholder="Password"
+          placeholder={t("login.password")}
           autoComplete="current-password"
           autoFocus
           required
           onChange={() => setTyped(true)}
         />
-        <label htmlFor="lock-pw">Password</label>
+        <label htmlFor="lock-pw">{t("login.password")}</label>
       </div>
       <div className="text-danger small mb-2" role="alert" aria-live="polite">
         {typed ? undefined : state.error}
       </div>
       <button type="submit" className="btn btn-primary w-100" disabled={pending}>
-        {pending ? "Unlocking…" : "Unlock"}
+        {pending ? t("lock.unlocking") : t("lock.unlock")}
       </button>
     </form>
   );

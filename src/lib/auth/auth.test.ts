@@ -55,6 +55,13 @@ describe("session", () => {
     expect(p).toBeTruthy();
   });
 
+  it("keeps a valid language and drops an unknown one", async () => {
+    const sw = await signSession({ ...session, locale: "sw" }, SECRET);
+    expect((await readSession(sw, SECRET))?.locale).toBe("sw");
+    const bad = await signSession({ ...session, locale: "xx" as never }, SECRET);
+    expect((await readSession(bad, SECRET))?.locale).toBeUndefined();
+  });
+
   it("refuses a weak secret", async () => {
     await expect(signSession(session, "change-me")).rejects.toThrow(/AUTH_SECRET/);
   });
