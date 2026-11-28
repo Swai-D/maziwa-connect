@@ -53,6 +53,13 @@ enum PaymentStatus {
   FAILED
 }
 
+enum ReceiptKind {
+  /// Given when the milk is received: litres, grade and (if known) price.
+  DELIVERY
+  /// Given when the bank confirms payment: amount, bank reference.
+  PAYMENT
+}
+
 enum SmsStatus {
   QUEUED
   SENT
@@ -64,6 +71,8 @@ enum SmsStatus {
 model Organization {
   id        String   @id @default(cuid())
   name      String
+  /// Default language for screens, receipts and SMS: "en" or "sw".
+  defaultLocale String   @default("en")
   createdAt DateTime @default(now())
 
   centers         Center[]
@@ -76,6 +85,21 @@ model Organization {
   smsMessages     SmsMessage[]
   settings        Setting[]
   auditLogs       AuditLog[]
+  sequences       DocumentSequence[]
+  receipts        Receipt[]
+  statements      FarmerStatement[]
+}
+
+/// Running counter per organisation and document type (order, receipt, statement numbers).
+/// Increment it inside the same transaction that creates the document so a rollback burns no number.
+model DocumentSequence {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  key            String // "delivery", "receipt", "statement"
+  lastValue      Int          @default(0)
+
+  @@unique([organizationId, key])
 }
 
 model Center {
@@ -104,6 +128,8 @@ model User {
   email          String       @unique
   passwordHash   String
   role           Role
+  /// Own language choice; falls back to the organisation default.
+  locale         String?
   active         Boolean      @default(true)
   createdAt      DateTime     @default(now())
 
@@ -128,9 +154,12 @@ model Farmer {
   /// Mobile-money number or bank account. Encrypted at rest by the application.
   payoutAccountEnc String?
   consentAt      DateTime? // farmer consent to share records with banks
+  /// Language of this farmer's SMS and receipts.
+  locale         String        @default("sw")
   createdAt      DateTime      @default(now())
 
   deliveries Delivery[]
+  statements FarmerStatement[]
 
   @@unique([organizationId, code])
   @@index([organizationId, centerId])
@@ -186,6 +215,8 @@ model Delivery {
   id             String       @id @default(cuid())
   organizationId String
   organization   Organization @relation(fields: [organizationId], references: [id])
+  /// Order number shown on screens, receipts and SMS, e.g. "DL-000042". Unique per organisation.
+  number         String
   centerId       String
   center         Center       @relation(fields: [centerId], references: [id])
   farmerId       String
@@ -215,7 +246,9 @@ model Delivery {
   events         DeliveryEvent[]
   paymentRequest PaymentRequest?
   smsMessages    SmsMessage[]
+  receipts       Receipt[]
 
+  @@unique([organizationId, number])
   @@index([organizationId, centerId, createdAt])
   @@index([farmerId])
   @@index([status])
@@ -327,8 +360,56 @@ model AuditLog {
   action         String
   entity         String
   entityId       String?
+  /// What a person calls the record: its number or name ("DL-000042").
+  label          String?
+  /// Field changes as { field: { old, new } }. Secrets are never stored here.
   meta           Json?
   createdAt      DateTime     @default(now())
 
   @@index([organizationId, createdAt])
+  @@index([organizationId, entity, entityId])
+}
+
+/// A receipt handed to a farmer. The figures are frozen when it is issued; `checksum` is an HMAC over
+/// them, and `code` opens the public verify page (printed as a QR code). Never edited after issue.
+model Receipt {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  deliveryId     String
+  delivery       Delivery     @relation(fields: [deliveryId], references: [id])
+  kind           ReceiptKind
+  number         String // "RC-000017"
+  code           String       @unique // "K7M2-9QXA-4TBE"
+  locale         String
+  data           Json
+  checksum       String
+  issuedById     String?
+  issuedAt       DateTime     @default(now())
+  printCount     Int          @default(0)
+
+  @@unique([organizationId, number])
+  @@index([deliveryId])
+}
+
+/// A farmer's transaction statement for a period: deliveries, litres, amounts, paid and pending.
+/// Frozen and verifiable like a receipt, so a bank or lender can check it. Supports loan applications.
+model FarmerStatement {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  farmerId       String
+  farmer         Farmer       @relation(fields: [farmerId], references: [id])
+  number         String // "ST-000005"
+  code           String       @unique
+  periodFrom     DateTime     @db.Date
+  periodTo       DateTime     @db.Date
+  locale         String
+  data           Json
+  checksum       String
+  issuedById     String?
+  issuedAt       DateTime     @default(now())
+
+  @@unique([organizationId, number])
+  @@index([farmerId, periodTo])
 }
