@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { logout, lockSession } from "../login/actions";
+import { useT } from "@/i18n/client";
+import LanguageSwitcher from "@/i18n/LanguageSwitcher";
 import { useDropdown } from "@/components/ui/useDropdown";
 import { initials } from "@/lib/ui/format";
 import IdleLock, { rememberUser } from "./IdleLock";
@@ -42,6 +44,7 @@ export default function AppShell({
   notifications?: NotificationItem[];
   children: ReactNode;
 }) {
+  const t = useT();
   const pathname = usePathname();
   const user = useDropdown();
   const bell = useDropdown();
@@ -78,15 +81,18 @@ export default function AppShell({
                 <Logo />
               </Link>
             </div>
-            <button type="button" className="btn btn-sm px-3 font-size-16 header-item" onClick={toggleSidebar} aria-label="Toggle menu">
+            <button type="button" className="btn btn-sm px-3 font-size-16 header-item" onClick={toggleSidebar} aria-label={t("topbar.toggleMenu")}>
               <i className="bx bx-menu" />
             </button>
             <NavSearch nav={nav} />
           </div>
 
           <div className="d-flex align-items-center">
+            <div className="me-2 d-none d-sm-block">
+              <LanguageSwitcher variant="menu" />
+            </div>
             <div ref={bell.ref} className={`dropdown d-inline-block ${bell.open ? "show" : ""}`}>
-              <button type="button" className="btn header-item position-relative" title="Notifications" aria-label="Notifications" aria-expanded={bell.open} onClick={() => bell.setOpen((o) => !o)}>
+              <button type="button" className="btn header-item position-relative" title={t("topbar.notifications")} aria-label={t("topbar.notifications")} aria-expanded={bell.open} onClick={() => bell.setOpen((o) => !o)}>
                 <i className="bx bx-bell font-size-22" />
                 {unread > 0 && (
                   <span className="badge bg-danger rounded-pill position-absolute" style={{ top: 14, right: 6, fontSize: 10 }}>
@@ -96,7 +102,7 @@ export default function AppShell({
               </button>
               <div className={`dropdown-menu dropdown-menu-end notif-menu ${bell.open ? "show" : ""}`} style={{ minWidth: 330 }}>
                 <h6 className="dropdown-header d-flex justify-content-between align-items-center">
-                  Notifications {unread > 0 && <span className="badge bg-primary-subtle text-primary">{unread}</span>}
+                  {t("topbar.notifications")} {unread > 0 && <span className="badge bg-primary-subtle text-primary">{unread}</span>}
                 </h6>
                 <div style={{ maxHeight: 360, overflow: "auto" }}>
                   {notifications.length ? (
@@ -107,7 +113,7 @@ export default function AppShell({
                       </Link>
                     ))
                   ) : (
-                    <div className="px-3 py-2 text-muted small">No notifications yet.</div>
+                    <div className="px-3 py-2 text-muted small">{t("topbar.noNotifications")}</div>
                   )}
                 </div>
               </div>
@@ -128,13 +134,13 @@ export default function AppShell({
                   onSubmit={() => rememberUser({ name: userName, email: userEmail }, pathname)}
                 >
                   <button type="submit" className="dropdown-item">
-                    <i className="mdi mdi-lock font-size-16 align-middle me-1" /> Lock screen
+                    <i className="mdi mdi-lock font-size-16 align-middle me-1" /> {t("topbar.lockScreen")}
                   </button>
                 </form>
                 <div className="dropdown-divider" />
                 <form action={logout}>
                   <button type="submit" className="dropdown-item">
-                    <i className="mdi mdi-logout font-size-16 align-middle me-1" /> Sign out
+                    <i className="mdi mdi-logout font-size-16 align-middle me-1" /> {t("topbar.signOut")}
                   </button>
                 </form>
               </div>
@@ -147,7 +153,7 @@ export default function AppShell({
         <div className="h-100" style={{ overflowY: "auto" }}>
           <div id="sidebar-menu">
             <ul className="metismenu list-unstyled" id="side-menu">
-              <li className="menu-title">Menu</li>
+              <li className="menu-title">{t("nav.menu")}</li>
               {nav.map((item) => {
                 const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
                 return (
@@ -171,9 +177,9 @@ export default function AppShell({
         <footer className="footer">
           <div className="container-fluid">
             <div className="row">
-              <div className="col-sm-6">© {new Date().getFullYear()} Maziwa Connect.</div>
+              <div className="col-sm-6">{t("footer.copyright", { year: new Date().getFullYear() })}</div>
               <div className="col-sm-6">
-                <div className="text-sm-end d-none d-sm-block">Milk collection and payments</div>
+                <div className="text-sm-end d-none d-sm-block">{t("footer.tagline")}</div>
               </div>
             </div>
           </div>

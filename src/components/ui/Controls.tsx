@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { useT } from "@/i18n/client";
 
 /** Segmented filter buttons (BRELA: tp-seg). */
 export function Seg<T extends string>({
@@ -26,16 +27,17 @@ export function Seg<T extends string>({
 export function SearchBox({
   value,
   onChange,
-  placeholder = "Search…",
+  placeholder,
 }: {
   value: string;
   onChange: (v: string) => void;
   placeholder?: string;
 }) {
+  const t = useT();
   return (
     <div className="tp-search">
       <i className="bx bx-search" />
-      <input type="search" className="form-control" value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />
+      <input type="search" className="form-control" value={value} placeholder={placeholder ?? t("common.searchPlaceholder")} onChange={(e) => onChange(e.target.value)} />
     </div>
   );
 }
@@ -52,6 +54,7 @@ export function Pager({
   total: number;
   onPage: (p: number) => void;
 }) {
+  const t = useT();
   if (total === 0) return null;
   const pages = Math.max(1, Math.ceil(total / size));
   const from = (page - 1) * size + 1;
@@ -59,17 +62,17 @@ export function Pager({
   return (
     <div className="d-flex justify-content-between align-items-center mt-3">
       <small className="text-muted">
-        {from}–{to} of {total}
+        {t("common.range", { from, to, total })}
       </small>
       {pages > 1 && (
         <div className="d-flex align-items-center gap-2">
-          <button type="button" className="btn btn-icon btn-light" title="Previous page" aria-label="Previous page" disabled={page <= 1} onClick={() => onPage(page - 1)}>
+          <button type="button" className="btn btn-icon btn-light" title={t("common.previousPage")} aria-label={t("common.previousPage")} disabled={page <= 1} onClick={() => onPage(page - 1)}>
             <i className="bx bx-chevron-left" />
           </button>
           <small className="text-muted">
-            Page {page} of {pages}
+            {t("common.pageOf", { page, pages })}
           </small>
-          <button type="button" className="btn btn-icon btn-light" title="Next page" aria-label="Next page" disabled={page >= pages} onClick={() => onPage(page + 1)}>
+          <button type="button" className="btn btn-icon btn-light" title={t("common.nextPage")} aria-label={t("common.nextPage")} disabled={page >= pages} onClick={() => onPage(page + 1)}>
             <i className="bx bx-chevron-right" />
           </button>
         </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/i18n/client";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 
 /* ---------- Toasts (BRELA: toast()) ---------- */
@@ -36,6 +37,7 @@ export function useConfirm(): ConfirmFn {
 }
 
 export function FeedbackProvider({ children }: { children: ReactNode }) {
+  const t = useT();
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const seq = useRef(0);
 
@@ -84,11 +86,11 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
       <ConfirmCtx.Provider value={confirm}>
         {children}
         <div id="toast-box" aria-live="polite">
-          {toasts.map((t) => (
-            <div key={t.id} className={`btoast ${t.type}${t.show ? " show" : ""}`} role="status">
-              <i className={`bx ${TOAST_ICON[t.type]}`} />
-              <div className="flex-grow-1">{t.msg}</div>
-              <button type="button" className="bt-x" aria-label="Dismiss" onClick={() => dismiss(t.id)}>
+          {toasts.map((item) => (
+            <div key={item.id} className={`btoast ${item.type}${item.show ? " show" : ""}`} role="status">
+              <i className={`bx ${TOAST_ICON[item.type]}`} />
+              <div className="flex-grow-1">{item.msg}</div>
+              <button type="button" className="bt-x" aria-label={t("common.dismiss")} onClick={() => dismiss(item.id)}>
                 &times;
               </button>
             </div>
@@ -103,15 +105,15 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
                     <div className="confirm-ico">
                       <i className={`bx ${dialog.opts.icon ?? (dialog.opts.danger ? "bx-trash" : "bx-help-circle")}`} />
                     </div>
-                    <h5 className="mb-1">{dialog.opts.title ?? "Are you sure?"}</h5>
+                    <h5 className="mb-1">{dialog.opts.title ?? t("common.areYouSure")}</h5>
                     <p className="text-muted mb-0">{dialog.msg}</p>
                   </div>
                   <div className="modal-footer justify-content-center border-0 pt-0">
                     <button className="btn btn-light px-4" onClick={() => close(false)}>
-                      Cancel
+                      {t("common.cancel")}
                     </button>
                     <button className={`btn ${dialog.opts.danger ? "btn-danger" : "btn-primary"} px-4`} onClick={() => close(true)} autoFocus>
-                      {dialog.opts.ok ?? "Yes, continue"}
+                      {dialog.opts.ok ?? t("common.yesContinue")}
                     </button>
                   </div>
                 </div>

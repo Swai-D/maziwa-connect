@@ -2,11 +2,13 @@
 
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
+import { useT } from "@/i18n/client";
 import type { ShellNavItem } from "./AppShell";
 
 /** Topbar search (BRELA: universal search). For now it jumps to pages; farmers and deliveries
  *  are added to the suggestions when those lists exist. */
 export default function NavSearch({ nav }: { nav: ShellNavItem[] }) {
+  const t = useT();
   const router = useRouter();
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
@@ -48,7 +50,7 @@ export default function NavSearch({ nav }: { nav: ShellNavItem[] }) {
         <input
           type="search"
           className="form-control"
-          placeholder="Search pages…"
+          placeholder={t("topbar.searchPlaceholder")}
           value={q}
           autoComplete="off"
           onChange={(e) => {
@@ -70,13 +72,13 @@ export default function NavSearch({ nav }: { nav: ShellNavItem[] }) {
             }
           }}
         />
-        <button className="btn btn-primary" type="submit" aria-label="Search">
+        <button className="btn btn-primary" type="submit" aria-label={t("topbar.search")}>
           <i className="bx bx-search-alt align-middle" />
         </button>
         <div className={`us-box${open && q.trim() ? " open" : ""}`}>
           {hits.length ? (
             <>
-              <div className="us-head">Go to</div>
+              <div className="us-head">{t("topbar.goTo")}</div>
               {hits.map((h, i) => (
                 <a
                   key={h.href}
@@ -96,7 +98,7 @@ export default function NavSearch({ nav }: { nav: ShellNavItem[] }) {
               ))}
             </>
           ) : (
-            <div className="us-empty">No page matches “{q}”.</div>
+            <div className="us-empty">{t("topbar.noMatch", { q })}</div>
           )}
         </div>
       </div>
