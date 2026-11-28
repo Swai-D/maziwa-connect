@@ -47,3 +47,8 @@ export function formatLitres(n: number, locale: Locale = "en"): string {
 export function formatTzs(n: number, locale: Locale = "en"): string {
   return "TZS " + new Intl.NumberFormat(intlLocale(locale), { maximumFractionDigits: 0 }).format(n);
 }
+
+/** 28 November 2026 / 28 Novemba 2026, in Tanzania time. */
+export function formatDate(d: Date, locale: Locale = "en"): string {
+  return d.toLocaleDateString(intlLocale(locale), { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Dar_es_Salaam" });
+}
