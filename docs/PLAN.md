@@ -162,10 +162,25 @@ covers distributing it inside a product that will be sold.
 | 4 | Grading engine (tested), Order# counter, New Delivery wizard | |
 | 5 | Approvals, delivery state machine, tracking timeline, audit recorder and Logs page | |
 | 6 | Bank API, mock bank, bank API log | |
-| 7 | SMS service and log, receipts (A4, thermal, ESC/POS, QR verify), public tracking page | |
-| 8 | Dashboard figures, farmer transaction statements (frozen, verifiable), export | |
-| 9 | Settings and LLM assistant | |
+| 7a | SMS service and log (approved and paid messages) | done |
+| 7b | Receipts (A4, thermal, ESC/POS, QR verify), public tracking page | done |
+| 8a | Farmer transaction statements (frozen, verifiable), CSV export | done |
+| 8b | Dashboard figures (7-day litres, grade mix, money) | done |
+| 9a | Settings: users, organisation language, SMS login, AI key | done |
+| 9b | AI assistant | |
 | 10 | Seed data, demo script, polish | |
 
 Targets: PRs 1-5 before 2 Dec (mid-point check-in); full demo on 8 Dec. Receipts, statements and public tracking
 moved into PRs 7-8, so the 2 Dec check-in shows farmers, grading, Order# and approvals but not yet printed receipts.
+
+### SMS settings (until Settings lands in PR 9)
+Environment: `SMS_MODE` = `mock` (default, nothing is sent) | `test` | `live`; `SMS_USERNAME`, `SMS_PASSWORD`, optional `SMS_FROM` (default MAZIWA) and `SMS_BASE_URL`.
+
+### Receipts and tracking: settings
+- `RECEIPT_SECRET` (falls back to `AUTH_SECRET`): seals each receipt. Changing it later makes old receipts fail the check, so set it once and keep it.
+- `APP_URL` (optional): the address inside the QR code. Otherwise taken from the request.
+- Public pages: `/verify` (receipt code) and `/track` (order number + last 4 digits). Wrong tries are throttled per visitor and per order or code (in memory, single instance).
+- Schema: `Receipt` now has a unique `(deliveryId, kind)`; run `npm run db:migrate`.
+
+### Settings (9a)
+Administrators manage users (role, centre, language, active, temporary password), the organisation name and default language, the SMS login and the AI key. Secrets are stored encrypted (`Setting`) and never sent back to the browser. Saved SMS settings win over the `SMS_*` environment variables. You cannot stop or demote yourself or the last active administrator. A stopped or re-roled user loses access on their next request (the session is re-checked against the database), not when the 8-hour session ends.

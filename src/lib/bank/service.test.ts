@@ -6,7 +6,7 @@ type Row = Record<string, any>;
 // A small in-memory stand-in for the database: just what the bank code uses, including rollback on error
 // and "duplicate key" errors, so the money-moving logic is tested for real.
 const h = vi.hoisted(() => {
-  const state: Record<string, Row[]> = { paymentRequest: [], delivery: [], farmer: [], deliveryEvent: [], auditLog: [], idempotencyKey: [], bankClient: [] };
+  const state: Record<string, Row[]> = { paymentRequest: [], delivery: [], farmer: [], deliveryEvent: [], auditLog: [], smsMessage: [], idempotencyKey: [], bankClient: [] };
   let seq = 0;
   let queue: Promise<unknown> = Promise.resolve();
   const match = (row: Row, where: Row = {}): boolean =>
@@ -53,6 +53,7 @@ const h = vi.hoisted(() => {
     auditLog: table("auditLog"),
     idempotencyKey: table("idempotencyKey", [["bankClientId", "key"]]),
     bankClient: table("bankClient"),
+    smsMessage: table("smsMessage"),
     // Postgres makes a second writer wait for the first one's row lock; running transactions one after the other
     // gives the same visible result.
     $transaction: (fn: (tx: Row) => Promise<unknown>) => {
@@ -88,7 +89,7 @@ const key = (s: string) => `test-key-${s}-12345`;
 const S = h.state;
 
 function seed(opts: { paymentStatus?: string; deliveryStatus?: string } = {}) {
-  S.farmer.push({ id: "f1", fullName: "Asha Mwakyusa", payoutAccountEnc: encrypt("255712345678"), consentAt: new Date(), payoutChannel: "MOBILE_MONEY" });
+  S.farmer.push({ id: "f1", fullName: "Asha Mwakyusa", payoutAccountEnc: encrypt("255712345678"), consentAt: new Date(), payoutChannel: "MOBILE_MONEY", phone: "255712345678", locale: "sw" });
   S.delivery.push({ id: "d1", organizationId: "org1", number: "DL-000001", status: opts.deliveryStatus ?? "SENT_TO_BANK", totalAmount: 44000, farmerId: "f1", rejectionReason: null });
   S.paymentRequest.push({ id: "p1", deliveryId: "d1", bankClientId: "bankA", amount: 44000, channel: "MOBILE_MONEY", status: opts.paymentStatus ?? "PENDING", bankReference: null, failureReason: null, sentAt: new Date(), decidedAt: null, paidAt: null });
 }
@@ -118,6 +119,9 @@ describe("bank decisions", () => {
     expect(r.status).toBe(200);
     expect(r.body).toMatchObject({ status: "PAID", bank_reference: "TXN-1", farmer: { account: null } });
     expect(S.delivery[0].status).toBe("PAID");
+    expect(S.smsMessage).toHaveLength(1);
+    expect(S.smsMessage[0]).toMatchObject({ toPhone: "255712345678", reference: "paid:d1" });
+    expect(S.smsMessage[0].body).toContain("DL-000001");
     expect((await decidePayment(A, "p1", "approve", {}, key("a2"))).body).toMatchObject({ error: { code: "invalid_state", current_status: "PAID" } });
   });
 

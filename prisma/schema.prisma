@@ -410,6 +410,8 @@ model Receipt {
   printCount     Int          @default(0)
 
   @@unique([organizationId, number])
+  /// One receipt of each kind per delivery; a reprint reuses it.
+  @@unique([deliveryId, kind])
   @@index([deliveryId])
 }
 
