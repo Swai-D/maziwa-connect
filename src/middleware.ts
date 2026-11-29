@@ -6,6 +6,9 @@ export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const session = await readSession(req.cookies.get(SESSION_COOKIE)?.value);
 
+  // Public pages: anyone with a receipt code can check it; farmers can track a delivery.
+  if (pathname === "/verify" || pathname.startsWith("/verify/") || pathname === "/track") return NextResponse.next();
+
   if (pathname === "/login" || pathname === "/lock") {
     if (session && pathname === "/login") {
       return NextResponse.redirect(new URL(homeFor(session.role), req.url));
