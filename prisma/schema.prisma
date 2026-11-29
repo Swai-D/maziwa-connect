@@ -307,6 +307,27 @@ model BankClient {
   @@index([organizationId])
 }
 
+/// Every call between a bank and us: the bank calling our API (IN) and our webhooks to the bank (OUT).
+/// Holds path, result and timing only. Never keys, secrets, account numbers or request bodies.
+model BankApiLog {
+  id             String   @id @default(cuid())
+  organizationId String?
+  bankClientId   String?
+  direction      String   @default("IN")
+  method         String
+  path           String
+  status         Int
+  ok             Boolean
+  durationMs     Int
+  ip             String?
+  /// Short code: "invalid_key", "rate_limited", "replayed", "webhook_failed" ...
+  note           String?
+  createdAt      DateTime @default(now())
+
+  @@index([organizationId, createdAt])
+  @@index([bankClientId, createdAt])
+}
+
 model IdempotencyKey {
   id           String     @id @default(cuid())
   bankClientId String

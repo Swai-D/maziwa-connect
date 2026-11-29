@@ -102,7 +102,7 @@ export default async function DeliveryPage({ params }: { params: Promise<{ id: s
                     <div>
                       <b>{statusLabel(e.toStatus, t)}</b> <span className="text-muted">{t("delivery.by", { name: e.actor ?? t("delivery.system") })}</span>
                     </div>
-                    {e.note && <div className="dx-s">{e.note === "grade4" ? t("delivery.rejection.grade4") : e.note}</div>}
+                    {e.note && <div className="dx-s">{e.note === "grade4" ? t("delivery.rejection.grade4") : e.note === "payment_request" ? t("delivery.note.paymentRequest") : e.note}</div>}
                     <div className="text-muted dx-s">{formatDate(e.createdAt, locale)} · {timeAgo(e.createdAt, t)}</div>
                   </li>
                 ))}

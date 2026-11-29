@@ -303,6 +303,7 @@ export const sw: Dict = {
     notPriced: "Bado haina bei",
     rulesUsed: "Kanuni zilizotumika",
     rejection: { grade4: "Daraja la 4: haikubaliwi kwa uchakataji" },
+    note: { paymentRequest: "Ombi la malipo limetumwa benki" },
     err: {
       litres: "Weka lita zaidi ya 0 hadi 10,000, tarakimu mbili baada ya nukta kwa kiwango cha juu.",
       farmer: "Chagua mkulima.",
@@ -355,6 +356,13 @@ export const sw: Dict = {
     approved: "{number} imeidhinishwa.",
     rejected: "{number} imekataliwa.",
     priced: "{number} imetumwa kuidhinishwa.",
+    approvedHeld: "{number} imeidhinishwa, lakini bado haijatumwa benki. {why}",
+    hold: {
+      noBank: "Hakuna benki iliyounganishwa bado.",
+      noConsent: "Mkulima hajatoa ridhaa ya taarifa za malipo kutumwa benki.",
+      noAccount: "Mkulima hana akaunti ya malipo iliyohifadhiwa.",
+      state: "Mapokezi hayako tayari kutumwa.",
+    },
     ownTitle: "Wewe ndiye uliyerekodi mapokezi haya, kwa hiyo mtu mwingine lazima aidhinishe.",
     own: "Uliyarekodi wewe",
     err: {
@@ -393,6 +401,12 @@ export const sw: Dict = {
       REJECT: "Imekataliwa",
       PRICE: "Imewekewa bei",
       LOGIN: "Aliingia",
+      SEND_TO_BANK: "Imetumwa benki",
+      BANK_APPROVE: "Benki imeidhinisha",
+      BANK_REJECT: "Benki imekataa",
+      BANK_PAID: "Benki imelipa",
+      BANK_FAIL: "Benki imeshindwa kulipa",
+      RETRY_PAYMENT: "Malipo yamejaribiwa tena",
     },
     entity: {
       Farmer: "Mkulima",
