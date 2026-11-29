@@ -150,7 +150,7 @@ covers distributing it inside a product that will be sold.
 | 7a | SMS service and log (approved and paid messages) | done |
 | 7b | Receipts (A4, thermal, ESC/POS, QR verify), public tracking page | done |
 | 8a | Farmer transaction statements (frozen, verifiable), CSV export | done |
-| 8b | Dashboard figures | |
+| 8b | Dashboard figures (7-day litres, grade mix, money) | done |
 | 9 | Settings and LLM assistant | |
 | 10 | Seed data, demo script, polish | |
 

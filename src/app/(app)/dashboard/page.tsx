@@ -8,6 +8,9 @@ import { formatLitres, greetingKey, timeAgo } from "@/lib/ui/format";
 import { DELIVERY_STATUSES, TONE_HEX, statusInfo, statusLabel } from "@/lib/ui/status";
 import { EmptyState, GradeBadge, KpiCard, ListRow, StatusBadge } from "@/components/ui/Display";
 import PageTitle from "../PageTitle";
+import { getFigures } from "@/lib/figures";
+import { GRADE_TONES, gradeLabel } from "@/lib/ui/status";
+import { formatTzs } from "@/lib/ui/format";
 
 export async function generateMetadata() {
   const { t } = await getT();
@@ -18,7 +21,7 @@ export const dynamic = "force-dynamic";
 export default async function DashboardPage() {
   const session = await requireSection("dashboard");
   const { t, locale } = await getT();
-  const data = await getDashboardData(session);
+  const [data, fig] = await Promise.all([getDashboardData(session), getFigures(session)]);
   const first = session.name.split(" ")[0];
   const hourEAT = (new Date().getUTCHours() + 3) % 24;
   const dateText = new Date().toLocaleDateString(intlLocale(locale), {
@@ -125,6 +128,67 @@ export default async function DashboardPage() {
         <KpiCard label={t("dashboard.paid")} value={c.PAID} hint={t("dashboard.paidHint")} tone="success" icon="bx-check-circle" pct={pct(c.PAID)} />
         <KpiCard label={t("dashboard.problems")} value={problems} hint={t("dashboard.problemsHint")} tone="danger" icon="bx-error-circle" pct={pct(problems)} />
       </div>
+
+      {fig && (
+        <div className="row g-3 mb-3">
+          <div className={fig.money ? "col-xl-5" : "col-xl-7"}>
+            <div className="card dx-card h-100 mb-0">
+              <div className="card-body">
+                <h5 className="card-title mb-3">{t("dashboard.weekTitle")}</h5>
+                {fig.week.some((d) => d.litres > 0) ? (
+                  <div className="d-flex align-items-end gap-2" style={{ height: 150 }} role="img" aria-label={t("dashboard.weekTitle")}>
+                    {fig.week.map((d) => {
+                      const max = Math.max(...fig.week.map((x) => x.litres), 1);
+                      return (
+                        <div key={d.day} className="flex-fill text-center d-flex flex-column justify-content-end" style={{ height: "100%" }} title={`${d.day}: ${formatLitres(d.litres, locale)} ${t("dashboard.litresUnit")}`}>
+                          <div className="dx-s text-muted">{d.litres > 0 ? formatLitres(d.litres, locale) : ""}</div>
+                          <div style={{ height: `${Math.max(2, (d.litres / max) * 100)}px`, background: TONE_HEX.primary, borderRadius: 3, opacity: d.litres > 0 ? 1 : 0.25 }} />
+                          <div className="dx-s text-muted mt-1">{d.day.slice(8)}/{d.day.slice(5, 7)}</div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p className="text-muted mb-0">{t("dashboard.weekEmpty")}</p>
+                )}
+              </div>
+            </div>
+          </div>
+          <div className={fig.money ? "col-xl-4 col-md-6" : "col-xl-5"}>
+            <div className="card dx-card h-100 mb-0">
+              <div className="card-body">
+                <h5 className="card-title mb-3">{t("dashboard.gradeMixTitle")}</h5>
+                {fig.gradeMix.length ? (
+                  fig.gradeMix.map((g) => {
+                    const total = fig.gradeMix.reduce((a, x) => a + x.litres, 0) || 1;
+                    const tone = GRADE_TONES[g.grade] ?? "secondary";
+                    return (
+                      <div key={g.grade} className="mb-2">
+                        <div className="d-flex justify-content-between"><span className="fw-medium">{gradeLabel(g.grade, t)}</span><span className="text-muted dx-s">{t("dashboard.gradeMixRow", { litres: formatLitres(g.litres, locale), count: g.deliveries })}</span></div>
+                        <div className="progress" style={{ height: 6 }}><div className="progress-bar" style={{ width: `${(g.litres / total) * 100}%`, background: TONE_HEX[tone] }} /></div>
+                      </div>
+                    );
+                  })
+                ) : (
+                  <p className="text-muted mb-0">{t("dashboard.gradeMixEmpty")}</p>
+                )}
+              </div>
+            </div>
+          </div>
+          {fig.money && (
+            <div className="col-xl-3 col-md-6">
+              <div className="card dx-card h-100 mb-0">
+                <div className="card-body">
+                  <h5 className="card-title mb-3">{t("dashboard.moneyTitle")}</h5>
+                  <div className="d-flex justify-content-between py-1 border-bottom"><span className="text-muted">{t("dashboard.moneyApproved")}</span><b>{formatTzs(fig.money.approved, locale)}</b></div>
+                  <div className="d-flex justify-content-between py-1 border-bottom"><span className="text-muted">{t("dashboard.moneyPaid")}</span><b className="text-success">{formatTzs(fig.money.paid, locale)}</b></div>
+                  <div className="d-flex justify-content-between py-1"><span className="text-muted">{t("dashboard.moneyPending")}</span><b className="text-warning">{formatTzs(fig.money.pending, locale)}</b></div>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       <div className="row g-3 mb-3">
         <div className="col-12">
