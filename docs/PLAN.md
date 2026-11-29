@@ -149,7 +149,8 @@ covers distributing it inside a product that will be sold.
 | 6 | Bank API, mock bank, bank API log | |
 | 7a | SMS service and log (approved and paid messages) | done |
 | 7b | Receipts (A4, thermal, ESC/POS, QR verify), public tracking page | done |
-| 8 | Dashboard figures, farmer transaction statements (frozen, verifiable), export | |
+| 8a | Farmer transaction statements (frozen, verifiable), CSV export | done |
+| 8b | Dashboard figures | |
 | 9 | Settings and LLM assistant | |
 | 10 | Seed data, demo script, polish | |
 

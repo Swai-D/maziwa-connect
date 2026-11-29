@@ -7,6 +7,8 @@ import { db } from "@/lib/db";
 import { intact, normalizeCode, type ReceiptData } from "@/lib/receipts/core";
 import { qrSvg, siteOrigin, verifyUrl } from "@/lib/receipts/qr";
 import ReceiptView from "@/components/receipt/ReceiptView";
+import StatementView from "@/components/receipt/StatementView";
+import type { StatementData } from "@/lib/statements/core";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Check a receipt · Maziwa Connect", robots: { index: false, follow: false } };
@@ -31,10 +33,24 @@ export default async function VerifyPage({ params }: { params: Promise<{ code: s
   const r = code
     ? ((await db.receipt.findUnique({ where: { code }, select: { code: true, locale: true, data: true, checksum: true } })) as { code: string; locale: string; data: unknown; checksum: string } | null)
     : null;
-  if (!r) {
+  const st = !r && code ? ((await db.farmerStatement.findUnique({ where: { code }, select: { code: true, locale: true, data: true, checksum: true } })) as { code: string; locale: string; data: unknown; checksum: string } | null) : null;
+  if (!r && !st) {
     recordFailure(throttle);
     return message(t("receipt.notFound"), "warning");
   }
+  if (st) {
+    const good = intact(st.data, st.code, st.checksum, "statement");
+    return (
+      <div className="container py-4">
+        <div className={`alert alert-${good ? "success" : "danger"} text-center mx-auto`} style={{ maxWidth: 820 }}>
+          <i className={`bx ${good ? "bx-check-shield" : "bx-error"} me-1`} />
+          {t(good ? "receipt.genuine" : "receipt.altered")}
+        </div>
+        {good && <StatementView data={st.data as StatementData} code={st.code} locale={isLocale(st.locale) ? st.locale : "sw"} qr={await qrSvg(verifyUrl(await siteOrigin(), st.code))} />}
+      </div>
+    );
+  }
+  if (!r) return null;
   const ok = intact(r.data, r.code, r.checksum);
   return (
     <div className="container py-4">
