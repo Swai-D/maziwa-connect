@@ -450,6 +450,26 @@ export const en = {
       server: "Something went wrong. Please try again.",
     },
   },
+  sms: {
+    pageTitle: "SMS",
+    pageSubtitle: "Every text message sent to farmers, and whether it arrived at the provider.",
+    modeMock: "SMS is in practice mode: messages are recorded here but not sent. Set SMS_MODE=live with the provider login to send for real.",
+    modeTest: "SMS is in test mode: the provider's test service is used, so farmers do not receive anything.",
+    empty: "No messages yet",
+    emptyText: "A farmer gets a message when a delivery is approved and when it is paid.",
+    colTime: "Time",
+    colTo: "To",
+    colMessage: "Message",
+    colStatus: "Status",
+    resend: "Send again",
+    resent: "Message queued again.",
+    status: { QUEUED: "Waiting", SENT: "Sent", FAILED: "Failed" },
+    msg: {
+      approved: "Maziwa Connect: {number} approved. {litres} L at TZS {price}/L = TZS {total}. Payment is being processed.",
+      paid: "Maziwa Connect: {number} paid. TZS {total} sent. Bank ref {ref}.",
+    },
+    err: { notFound: "That message was not found or has already been sent.", server: "Something went wrong. Please try again." },
+  },
   logs: {
     pageTitle: "Logs",
     pageSubtitle: "Who did what, and when. Entries cannot be edited or removed.",
@@ -470,6 +490,7 @@ export const en = {
     emptyText: "Nothing matches these filters.",
     system: "System",
     action: {
+      SMS_RESEND: "SMS sent again",
       BANK_CLIENT_CREATE: "Bank added",
       BANK_KEY_ROTATE: "Bank key renewed",
       BANK_WEBHOOK_SAVE: "Webhook changed",
@@ -489,6 +510,7 @@ export const en = {
       RETRY_PAYMENT: "Payment retried",
     },
     entity: {
+      SmsMessage: "SMS",
       BankClient: "Bank",
       Farmer: "Farmer",
       Delivery: "Delivery",

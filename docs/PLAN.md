@@ -147,10 +147,14 @@ covers distributing it inside a product that will be sold.
 | 4 | Grading engine (tested), Order# counter, New Delivery wizard | |
 | 5 | Approvals, delivery state machine, tracking timeline, audit recorder and Logs page | |
 | 6 | Bank API, mock bank, bank API log | |
-| 7 | SMS service and log, receipts (A4, thermal, ESC/POS, QR verify), public tracking page | |
+| 7a | SMS service and log (approved and paid messages) | done |
+| 7b | Receipts (A4, thermal, ESC/POS, QR verify), public tracking page | |
 | 8 | Dashboard figures, farmer transaction statements (frozen, verifiable), export | |
 | 9 | Settings and LLM assistant | |
 | 10 | Seed data, demo script, polish | |
 
 Targets: PRs 1-5 before 2 Dec (mid-point check-in); full demo on 8 Dec. Receipts, statements and public tracking
 moved into PRs 7-8, so the 2 Dec check-in shows farmers, grading, Order# and approvals but not yet printed receipts.
+
+### SMS settings (until Settings lands in PR 9)
+Environment: `SMS_MODE` = `mock` (default, nothing is sent) | `test` | `live`; `SMS_USERNAME`, `SMS_PASSWORD`, optional `SMS_FROM` (default MAZIWA) and `SMS_BASE_URL`.
