@@ -10,7 +10,7 @@ export async function middleware(req: NextRequest) {
   if (pathname === "/verify" || pathname.startsWith("/verify/") || pathname === "/track") return NextResponse.next();
 
   if (pathname === "/login" || pathname === "/lock") {
-    if (session && pathname === "/login") {
+    if (session && pathname === "/login" && !req.nextUrl.searchParams.has("expired")) {
       return NextResponse.redirect(new URL(homeFor(session.role), req.url));
     }
     return NextResponse.next();

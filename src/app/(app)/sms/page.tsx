@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requireSection } from "@/lib/auth/guard";
 import { getT } from "@/i18n/server";
 import { SMS_PAGE_SIZE, listSms } from "@/lib/sms/queries";
-import { smsMode } from "@/lib/sms/provider";
+import { getSmsConfig } from "@/lib/settings/store";
 import { formatDateTime } from "@/lib/ui/format";
 import { EmptyState } from "@/components/ui/Display";
 import UrlPager from "@/components/ui/UrlPager";
@@ -22,7 +22,7 @@ export default async function SmsPage({ searchParams }: { searchParams: Promise<
   const { t, locale } = await getT();
   const page = Math.max(1, Number.parseInt((await searchParams).page ?? "1", 10) || 1);
   const data = await listSms(session, page);
-  const mode = smsMode();
+  const mode = (await getSmsConfig(session.organizationId)).mode;
 
   return (
     <>
