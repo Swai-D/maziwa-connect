@@ -1,0 +1,98 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { db, type Tx } from "@/lib/db";
+import { requireSection } from "@/lib/auth/guard";
+import { hashPassword } from "@/lib/auth/password";
+import { recordAudit, diffFields } from "@/lib/audit";
+import type { Key } from "@/i18n";
+import { guardChange, validatePassword, validateUser } from "./rules";
+
+export type UserResult = { ok: true } | { ok: false; error: Key };
+type Raw = { name: unknown; email?: unknown; role: unknown; centerId: unknown; locale: unknown };
+
+async function admin() {
+  const s = await requireSection("settings");
+  return s.role === "ADMIN" ? s : null;
+}
+
+async function centerOk(organizationId: string, centerId: string | null) {
+  if (!centerId) return true;
+  return !!(await db.center.findFirst({ where: { id: centerId, organizationId }, select: { id: true } }));
+}
+
+/** Add a user with a temporary password the administrator hands over. Administrators only. */
+export async function createUser(raw: Raw, password: unknown): Promise<UserResult> {
+  const session = await admin();
+  if (!session) return { ok: false, error: "settings.err.role" };
+  const v = validateUser(raw, true);
+  if (!v.ok) return v;
+  const pe = validatePassword(password);
+  if (pe) return { ok: false, error: pe };
+  try {
+    if (!(await centerOk(session.organizationId, v.value.centerId))) return { ok: false, error: "settings.users.err.center" };
+    if (await db.user.findUnique({ where: { email: v.value.email! }, select: { id: true } })) return { ok: false, error: "settings.users.err.exists" };
+    const passwordHash = await hashPassword(password as string);
+    await db.$transaction(async (tx: Tx) => {
+      const u = (await tx.user.create({ data: { organizationId: session.organizationId, name: v.value.name, email: v.value.email!, role: v.value.role, centerId: v.value.centerId, locale: v.value.locale, passwordHash }, select: { id: true } })) as { id: string };
+      await recordAudit(tx, { organizationId: session.organizationId, actorId: session.userId, action: "USER_CREATE", entity: "User", entityId: u.id, label: v.value.email, changes: { role: { old: null, new: v.value.role } } });
+    });
+    revalidatePath("/settings");
+    return { ok: true };
+  } catch (e) {
+    if ((e as { code?: string }).code === "P2002") return { ok: false, error: "settings.users.err.exists" };
+    console.error("Create user failed:", e);
+    return { ok: false, error: "settings.err.server" };
+  }
+}
+
+export async function updateUser(id: unknown, raw: Raw, active: unknown): Promise<UserResult> {
+  const session = await admin();
+  if (!session) return { ok: false, error: "settings.err.role" };
+  if (typeof id !== "string" || !id) return { ok: false, error: "settings.users.err.notFound" };
+  const v = validateUser(raw, false);
+  if (!v.ok) return v;
+  const newActive = active === true;
+  try {
+    if (!(await centerOk(session.organizationId, v.value.centerId))) return { ok: false, error: "settings.users.err.center" };
+    const out = await db.$transaction(async (tx: Tx): Promise<Key | null> => {
+      const u = (await tx.user.findFirst({ where: { id, organizationId: session.organizationId }, select: { id: true, email: true, name: true, role: true, active: true, centerId: true, locale: true } })) as { id: string; email: string; name: string; role: "ADMIN" | "CENTER_MANAGER" | "OPERATOR" | "BANK_OFFICER"; active: boolean; centerId: string | null; locale: string | null } | null;
+      if (!u) return "settings.users.err.notFound";
+      const activeAdmins = await tx.user.count({ where: { organizationId: session.organizationId, role: "ADMIN", active: true } });
+      const blocked = guardChange({ actorId: session.userId, targetId: u.id, targetRole: u.role, targetActive: u.active, newRole: v.value.role, newActive, activeAdmins });
+      if (blocked) return blocked;
+      const next = { name: v.value.name, role: v.value.role, centerId: v.value.centerId, locale: v.value.locale, active: newActive };
+      await tx.user.update({ where: { id }, data: next });
+      await recordAudit(tx, { organizationId: session.organizationId, actorId: session.userId, action: "USER_UPDATE", entity: "User", entityId: id, label: u.email, changes: diffFields({ name: u.name, role: u.role, centerId: u.centerId, locale: u.locale, active: u.active } as Record<string, unknown>, next as Record<string, unknown>, ["name", "role", "centerId", "locale", "active"]) });
+      return null;
+    });
+    if (out) return { ok: false, error: out };
+    revalidatePath("/settings");
+    return { ok: true };
+  } catch (e) {
+    console.error("Update user failed:", e);
+    return { ok: false, error: "settings.err.server" };
+  }
+}
+
+export async function resetUserPassword(id: unknown, password: unknown): Promise<UserResult> {
+  const session = await admin();
+  if (!session) return { ok: false, error: "settings.err.role" };
+  if (typeof id !== "string" || !id) return { ok: false, error: "settings.users.err.notFound" };
+  const pe = validatePassword(password);
+  if (pe) return { ok: false, error: pe };
+  try {
+    const passwordHash = await hashPassword(password as string);
+    const ok = await db.$transaction(async (tx: Tx) => {
+      const r = await tx.user.updateMany({ where: { id, organizationId: session.organizationId }, data: { passwordHash } });
+      if (r.count !== 1) return false;
+      await recordAudit(tx, { organizationId: session.organizationId, actorId: session.userId, action: "USER_PASSWORD_RESET", entity: "User", entityId: id, changes: null });
+      return true;
+    });
+    if (!ok) return { ok: false, error: "settings.users.err.notFound" };
+    return { ok: true };
+  } catch (e) {
+    console.error("Reset password failed:", e);
+    return { ok: false, error: "settings.err.server" };
+  }
+}

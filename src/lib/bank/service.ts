@@ -1,11 +1,12 @@
 import { db, type Tx } from "@/lib/db";
+import { queueSms } from "@/lib/sms/service";
 import { recordAudit } from "@/lib/audit";
 import { decrypt } from "@/lib/crypto";
 import { BANK_ACTIONS, IDEMPOTENCY_KEY, parseActionBody, requestHash, type BankAction, type PaymentStatusKey } from "./payment-state";
 
 /** The bank-facing API logic. No HTTP in here, so it can be tested and reused by the demo console. */
 export type BankClientCtx = { id: string; organizationId: string; name: string };
-export type ApiResult = { status: number; body: unknown; replayed?: boolean; note?: string };
+export type ApiResult = { status: number; body: unknown; replayed?: boolean; note?: string; /** Text message to send once the answer has gone out. */ smsId?: string | null };
 
 export const apiError = (status: number, code: string, message: string, extra: object = {}): ApiResult => ({
   status,
@@ -105,6 +106,7 @@ export async function decidePayment(client: BankClientCtx, id: string, action: B
 
   const a = BANK_ACTIONS[action];
   const actor = `bank:${client.id}`;
+  let smsId: string | null = null;
   try {
     const out = await db.$transaction(async (tx: Tx): Promise<ApiResult> => {
       const pr = (await tx.paymentRequest.findFirst({ where: { id, bankClientId: client.id }, include: PAYMENT_INCLUDE })) as PaymentRow | null;
@@ -142,6 +144,9 @@ export async function decidePayment(client: BankClientCtx, id: string, action: B
         changes: { status: { old: pr.delivery.status, new: a.deliveryTo }, ...(body.reference ? { bankReference: { old: null, new: body.reference } } : {}), ...(body.reason ? { reason: { old: null, new: body.reason } } : {}) },
       });
 
+      // The farmer hears about a payment in the same transaction that records it (sent after the answer goes out).
+      smsId = action === "paid" ? await queueSms(tx, { organizationId: client.organizationId, deliveryId: pr.deliveryId, kind: "paid" }) : null;
+
       const fresh = (await tx.paymentRequest.findFirst({ where: { id }, include: PAYMENT_INCLUDE })) as PaymentRow;
       const result: ApiResult = { status: 200, body: toPaymentJson(fresh) };
       await tx.idempotencyKey.create({ data: { bankClientId: client.id, key: idempotencyKey, requestHash: hash, response: JSON.parse(JSON.stringify({ status: result.status, body: result.body })) } });
@@ -153,7 +158,7 @@ export async function decidePayment(client: BankClientCtx, id: string, action: B
       const again = await replay();
       if (again) return again;
     }
-    return out;
+    return out.status === 200 ? { ...out, smsId } : out;
   } catch (e) {
     // Two identical requests at the same moment: the loser's work is rolled back and it replays the winner's answer.
     if ((e as { code?: string }).code === "P2002") {

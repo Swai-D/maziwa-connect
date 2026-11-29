@@ -10,6 +10,9 @@ import { statusLabel } from "@/lib/ui/status";
 import { canAccess } from "@/lib/auth/permissions";
 import { GradeBadge, StatusBadge } from "@/components/ui/Display";
 import ApprovalActions from "../../approvals/ApprovalActions";
+import ReceiptsCard from "./ReceiptsCard";
+import { receiptAllowed } from "@/lib/receipts/core";
+import { listReceiptsFor } from "@/lib/receipts/queries";
 import PageTitle from "../../PageTitle";
 
 export const dynamic = "force-dynamic";
@@ -20,6 +23,7 @@ export default async function DeliveryPage({ params }: { params: Promise<{ id: s
   const { id } = await params;
   const d = await getDelivery(session, id);
   if (!d) notFound();
+  const receipts = await listReceiptsFor(session, d.id);
 
   const row = (label: string, value: React.ReactNode) => (
     <div className="d-flex justify-content-between py-2 border-bottom">
@@ -90,6 +94,9 @@ export default async function DeliveryPage({ params }: { params: Promise<{ id: s
               {d.profile && <div className="text-muted dx-s mt-1">{t("delivery.rulesUsed")}: {t("prices.profile", { name: d.profile.name, version: d.profile.version })}</div>}
             </div>
           </div>
+        </div>
+        <div className="col-12">
+          <ReceiptsCard deliveryId={d.id} receipts={receipts} allowed={{ DELIVERY: receiptAllowed("DELIVERY", d.status), PAYMENT: receiptAllowed("PAYMENT", d.status) }} />
         </div>
         <div className="col-12">
           <div className="card dx-card mb-0">

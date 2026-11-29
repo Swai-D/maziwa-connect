@@ -1,3 +1,5 @@
+import { after } from "next/server";
+import { deliverSms } from "@/lib/sms/service";
 import { bankRoute } from "@/lib/bank/http";
 import { isBankAction } from "@/lib/bank/payment-state";
 import { apiError, decidePayment } from "@/lib/bank/service";
@@ -17,6 +19,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         return apiError(400, "invalid_json", "The request body is not valid JSON");
       }
     }
-    return decidePayment(client, id, action, body, req.headers.get("idempotency-key"));
+    const result = await decidePayment(client, id, action, body, req.headers.get("idempotency-key"));
+    if (result.smsId) {
+      const smsId = result.smsId;
+      after(() => deliverSms(smsId));
+    }
+    return result;
   });
 }
