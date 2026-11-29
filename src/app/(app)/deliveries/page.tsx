@@ -7,6 +7,7 @@ import { formatDate, formatLitres, formatTzs } from "@/lib/ui/format";
 import { EmptyState, GradeBadge, StatusBadge } from "@/components/ui/Display";
 import UrlPager from "@/components/ui/UrlPager";
 import PageTitle from "../PageTitle";
+import { eatDay } from "@/lib/statements/core";
 
 export async function generateMetadata() {
   const { t } = await getT();
@@ -87,6 +88,25 @@ export default async function DeliveriesPage({ searchParams }: { searchParams: P
           )}
         </div>
       </div>
+      {(session.role === "ADMIN" || session.role === "CENTER_MANAGER") && (
+        <div className="card dx-card">
+          <div className="card-body">
+            <h5 className="card-title mb-1">{t("export.title")}</h5>
+            <div className="text-muted dx-s mb-3">{t("export.text")}</div>
+            <form method="get" action="/api/export/deliveries" className="d-flex flex-wrap gap-2 align-items-end">
+              <div>
+                <label className="form-label dx-s mb-1">{t("export.from")}</label>
+                <input type="date" name="from" className="form-control" defaultValue={`${eatDay(new Date()).slice(0, 8)}01`} />
+              </div>
+              <div>
+                <label className="form-label dx-s mb-1">{t("export.to")}</label>
+                <input type="date" name="to" className="form-control" defaultValue={eatDay(new Date())} />
+              </div>
+              <button className="btn btn-outline-primary"><i className="bx bx-download me-1" />{t("export.download")}</button>
+            </form>
+          </div>
+        </div>
+      )}
     </>
   );
 }

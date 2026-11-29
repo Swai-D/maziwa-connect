@@ -56,13 +56,13 @@ function secret(): string {
 }
 
 /** Seal: a keyed hash of the frozen data and its code. Changing any printed fact in the database breaks it. */
-export function seal(data: ReceiptData, code: string): string {
-  return createHmac("sha256", secret()).update(`${code}.${canonicalJson(data)}`).digest("hex");
+export function seal(data: unknown, code: string, scope: "receipt" | "statement" = "receipt"): string {
+  return createHmac("sha256", secret()).update(`${scope}|${code}.${canonicalJson(data)}`).digest("hex");
 }
 
-export function intact(data: unknown, code: string, checksum: string): boolean {
+export function intact(data: unknown, code: string, checksum: string, scope: "receipt" | "statement" = "receipt"): boolean {
   try {
-    const a = Buffer.from(seal(data as ReceiptData, code), "hex");
+    const a = Buffer.from(seal(data, code, scope), "hex");
     const b = Buffer.from(checksum, "hex");
     return a.length === b.length && timingSafeEqual(a, b);
   } catch {

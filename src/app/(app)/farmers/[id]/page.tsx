@@ -10,6 +10,8 @@ import { statusInfo } from "@/lib/ui/status";
 import { Avatar, EmptyState, ListRow, StatusBadge } from "@/components/ui/Display";
 import PageTitle from "../../PageTitle";
 import FarmerModal from "../FarmerModal";
+import StatementsCard from "./StatementsCard";
+import { listStatementsFor } from "@/lib/statements/queries";
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +21,7 @@ export default async function FarmerPage({ params }: { params: Promise<{ id: str
   const { id } = await params;
   const f = await getFarmer(session, id);
   if (!f) notFound();
+  const statements = await listStatementsFor(session, f.id);
 
   const row = (label: string, value: React.ReactNode) => (
     <div className="d-flex justify-content-between py-2 border-bottom">
@@ -81,6 +84,9 @@ export default async function FarmerPage({ params }: { params: Promise<{ id: str
               )}
             </div>
           </div>
+        </div>
+        <div className="col-12">
+          <StatementsCard farmerId={f.id} items={statements} canIssue={session.role === "ADMIN" || session.role === "CENTER_MANAGER"} />
         </div>
         <div className="col-12">
           <div className="card dx-card mb-0">
