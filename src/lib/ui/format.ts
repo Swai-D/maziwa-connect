@@ -52,3 +52,8 @@ export function formatTzs(n: number, locale: Locale = "en"): string {
 export function formatDate(d: Date, locale: Locale = "en"): string {
   return d.toLocaleDateString(intlLocale(locale), { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Dar_es_Salaam" });
 }
+
+/** 28 Nov 2026, 14:05 in Tanzania time. */
+export function formatDateTime(d: Date, locale: Locale = "en"): string {
+  return d.toLocaleString(intlLocale(locale), { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Dar_es_Salaam" });
+}

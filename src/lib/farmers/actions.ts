@@ -5,6 +5,7 @@ import { db, type Tx } from "@/lib/db";
 import { requireSection } from "@/lib/auth/guard";
 import { diffFields, recordAudit, type Changes } from "@/lib/audit";
 import { encrypt } from "@/lib/crypto";
+import { maskPhone } from "@/lib/phone";
 import { formatNumber, nextSequence } from "@/lib/sequence";
 import type { Key } from "@/i18n";
 import { farmerScope } from "./queries";
@@ -75,6 +76,8 @@ export async function saveFarmer(input: unknown): Promise<SaveResult> {
     const oldView = { ...before, consent: before.consentAt !== null };
     const newView = { ...before, ...data, consent: data.consent };
     const changes: Changes = diffFields(oldView, newView, TRACKED) ?? {};
+    // Logs never hold a full phone number.
+    if (changes.phone) changes.phone = { old: maskPhone(before.phone), new: maskPhone(data.phone) };
     if (accountEnc) changes.payoutAccount = { old: "hidden", new: "changed" }; // never log the account itself
 
     await db.$transaction(async (tx: Tx) => {

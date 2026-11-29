@@ -13,6 +13,7 @@ export type Section =
   | "sms"
   | "assistant"
   | "bank-api"
+  | "logs"
   | "settings";
 
 export type NavItem = {
@@ -35,6 +36,7 @@ export const NAV_ITEMS: NavItem[] = [
   { section: "sms", href: "/sms", labelKey: "nav.sms", icon: "bx-message-square-dots", pr: 7 },
   { section: "assistant", href: "/assistant", labelKey: "nav.assistant", icon: "bx-bot", pr: 9 },
   { section: "bank-api", href: "/bank-api", labelKey: "nav.bankApi", icon: "bx-transfer", pr: 6 },
+  { section: "logs", href: "/logs", labelKey: "nav.logs", icon: "bx-history", pr: null },
   { section: "settings", href: "/settings", labelKey: "nav.settings", icon: "bx-cog", pr: 9 },
 ];
 
@@ -51,6 +53,7 @@ const ACCESS: Record<Role, readonly Section[]> = {
     "sms",
     "assistant",
     "bank-api",
+    "logs",
     "settings",
   ],
   CENTER_MANAGER: [
