@@ -1,0 +1,89 @@
+openapi: 3.0.3
+info:
+  title: Maziwa Connect Bank API
+  version: "1.0"
+  description: |
+    How a bank receives and settles payment requests for approved milk deliveries.
+    Authenticate with `Authorization: Bearer mzw_...`. Every POST needs an `Idempotency-Key`
+    (8-64 letters, digits, `-` or `_`): repeating a call with the same key returns the first answer
+    and changes nothing; the same key with a different request is refused (422).
+    Webhook: when a request is created we POST `payment_request.created` to your URL, signed with
+    `X-Maziwa-Signature: t=<unix-seconds>,v1=<hex HMAC-SHA256 of "<t>.<raw body>">`.
+servers:
+  - url: /api/v1
+security:
+  - bearer: []
+paths:
+  /payment-requests:
+    get:
+      summary: List payment requests
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [PENDING, APPROVED, REJECTED, PAID, FAILED] } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: cursor, in: query, schema: { type: string } }
+      responses:
+        "200": { description: A page of requests, with next_cursor (null on the last page) }
+        "401": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+  /payment-requests/{id}:
+    get:
+      summary: Get one payment request
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: The payment request }
+        "404": { $ref: "#/components/responses/Error" }
+  /payment-requests/{id}/{action}:
+    post:
+      summary: Approve, reject, mark paid or mark failed
+      description: |
+        approve: PENDING to APPROVED. reject: PENDING to REJECTED (reason required).
+        paid: APPROVED to PAID (reference required). fail: PENDING or APPROVED to FAILED (reason required).
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: action, in: path, required: true, schema: { type: string, enum: [approve, reject, paid, fail] } }
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string } }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason: { type: string, minLength: 3, maxLength: 300 }
+                reference: { type: string, minLength: 3, maxLength: 64, pattern: "^[A-Za-z0-9._/-]+$" }
+      responses:
+        "200": { description: Updated payment request (header Idempotent-Replayed when repeated) }
+        "400": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { description: Not allowed in the current status (error.current_status says which) }
+        "422": { $ref: "#/components/responses/Error" }
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer }
+  responses:
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: object
+                properties: { code: { type: string }, message: { type: string } }
+  schemas:
+    PaymentRequest:
+      type: object
+      properties:
+        id: { type: string }
+        status: { type: string, enum: [PENDING, APPROVED, REJECTED, PAID, FAILED] }
+        reference: { type: string, description: Delivery number }
+        amount: { type: string, example: "44000.00" }
+        currency: { type: string, example: TZS }
+        farmer:
+          type: object
+          properties:
+            name: { type: string }
+            account: { type: string, nullable: true, description: Only while PENDING or APPROVED }
+        bank_reference: { type: string, nullable: true }
+        failure_reason: { type: string, nullable: true }

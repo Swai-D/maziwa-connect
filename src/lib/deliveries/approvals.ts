@@ -1,16 +1,26 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { db, type Tx } from "@/lib/db";
 import { requireSection } from "@/lib/auth/guard";
 import { recordAudit } from "@/lib/audit";
 import { farmerScope } from "@/lib/farmers/queries";
 import { priceDelivery } from "@/lib/pricing";
+import { dispatchPayment, retryPayment, type Dispatched, type Hold } from "@/lib/bank/dispatch";
+import { notifyBank } from "@/lib/bank/notify";
 import type { Key } from "@/i18n";
 import { getSetup } from "./queries";
 import { approvalCheck, canTransition } from "./state";
 
-export type DecisionResult = { ok: true } | { ok: false; error: Key };
+export type DecisionResult = { ok: true; hold?: Hold } | { ok: false; error: Key };
+
+const HOLD_KEY: Record<Hold, Key> = {
+  noBank: "approvals.hold.noBank",
+  noConsent: "approvals.hold.noConsent",
+  noAccount: "approvals.hold.noAccount",
+  state: "approvals.hold.state",
+};
 
 const E = {
   notFound: "approvals.err.notFound",
@@ -68,9 +78,18 @@ export async function approveDelivery(id: unknown): Promise<DecisionResult> {
     if (check !== "ok") return { ok: false, error: check === "own" ? E.own : E.role };
     if (d.totalAmount === null) return { ok: false, error: E.noPrice };
 
-    const done = await db.$transaction((tx: Tx) => move(tx, session, d, "APPROVED", { approvedById: session.userId, approvedAt: new Date() }, { action: "APPROVE" }));
-    if (!done) return { ok: false, error: E.stale };
+    // Approve and send to the bank in ONE transaction: either both are saved or neither.
+    // If the bank cannot be reached yet (no bank, no consent, no account), the delivery stays Approved and says why.
+    const out: Dispatched | null = await db.$transaction(async (tx: Tx): Promise<Dispatched | null> => {
+      const done = await move(tx, session, d, "APPROVED", { approvedById: session.userId, approvedAt: new Date() }, { action: "APPROVE" });
+      if (!done) return null;
+      return dispatchPayment(tx, { organizationId: session.organizationId, actorId: session.userId, deliveryId: d.id });
+    });
+    if (!out) return { ok: false, error: E.stale };
     revalidateAll(d.id);
+    if (!out.ok) return { ok: true, hold: out.hold };
+    const { clientId, paymentId } = out;
+    after(() => notifyBank(clientId, paymentId)); // webhook after the answer is sent; failures only go to the log
     return { ok: true };
   } catch (e) {
     console.error("Approve failed:", e);
@@ -120,6 +139,44 @@ export async function applyPrice(id: unknown): Promise<DecisionResult> {
     return { ok: true };
   } catch (e) {
     console.error("Pricing failed:", e);
+    return { ok: false, error: E.server };
+  }
+}
+
+/** Send an approved delivery that is still waiting (for example the farmer's consent arrived later). */
+export async function sendToBank(id: unknown): Promise<DecisionResult> {
+  const session = await requireSection("approvals");
+  try {
+    const d = await load(session, id);
+    if (!d) return { ok: false, error: E.notFound };
+    if (d.status !== "APPROVED") return { ok: false, error: E.stale };
+    if (approvalCheck(session, d.recordedById) === "role") return { ok: false, error: E.role };
+    const out: Dispatched = await db.$transaction((tx: Tx) => dispatchPayment(tx, { organizationId: session.organizationId, actorId: session.userId, deliveryId: d.id }));
+    if (!out.ok) return { ok: false, error: HOLD_KEY[out.hold] };
+    after(() => notifyBank(out.clientId, out.paymentId));
+    revalidateAll(d.id);
+    return { ok: true };
+  } catch (e) {
+    console.error("Send to bank failed:", e);
+    return { ok: false, error: E.server };
+  }
+}
+
+/** Put a failed payment back with the bank. */
+export async function retryFailedPayment(id: unknown): Promise<DecisionResult> {
+  const session = await requireSection("approvals");
+  try {
+    const d = await load(session, id);
+    if (!d) return { ok: false, error: E.notFound };
+    if (d.status !== "FAILED") return { ok: false, error: E.stale };
+    if (approvalCheck(session, d.recordedById) === "role") return { ok: false, error: E.role };
+    const out: Dispatched = await db.$transaction((tx: Tx) => retryPayment(tx, { organizationId: session.organizationId, actorId: session.userId, deliveryId: d.id }));
+    if (!out.ok) return { ok: false, error: HOLD_KEY[out.hold] };
+    after(() => notifyBank(out.clientId, out.paymentId));
+    revalidateAll(d.id);
+    return { ok: true };
+  } catch (e) {
+    console.error("Retry failed:", e);
     return { ok: false, error: E.server };
   }
 }

@@ -5,6 +5,7 @@
  */
 import { PrismaClient, type Role } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import { generateApiKey } from "../src/lib/bank/keys";
 import { ILLUSTRATIVE_PRICES, ILLUSTRATIVE_PROFILE_NAME, ILLUSTRATIVE_RULES } from "../src/lib/grading/default-rules";
 
 const db = new PrismaClient();
@@ -64,6 +65,13 @@ async function main() {
         items: { create: Object.entries(ILLUSTRATIVE_PRICES).map(([grade, pricePerLitre]) => ({ grade: grade as "GRADE_1" | "GRADE_2" | "GRADE_3", pricePerLitre })) },
       },
     });
+  }
+  // A demo bank so approved deliveries have somewhere to go. The key is shown ONCE, here; only its hash is stored.
+  const hasBank = await db.bankClient.findFirst({ where: { organizationId: org.id } });
+  if (!hasBank) {
+    const { key, hash } = generateApiKey();
+    await db.bankClient.create({ data: { organizationId: org.id, name: "Demo Bank", apiKeyHash: hash } });
+    console.log(`Demo Bank API key (copy it now, it is not shown again):\n  ${key}`);
   }
   console.log(`Seeded ${USERS.length} users for "${org.name}".`);
 }

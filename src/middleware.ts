@@ -26,5 +26,6 @@ export async function middleware(req: NextRequest) {
 
 export const config = {
   // Everything except static files, Next internals and the health check.
-  matcher: ["/((?!_next/|assets/|api/health|favicon.ico).*)"],
+  // /api/v1 is the bank API: it uses API keys, not the browser session, so the session gate must not touch it.
+  matcher: ["/((?!_next/|assets/|api/health|api/v1/|favicon.ico).*)"],
 };

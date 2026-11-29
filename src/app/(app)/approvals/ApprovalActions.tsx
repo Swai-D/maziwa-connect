@@ -20,13 +20,15 @@ export default function ApprovalActions({ id, number, total, own, mode }: { id: 
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string>();
 
-  async function run(fn: () => Promise<{ ok: true } | { ok: false; error: Parameters<typeof t>[0] }>, done: string) {
+  async function run(fn: () => Promise<{ ok: true; hold?: string } | { ok: false; error: Parameters<typeof t>[0] }>, done: string) {
     setBusy(true);
     setError(undefined);
     try {
       const res = await fn();
       if (res.ok) {
-        toast(done);
+        // Approved but not yet with the bank: say why, in words the manager can act on.
+        if (res.hold) toast(t("approvals.approvedHeld", { number, why: t(`approvals.hold.${res.hold}` as Parameters<typeof t>[0]) }), "warn", 9000);
+        else toast(done);
         setRejecting(false);
         setReason("");
       } else {

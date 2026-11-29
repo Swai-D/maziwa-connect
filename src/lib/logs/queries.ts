@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { bankActorNames } from "@/lib/actors";
 import type { Session } from "@/lib/auth/session";
 
 export const PAGE_SIZE = 25;
@@ -43,7 +44,7 @@ export async function listAudit(session: Session, f: LogFilters) {
       db.auditLog.groupBy({ by: ["action"], where: { organizationId: session.organizationId } }),
       db.auditLog.groupBy({ by: ["entity"], where: { organizationId: session.organizationId } }),
     ]);
-    const names = new Map((users as { id: string; name: string }[]).map((u) => [u.id, u.name]));
+    const names = new Map([...(users as { id: string; name: string }[]).map((u) => [u.id, u.name] as const), ...(await bankActorNames((rows as DbLog[]).map((r) => r.actorId)))]);
     return {
       total,
       rows: (rows as DbLog[]).map<LogRow>((r) => ({

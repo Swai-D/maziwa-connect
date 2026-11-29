@@ -44,7 +44,7 @@ confirms them. Open questions for TDB:
 3. Is there a recommended or minimum price per grade?
 4. Are there record-keeping requirements (what, how long)?
 
-## 4. Bank API (sketch)
+## 4. Bank API (built; see docs/BANK_API.md)
 
 REST + JSON, API key per bank (stored hashed), idempotency keys on writes, signed webhooks.
 

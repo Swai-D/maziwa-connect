@@ -301,6 +301,7 @@ export const en = {
     notPriced: "Not priced yet",
     rulesUsed: "Rules used",
     rejection: { grade4: "Grade 4: not accepted for processing" },
+    note: { paymentRequest: "Payment request sent to the bank" },
     err: {
       litres: "Enter litres above 0 and up to 10,000, with two decimals at most.",
       farmer: "Choose a farmer.",
@@ -353,6 +354,13 @@ export const en = {
     approved: "{number} approved.",
     rejected: "{number} rejected.",
     priced: "{number} sent for approval.",
+    approvedHeld: "{number} approved, but not sent to the bank yet. {why}",
+    hold: {
+      noBank: "No bank is connected yet.",
+      noConsent: "The farmer has not given consent to share payment details with the bank.",
+      noAccount: "The farmer has no payout account on file.",
+      state: "The delivery is not ready to be sent.",
+    },
     ownTitle: "You recorded this delivery, so someone else must approve it.",
     own: "Recorded by you",
     err: {
@@ -391,6 +399,12 @@ export const en = {
       REJECT: "Rejected",
       PRICE: "Priced",
       LOGIN: "Signed in",
+      SEND_TO_BANK: "Sent to bank",
+      BANK_APPROVE: "Bank approved",
+      BANK_REJECT: "Bank rejected",
+      BANK_PAID: "Bank paid",
+      BANK_FAIL: "Bank could not pay",
+      RETRY_PAYMENT: "Payment retried",
     },
     entity: {
       Farmer: "Farmer",

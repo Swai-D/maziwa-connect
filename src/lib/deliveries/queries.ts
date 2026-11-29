@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import type { Session } from "@/lib/auth/session";
+import { bankActorNames } from "@/lib/actors";
 import { farmerScope } from "@/lib/farmers/queries";
 import { GRADES, parseRules, type Grade, type GradingRules, type Readings, type Assessment } from "@/lib/grading/engine";
 
@@ -140,7 +141,7 @@ export async function getDelivery(session: Session, id: string): Promise<Deliver
     const events = d.events as { id: string; toStatus: string; createdAt: Date; actorId: string | null; note: string | null }[];
     const actorIds = [...new Set(events.map((e) => e.actorId).filter((x): x is string => !!x && x !== "system"))];
     const users = actorIds.length ? ((await db.user.findMany({ where: { id: { in: actorIds } }, select: { id: true, name: true } })) as { id: string; name: string }[]) : [];
-    const names = new Map(users.map((u) => [u.id, u.name]));
+    const names = new Map([...users.map((u) => [u.id, u.name] as const), ...(await bankActorNames(events.map((e) => e.actorId)))]);
     const m = (d.measurements ?? {}) as { readings?: Readings; assessment?: Assessment[]; limiting?: string[] };
     let profile: DeliveryDetail["profile"] = null;
     if (d.gradingProfile) {
