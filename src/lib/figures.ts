@@ -23,7 +23,7 @@ export async function getFigures(session: Session, now = new Date()): Promise<Fi
     const [recent, grades, byStatus] = await Promise.all([
       db.delivery.findMany({ where: { ...scope, status: { not: "DRAFT" }, createdAt: { gte: new Date(`${days[0]}T00:00:00+03:00`) } }, select: { createdAt: true, litres: true } }),
       db.delivery.groupBy({ by: ["grade"], where: { ...scope, status: { not: "DRAFT" }, grade: { not: null }, createdAt: { gte: monthStart } }, _sum: { litres: true }, _count: { _all: true } }),
-      withMoney ? db.delivery.groupBy({ by: ["status"], where: { ...scope, status: { in: APPROVED }, createdAt: { gte: monthStart } }, _sum: { totalAmount: true } }) : Promise.resolve([]),
+      withMoney ? db.delivery.groupBy({ by: ["status"], where: { ...scope, status: { in: APPROVED as never[] }, createdAt: { gte: monthStart } }, _sum: { totalAmount: true } }) : Promise.resolve([]),
     ]);
     const cents = (v: unknown) => Math.round(Number(v ?? 0) * 100);
     let approved = 0;
