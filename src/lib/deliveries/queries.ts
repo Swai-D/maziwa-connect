@@ -5,7 +5,8 @@ import { farmerScope } from "@/lib/farmers/queries";
 import { GRADES, parseRules, type Grade, type GradingRules, type Readings, type Assessment } from "@/lib/grading/engine";
 
 export const PAGE_SIZE = 15;
-export type Prices = Record<"GRADE_1" | "GRADE_2" | "GRADE_3", number | null>;
+/** The price of each grade. Grade 4 stays null: it is not accepted for processing. */
+export type Prices = Record<Grade, number | null>;
 
 export type Setup = {
   profile: { id: string; name: string; version: number; rules: GradingRules };
@@ -25,7 +26,7 @@ export async function getSetup(organizationId: string): Promise<Setup | null> {
       }),
     ]);
     if (!profile) return null;
-    const prices: Prices = { GRADE_1: null, GRADE_2: null, GRADE_3: null };
+    const prices: Prices = { GRADE_1: null, GRADE_2: null, GRADE_3: null, GRADE_4: null };
     for (const i of (list?.items ?? []) as { grade: Grade; pricePerLitre: unknown }[]) {
       if (i.grade in prices) prices[i.grade as keyof Prices] = Number(i.pricePerLitre);
     }

@@ -28,21 +28,36 @@ DRAFT → GRADED → PENDING_APPROVAL → APPROVED → SENT_TO_BANK → BANK_APP
 
 The center never handles the money.
 
-## 3. Grading rules (to confirm with TDB)
+## 3. Grading rules (TDB GN 534/2020, amending GN 211/2007)
 
-Source: Dairy Industry (Raw Milk Grading and Minimum Quality and Safety Requirements)
-Regulations, 2007. Four grades; grade 4 is not accepted for processing. Parameters in the
-regulations: fat %, pH, acidity, freezing point, resazurin, methylene blue, bacterial count,
-coliform. Collection centers can realistically test temperature, smell/appearance, alcohol test,
-density, fat, pH and titratable acidity.
+Source: The Dairy Industry (Raw Milk Grading and Minimum Quality and Safety Requirements)
+(Amendment) Regulations, 2020 (GN 534/2020), which amend GN 211/2007. Four grades; grade 4 is
+not accepted for processing. The rules implemented in `src/lib/grading/default-rules.ts`:
 
-Rules live in `GradingProfile.rules` (JSON, versioned), not in code, so they can change after TDB
-confirms them. Open questions for TDB:
+| Test | Grade 1 | Grade 2 | Grade 3 | Grade 4 |
+|---|---|---|---|---|
+| Density (g/ml @ 20 °C) | 1.030–1.034 | 1.028–1.030 | 1.026–1.028 | ≤ 1.025 |
+| Alcohol (APT) | negative at 75% | negative at 72% | negative at 68% | positive at 68% |
+| Odour | normal | normal | slight (feed/dung) | bad |
+| Colour/appearance | white / light cream | white / light cream | slight change (e.g. reddish) | abnormal |
+| pH | 6.6–6.8 | 6.4–6.6 | 6.2–6.4 | < 6.2 |
+| Acidity (% LA) | 0.14–0.18 | 0.18–0.20 | 0.20–0.22 | > 0.22 |
+| Methylene blue (h) | ≥ 5 | ≥ 3 | ≥ 1 | < 1 |
+| Total plate count (CFU/ml) | ≤ 200,000 | ≤ 1,000,000 | ≤ 5,000,000 | > 5,000,000 |
 
-1. Is the 2007 regulation still current, or has it been replaced?
-2. Which tests are mandatory at a collection center?
-3. Is there a recommended or minimum price per grade?
-4. Are there record-keeping requirements (what, how long)?
+Adjacent bands share their boundary values because the engine takes the best grade first;
+this keeps every in-range reading in exactly one band while preserving the official cut-offs.
+
+Fat is not a grading parameter. TBS TZS 626 / EAS 67 sets a minimum of 3.25% for raw cow milk,
+so a lower reading is rejected (Grade 4). Temperature is recorded for traceability but does not
+decide the grade.
+
+The worst test decides the final grade. Rules live in `GradingProfile.rules` (JSON, versioned),
+not in code, so they can change without a release. Open questions for TDB:
+
+1. Which tests are mandatory at a collection center (e.g. lactometer + alcohol only)?
+2. Is there a recommended or minimum price per grade?
+3. Are there record-keeping requirements (what, how long)?
 
 ## 4. Bank API (built; see docs/BANK_API.md)
 

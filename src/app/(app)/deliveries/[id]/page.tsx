@@ -80,7 +80,7 @@ export default async function DeliveryPage({ params }: { params: Promise<{ id: s
                       <tr key={a.key}>
                         <td>{paramLabel(t, a.key)}</td>
                         <td>{readingText(t, d.profile?.rules.parameters.find((p) => p.key === a.key), a.value)}</td>
-                        <td><GradeBadge grade={(GRADES as readonly string[]).includes(a.grade) ? a.grade : null} t={t} /></td>
+                        <td><GradeBadge grade={a.grade && (GRADES as readonly string[]).includes(a.grade) ? a.grade : null} t={t} /></td>
                       </tr>
                     ))}
                   </tbody>

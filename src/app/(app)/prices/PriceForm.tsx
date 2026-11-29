@@ -6,14 +6,16 @@ import { useToast } from "@/components/ui/Feedback";
 import { GradeBadge } from "@/components/ui/Display";
 import { useT } from "@/i18n/client";
 import { savePrices } from "@/lib/prices/actions";
+import type { Grade } from "@/lib/grading/engine";
 
-const GRADES = ["GRADE_1", "GRADE_2", "GRADE_3"] as const;
+/** Only grades 1–3 can be paid; grade 4 is rejected, so it has no editable price. */
+const EDITABLE = ["GRADE_1", "GRADE_2", "GRADE_3"] as const;
 
-export default function PriceForm({ initial }: { initial: Record<(typeof GRADES)[number], number | null> }) {
+export default function PriceForm({ initial }: { initial: Record<Grade, number | null> }) {
   const t = useT();
   const toast = useToast();
   const router = useRouter();
-  const [v, setV] = useState<Record<string, string>>(Object.fromEntries(GRADES.map((g) => [g, initial[g] === null ? "" : String(initial[g])])));
+  const [v, setV] = useState<Record<string, string>>(Object.fromEntries(EDITABLE.map((g) => [g, initial[g] === null ? "" : String(initial[g])])));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
 
@@ -36,8 +38,8 @@ export default function PriceForm({ initial }: { initial: Record<(typeof GRADES)
   return (
     <>
       <div className="row">
-        {GRADES.map((g) => (
-          <div key={g} className="col-sm-4 mb-3">
+        {EDITABLE.map((g) => (
+          <div key={g} className="col-sm-6 col-lg-3 mb-3">
             <label className="form-label d-flex align-items-center gap-2" htmlFor={`pr-${g}`}>
               <GradeBadge grade={g} t={t} />
             </label>
@@ -47,6 +49,16 @@ export default function PriceForm({ initial }: { initial: Record<(typeof GRADES)
             </div>
           </div>
         ))}
+        <div className="col-sm-6 col-lg-3 mb-3">
+          <label className="form-label d-flex align-items-center gap-2" htmlFor="pr-GRADE_4">
+            <GradeBadge grade="GRADE_4" t={t} />
+          </label>
+          <div className="input-group">
+            <input id="pr-GRADE_4" className="form-control" value="—" disabled readOnly />
+            <span className="input-group-text">TZS</span>
+          </div>
+          <div className="form-text">{t("prices.notPaid")}</div>
+        </div>
       </div>
       <div className="form-text mb-2">{t("prices.grade4")}</div>
       {error && <div className="text-danger mb-2" role="alert">{error}</div>}

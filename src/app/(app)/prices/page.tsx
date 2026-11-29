@@ -28,7 +28,7 @@ export default async function PricesPage() {
           <div className="text-muted dx-s mb-3">
             {setup?.pricesSince && !none ? t("prices.since", { date: formatDate(setup.pricesSince, locale) }) : t("prices.none")}
           </div>
-          <PriceForm initial={setup?.prices ?? { GRADE_1: null, GRADE_2: null, GRADE_3: null }} />
+          <PriceForm initial={setup?.prices ?? { GRADE_1: null, GRADE_2: null, GRADE_3: null, GRADE_4: null }} />
         </div>
       </div>
       <div className="card dx-card">
@@ -55,14 +55,19 @@ export default async function PricesPage() {
                           {paramLabel(t, p.key)}
                           {p.type === "number" && p.unit ? <span className="text-muted"> ({p.unit})</span> : null}
                         </td>
-                        {(["GRADE_1", "GRADE_2", "GRADE_3"] as const).map((g) => (
-                          <td key={g}>{bandText(t, p, g)}</td>
-                        ))}
+                        {p.grades ? (
+                          (["GRADE_1", "GRADE_2", "GRADE_3"] as const).map((g) => (
+                            <td key={g}>{bandText(t, p, g)}</td>
+                          ))
+                        ) : (
+                          <td colSpan={3} className="text-muted">{t("prices.recordOnly")}</td>
+                        )}
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
+              <div className="text-muted dx-s mt-2">{t("prices.grade4")}</div>
             </>
           ) : (
             <EmptyState tone="warning" icon="bx-slider-alt" title={t("prices.noProfile")} />
