@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildSms } from "./templates";
-import { sendViaProvider, smsMode } from "./provider";
+import { sendViaProvider } from "./provider";
+import type { SmsConfig } from "@/lib/settings/config";
 
 const facts = { number: "DL-000042", litres: 20.5, pricePerLitre: 1100, total: 22550, bankReference: "TXN-77" };
 
@@ -23,40 +24,31 @@ describe("farmer messages", () => {
 });
 
 describe("provider", () => {
-  afterEach(() => {
-    vi.unstubAllEnvs();
-    vi.unstubAllGlobals();
-  });
+  const cfg = (over: Partial<SmsConfig> = {}): SmsConfig => ({ mode: "mock", username: null, password: null, from: "MAZIWA", baseUrl: "https://messaging-service.co.tz", ...over });
+  afterEach(() => vi.unstubAllGlobals());
   it("practice mode sends nothing", async () => {
     const fetchSpy = vi.fn();
     vi.stubGlobal("fetch", fetchSpy);
-    expect(smsMode()).toBe("mock");
-    expect(await sendViaProvider("255712345678", "hi", "r1")).toMatchObject({ ok: true });
+    expect(await sendViaProvider(cfg(), "255712345678", "hi", "r1")).toMatchObject({ ok: true });
     expect(fetchSpy).not.toHaveBeenCalled();
   });
   it("live mode needs a login and uses the real endpoint with basic auth", async () => {
-    vi.stubEnv("SMS_MODE", "live");
-    expect(await sendViaProvider("255712345678", "hi", "r1")).toEqual({ ok: false, error: "SMS credentials are not set" });
-    vi.stubEnv("SMS_USERNAME", "u");
-    vi.stubEnv("SMS_PASSWORD", "p");
+    expect(await sendViaProvider(cfg({ mode: "live" }), "255712345678", "hi", "r1")).toEqual({ ok: false, error: "SMS credentials are not set" });
     const fetchSpy = vi.fn().mockResolvedValue(new Response(JSON.stringify({ messages: [{ messageId: 99 }] }), { status: 200 }));
     vi.stubGlobal("fetch", fetchSpy);
-    expect(await sendViaProvider("255712345678", "hi", "r1")).toEqual({ ok: true, providerMessageId: "99" });
+    expect(await sendViaProvider(cfg({ mode: "live", username: "u", password: "p" }), "255712345678", "hi", "r1")).toEqual({ ok: true, providerMessageId: "99" });
     const [url, init] = fetchSpy.mock.calls[0];
     expect(url).toBe("https://messaging-service.co.tz/api/sms/v1/text/single");
     expect(init.headers.Authorization).toBe(`Basic ${Buffer.from("u:p").toString("base64")}`);
+    expect(JSON.parse(init.body).from).toBe("MAZIWA");
   });
   it("test mode uses the test endpoint; errors never contain the login", async () => {
-    vi.stubEnv("SMS_MODE", "test");
-    vi.stubEnv("SMS_USERNAME", "secretuser");
-    vi.stubEnv("SMS_PASSWORD", "secretpass");
+    const c = cfg({ mode: "test", username: "secretuser", password: "secretpass" });
     const fetchSpy = vi.fn().mockResolvedValue(new Response("nope", { status: 401 }));
     vi.stubGlobal("fetch", fetchSpy);
-    const r = await sendViaProvider("255712345678", "hi", "r1");
+    expect(await sendViaProvider(c, "255712345678", "hi", "r1")).toEqual({ ok: false, error: "Provider answered 401" });
     expect(fetchSpy.mock.calls[0][0]).toContain("/test/");
-    expect(r).toEqual({ ok: false, error: "Provider answered 401" });
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("connect ECONNREFUSED secretuser")));
-    const r2 = await sendViaProvider("255712345678", "hi", "r1");
-    expect(JSON.stringify(r2)).not.toContain("secretuser");
+    expect(JSON.stringify(await sendViaProvider(c, "255712345678", "hi", "r1"))).not.toContain("secretuser");
   });
 });

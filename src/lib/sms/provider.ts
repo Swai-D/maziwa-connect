@@ -1,27 +1,20 @@
 /** Sends one text message through messaging-service.co.tz.
- *  SMS_MODE: "mock" (default: nothing leaves the server), "test" (provider's test endpoint), "live".
+ *  Mode: "mock" (default: nothing leaves the server), "test" (provider's test endpoint), "live". Settings come from the
+ *  organisation's saved settings, then the environment.
  *  Never throws and never puts credentials in a message or an error. */
 export type SmsResult = { ok: true; providerMessageId: string | null } | { ok: false; error: string };
 
-export function smsMode(): "mock" | "test" | "live" {
-  const m = process.env.SMS_MODE;
-  return m === "live" || m === "test" ? m : "mock";
-}
+import type { SmsConfig } from "@/lib/settings/config";
 
-export async function sendViaProvider(to: string, text: string, reference: string): Promise<SmsResult> {
-  const mode = smsMode();
-  if (mode === "mock") return { ok: true, providerMessageId: `mock-${Date.now().toString(36)}` };
-
-  const user = process.env.SMS_USERNAME;
-  const pass = process.env.SMS_PASSWORD;
-  if (!user || !pass) return { ok: false, error: "SMS credentials are not set" };
-  const base = (process.env.SMS_BASE_URL || "https://messaging-service.co.tz").replace(/\/+$/, "");
-  const path = mode === "test" ? "/api/sms/v1/test/text/single" : "/api/sms/v1/text/single";
+export async function sendViaProvider(cfg: SmsConfig, to: string, text: string, reference: string): Promise<SmsResult> {
+  if (cfg.mode === "mock") return { ok: true, providerMessageId: `mock-${Date.now().toString(36)}` };
+  if (!cfg.username || !cfg.password) return { ok: false, error: "SMS credentials are not set" };
+  const path = cfg.mode === "test" ? "/api/sms/v1/test/text/single" : "/api/sms/v1/text/single";
   try {
-    const res = await fetch(base + path, {
+    const res = await fetch(cfg.baseUrl + path, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json", Authorization: `Basic ${Buffer.from(`${user}:${pass}`).toString("base64")}` },
-      body: JSON.stringify({ from: process.env.SMS_FROM || "MAZIWA", to, text, reference }),
+      headers: { "Content-Type": "application/json", Accept: "application/json", Authorization: `Basic ${Buffer.from(`${cfg.username}:${cfg.password}`).toString("base64")}` },
+      body: JSON.stringify({ from: cfg.from, to, text, reference }),
       redirect: "error",
       signal: AbortSignal.timeout(8000),
     });

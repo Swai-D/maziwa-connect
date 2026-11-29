@@ -1,6 +1,7 @@
 import { db, type Tx } from "@/lib/db";
 import { isLocale } from "@/i18n";
 import { maskPhone } from "@/lib/phone";
+import { getSmsConfig } from "@/lib/settings/store";
 import { sendViaProvider } from "./provider";
 import { buildSms, type SmsKind } from "./templates";
 
@@ -31,9 +32,9 @@ export async function deliverSms(id: string | null | undefined): Promise<void> {
   try {
     const claimed = await db.smsMessage.updateMany({ where: { id, status: "QUEUED", sentAt: null }, data: { sentAt: new Date() } });
     if (claimed.count !== 1) return;
-    const m = (await db.smsMessage.findUnique({ where: { id }, select: { toPhone: true, body: true, reference: true } })) as { toPhone: string; body: string; reference: string | null } | null;
+    const m = (await db.smsMessage.findUnique({ where: { id }, select: { organizationId: true, toPhone: true, body: true, reference: true } })) as { organizationId: string; toPhone: string; body: string; reference: string | null } | null;
     if (!m) return;
-    const r = await sendViaProvider(m.toPhone, m.body, m.reference ?? id);
+    const r = await sendViaProvider(await getSmsConfig(m.organizationId), m.toPhone, m.body, m.reference ?? id);
     if (r.ok) await db.smsMessage.update({ where: { id }, data: { status: "SENT", providerMessageId: r.providerMessageId, error: null } });
     else {
       console.error(`SMS to ${maskPhone(m.toPhone)} failed: ${r.error}`);

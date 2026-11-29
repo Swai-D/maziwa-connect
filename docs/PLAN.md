@@ -165,3 +165,6 @@ Environment: `SMS_MODE` = `mock` (default, nothing is sent) | `test` | `live`; `
 - `APP_URL` (optional): the address inside the QR code. Otherwise taken from the request.
 - Public pages: `/verify` (receipt code) and `/track` (order number + last 4 digits). Wrong tries are throttled per visitor and per order or code (in memory, single instance).
 - Schema: `Receipt` now has a unique `(deliveryId, kind)`; run `npm run db:migrate`.
+
+### Settings (9a)
+Administrators manage users (role, centre, language, active, temporary password), the organisation name and default language, the SMS login and the AI key. Secrets are stored encrypted (`Setting`) and never sent back to the browser. Saved SMS settings win over the `SMS_*` environment variables. You cannot stop or demote yourself or the last active administrator. A stopped or re-roled user loses access on their next request (the session is re-checked against the database), not when the 8-hour session ends.
