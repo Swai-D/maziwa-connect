@@ -452,6 +452,26 @@ export const sw: Dict = {
       server: "Kuna tatizo. Tafadhali jaribu tena.",
     },
   },
+  sms: {
+    pageTitle: "Ujumbe wa SMS",
+    pageSubtitle: "Kila ujumbe uliotumwa kwa wakulima, na kama umefika kwa mtoa huduma.",
+    modeMock: "SMS ziko katika hali ya mazoezi: ujumbe unarekodiwa hapa lakini hautumwi. Weka SMS_MODE=live na akaunti ya mtoa huduma ili kutuma kweli.",
+    modeTest: "SMS ziko katika hali ya majaribio: huduma ya majaribio ya mtoa huduma inatumika, kwa hiyo wakulima hawapokei kitu.",
+    empty: "Hakuna ujumbe bado",
+    emptyText: "Mkulima hupata ujumbe uwasilishaji unapoidhinishwa na unapolipwa.",
+    colTime: "Muda",
+    colTo: "Kwa",
+    colMessage: "Ujumbe",
+    colStatus: "Hali",
+    resend: "Tuma tena",
+    resent: "Ujumbe umewekwa tena kwenye foleni.",
+    status: { QUEUED: "Unasubiri", SENT: "Umetumwa", FAILED: "Umeshindikana" },
+    msg: {
+      approved: "Maziwa Connect: {number} imeidhinishwa. Lita {litres} kwa TZS {price}/L = TZS {total}. Malipo yanashughulikiwa.",
+      paid: "Maziwa Connect: {number} imelipwa. TZS {total} imetumwa. Rejea ya benki {ref}.",
+    },
+    err: { notFound: "Ujumbe huo haukupatikana au umeshatumwa.", server: "Kuna tatizo. Tafadhali jaribu tena." },
+  },
   logs: {
     pageTitle: "Kumbukumbu",
     pageSubtitle: "Nani alifanya nini na lini. Rekodi hazihaririwi wala kufutwa.",
@@ -472,6 +492,7 @@ export const sw: Dict = {
     emptyText: "Hakuna kinacholingana na vichujio hivi.",
     system: "Mfumo",
     action: {
+      SMS_RESEND: "SMS imetumwa tena",
       BANK_CLIENT_CREATE: "Benki imeongezwa",
       BANK_KEY_ROTATE: "Ufunguo wa benki umebadilishwa",
       BANK_WEBHOOK_SAVE: "Webhook imebadilishwa",
@@ -491,6 +512,7 @@ export const sw: Dict = {
       RETRY_PAYMENT: "Malipo yamejaribiwa tena",
     },
     entity: {
+      SmsMessage: "Ujumbe wa SMS",
       BankClient: "Benki",
       Farmer: "Mkulima",
       Delivery: "Mapokezi",

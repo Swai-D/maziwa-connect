@@ -8,6 +8,7 @@ import { recordAudit } from "@/lib/audit";
 import { farmerScope } from "@/lib/farmers/queries";
 import { priceDelivery } from "@/lib/pricing";
 import { dispatchPayment, retryPayment, type Dispatched, type Hold } from "@/lib/bank/dispatch";
+import { deliverSms, queueSms } from "@/lib/sms/service";
 import { notifyBank } from "@/lib/bank/notify";
 import type { Key } from "@/i18n";
 import { getSetup } from "./queries";
@@ -80,13 +81,17 @@ export async function approveDelivery(id: unknown): Promise<DecisionResult> {
 
     // Approve and send to the bank in ONE transaction: either both are saved or neither.
     // If the bank cannot be reached yet (no bank, no consent, no account), the delivery stays Approved and says why.
+    let smsId: string | null = null;
     const out: Dispatched | null = await db.$transaction(async (tx: Tx): Promise<Dispatched | null> => {
       const done = await move(tx, session, d, "APPROVED", { approvedById: session.userId, approvedAt: new Date() }, { action: "APPROVE" });
       if (!done) return null;
+      smsId = await queueSms(tx, { organizationId: session.organizationId, deliveryId: d.id, kind: "approved" }); // the farmer is told it was approved
       return dispatchPayment(tx, { organizationId: session.organizationId, actorId: session.userId, deliveryId: d.id });
     });
     if (!out) return { ok: false, error: E.stale };
     revalidateAll(d.id);
+    const text = smsId;
+    after(() => deliverSms(text));
     if (!out.ok) return { ok: true, hold: out.hold };
     const { clientId, paymentId } = out;
     after(() => notifyBank(clientId, paymentId)); // webhook after the answer is sent; failures only go to the log
