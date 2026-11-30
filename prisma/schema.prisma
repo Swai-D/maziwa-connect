@@ -175,6 +175,8 @@ model Farmer {
   consentAt      DateTime? // farmer consent to share payment details with the bank and to have statements issued
   /// Separate consent: a credit-readiness profile built from delivery records may be shared with banks.
   creditConsentAt DateTime?
+  /// Separate consent: herd and delivery data may be shared with insurers.
+  insuranceConsentAt DateTime?
   /// Language of this farmer's SMS and receipts.
   locale         String        @default("sw")
   createdAt      DateTime      @default(now())

@@ -26,6 +26,8 @@ export type FarmerInput = {
   consent: boolean;
   /** Separate consent to share a credit-readiness profile with banks. */
   creditConsent: boolean;
+  /** Separate consent to share herd and delivery data with insurers. */
+  insuranceConsent: boolean;
 };
 
 const shape = z.object({
@@ -37,6 +39,7 @@ const shape = z.object({
   payoutAccount: z.string().max(60).nullish(),
   consent: z.boolean(),
   creditConsent: z.boolean().optional().default(false),
+  insuranceConsent: z.boolean().optional().default(false),
 });
 
 export type Validated =
@@ -81,6 +84,7 @@ export function validateFarmer(input: unknown): Validated {
       payoutAccount,
       consent: v.consent,
       creditConsent: v.creditConsent,
+      insuranceConsent: v.insuranceConsent,
     },
   };
 }

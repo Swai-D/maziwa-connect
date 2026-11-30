@@ -76,6 +76,10 @@ describe("validateFarmer", () => {
     expect(validateFarmer(good)).toMatchObject({ ok: true, data: { consent: true, creditConsent: false } });
     expect(validateFarmer({ ...good, consent: false, creditConsent: true })).toMatchObject({ ok: true, data: { consent: false, creditConsent: true } });
   });
+  it("keeps the insurance consent separate from the other two", () => {
+    expect(validateFarmer(good)).toMatchObject({ ok: true, data: { consent: true, creditConsent: false, insuranceConsent: false } });
+    expect(validateFarmer({ ...good, consent: false, insuranceConsent: true })).toMatchObject({ ok: true, data: { consent: false, creditConsent: false, insuranceConsent: true } });
+  });
   it("reports each bad field", () => {
     const r = validateFarmer({ ...good, fullName: "A", phone: "123", payoutAccount: "xx" });
     expect(r).toMatchObject({ ok: false, fields: { fullName: "farmers.err.name", phone: "farmers.err.phone", payoutAccount: "farmers.err.accountMobile" } });

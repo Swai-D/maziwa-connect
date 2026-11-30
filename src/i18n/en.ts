@@ -260,6 +260,7 @@ export const en = {
     keepHint: "Leave blank to keep {hint}.",
     consentLabel: "The farmer agrees that payment details may be sent to the bank and that statements may be issued.",
     creditConsentLabel: "The farmer agrees that a credit-readiness profile built from their delivery records may be shared with banks.",
+    insuranceConsentLabel: "The farmer agrees that herd and delivery data may be shared with insurers.",
     consentYes: "Given",
     consentNo: "Not given",
     consentOn: "Consent given on {date}",
@@ -285,6 +286,7 @@ export const en = {
       payoutAccount: "Mobile money number or bank account",
       consent: "Consent",
       creditConsent: "Credit profile consent",
+      insuranceConsent: "Insurance consent",
     },
     err: {
       name: "Enter the farmer's full name (2 to 120 characters).",
@@ -795,6 +797,71 @@ export const en = {
       vaccDate: "Enter a real vaccination date that is not in the future or before the birth date.",
       notFound: "We could not find that farmer or animal.",
       server: "Something went wrong. Please try again.",
+    },
+  },
+  insurance: {
+    title: "Insurance eligibility",
+    intro: "Whether this farmer and their animals meet the rules of an insurance product. It is not an insurance decision: the insurer decides, sets the premium and pays claims.",
+    asOf: "Checked on {date}",
+    rulesNote: "These rules are starting values and will be replaced by the insurer's own rules.",
+    product: {
+      DAIRY_COW_STANDARD: "Dairy cow cover (standard rules)",
+    },
+    decision: {
+      ELIGIBLE: "Eligible",
+      REVIEW: "Complete the records",
+      NOT_YET: "Not yet: more history needed",
+      NOT_ELIGIBLE: "Not eligible",
+    },
+    decisionText: {
+      ELIGIBLE: "{n} animals meet the rules.",
+      REVIEW: "Add the missing birth dates or vaccination records. {n} more animals could then qualify.",
+      NOT_YET: "The farmer needs at least {months} months and {deliveries} deliveries on the platform.",
+      NOT_ELIGIBLE: "The rules are not met.",
+    },
+    checksTitle: "Checks",
+    check: {
+      CONSENT_MISSING: {
+        pass: "Farmer consent given.",
+        fail: "Farmer consent not given.",
+      },
+      SHORT_HISTORY: {
+        pass: "History: {have} months (needs {need}).",
+        fail: "History is {have} months; {need} needed.",
+      },
+      TOO_FEW_DELIVERIES: {
+        pass: "Deliveries: {have} (needs {need}).",
+        fail: "{have} deliveries; {need} needed.",
+      },
+      NO_ELIGIBLE_ANIMALS: {
+        pass: "{have} animals meet the rules (needs {need}).",
+        fail: "{have} animals meet the rules; {need} needed.",
+      },
+      HERD_TOO_LARGE: {
+        pass: "Active animals: {have} (up to {need}).",
+        fail: "{have} active animals; the product accepts up to {need}.",
+      },
+    },
+    animalsTitle: "Animals",
+    noAnimals: "No animals recorded yet.",
+    col: {
+      animal: "Animal",
+      result: "Result",
+    },
+    animalOk: "Eligible",
+    animalNo: "Not eligible",
+    animal: {
+      NOT_ACTIVE: "Not active (sold or died)",
+      WRONG_SEX: "This product covers females only",
+      AGE_UNKNOWN: "Birth date missing",
+      TOO_YOUNG: "Too young",
+      TOO_OLD: "Too old",
+      VACCINATION_NOT_CURRENT: "Vaccination overdue",
+      VACCINATION_NOT_RECORDED: "Vaccination not recorded",
+    },
+    shared: {
+      yes: "The farmer agreed to share herd and delivery data with insurers.",
+      no: "The farmer has not agreed to share data with insurers, so no insurer can see it.",
     },
   },
   scoring: {
