@@ -20,3 +20,25 @@ Spec: `public/assets/openapi.yaml` (served at `/assets/openapi.yaml`).
 curl -H "Authorization: Bearer $KEY" localhost:3000/api/v1/payment-requests?status=PENDING
 curl -X POST -H "Authorization: Bearer $KEY" -H "Idempotency-Key: demo-0001-abc" localhost:3000/api/v1/payment-requests/ID/approve
 ```
+
+## Credit-readiness profiles
+
+Two read-only endpoints let a bank see how regular, steady and good a farmer's milk deliveries are.
+They need the same API key as the payment endpoints.
+
+| Endpoint | Returns |
+|---|---|
+| `GET /api/v1/credit-profiles?limit=25&cursor=...` | One page of profiles (code, name, score, band, confidence, concerns) |
+| `GET /api/v1/credit-profiles/{code}` | Full profile: points per component, history, indicative repayment capacity |
+| `GET /api/v1/credit-profiles/{code}?loan_amount=600000&term_months=12` | The same, plus `loan_check` |
+
+Rules the API enforces:
+
+- **Only farmers who gave the separate credit-profile consent** are visible. For anyone else the detail
+  endpoint returns `404`, exactly as for a farmer that does not exist.
+- The profile never contains a phone number or payout details.
+- **Every detail read is recorded** in the audit log (action `CREDIT_PROFILE_READ`, with the bank as the actor).
+- The score describes delivery behaviour. It is not a prediction of repayment and not a lending decision.
+  `band` is `null` while the history is too short (`status: INSUFFICIENT_HISTORY`).
+
+See [SCORING.md](SCORING.md) for how the score is built.

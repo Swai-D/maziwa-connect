@@ -57,6 +57,41 @@ paths:
         "404": { $ref: "#/components/responses/Error" }
         "409": { description: Not allowed in the current status (error.current_status says which) }
         "422": { $ref: "#/components/responses/Error" }
+  /credit-profiles:
+    get:
+      summary: List credit-readiness profiles
+      description: |
+        Farmers who gave the separate credit-profile consent, in a stable order. Farmers without that consent are never listed.
+        The profile describes delivery regularity, stability and quality. It is not a prediction of repayment and not a lending decision.
+      parameters:
+        - { name: limit, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 50, default: 25 } }
+        - { name: cursor, in: query, required: false, schema: { type: string }, description: "next_cursor from the previous page" }
+      responses:
+        "200":
+          description: One page of profiles
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: array, items: { $ref: "#/components/schemas/CreditProfileSummary" } }
+                  next_cursor: { type: string, nullable: true }
+        "400": { $ref: "#/components/responses/Error" }
+  /credit-profiles/{code}:
+    get:
+      summary: Get one credit-readiness profile
+      description: |
+        Full profile with the points per component and an indicative repayment capacity.
+        Send both loan_amount and term_months to also get loan_check (is the repayment, before interest, inside the capacity?).
+        A farmer who has not given consent returns 404, the same as a farmer that does not exist. Every read is recorded.
+      parameters:
+        - { name: code, in: path, required: true, schema: { type: string }, description: "Farmer code, for example FM-0001" }
+        - { name: loan_amount, in: query, required: false, schema: { type: number, exclusiveMinimum: 0 }, description: TZS }
+        - { name: term_months, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 120 } }
+      responses:
+        "200": { description: The profile }
+        "400": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
 components:
   securitySchemes:
     bearer: { type: http, scheme: bearer }
@@ -72,6 +107,19 @@ components:
                 type: object
                 properties: { code: { type: string }, message: { type: string } }
   schemas:
+    CreditProfileSummary:
+      type: object
+      properties:
+        farmer_code: { type: string, example: FM-0001 }
+        name: { type: string }
+        as_of: { type: string, format: date }
+        status: { type: string, enum: [NO_DATA, INSUFFICIENT_HISTORY, SCORED] }
+        score: { type: integer, minimum: 0, maximum: 100, nullable: true }
+        band: { type: string, enum: [A, B, C, D], nullable: true, description: "Null while history is insufficient" }
+        confidence: { type: string, enum: [NONE, LOW, MEDIUM, HIGH] }
+        history_months: { type: number }
+        deliveries: { type: integer }
+        concerns: { type: array, items: { type: string, enum: [SHORT_HISTORY, IRREGULAR_DELIVERIES, UNSTABLE_VOLUME, NEEDS_MORE_MONTHS, LOW_QUALITY_SHARE, LOW_INCOME] } }
     PaymentRequest:
       type: object
       properties:

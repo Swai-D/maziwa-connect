@@ -15,7 +15,7 @@ export type SaveResult =
   | { ok: true; id: string; code: string; created: boolean }
   | { ok: false; fields?: FieldErrors; error?: Key };
 
-const TRACKED = ["fullName", "phone", "locale", "payoutChannel", "consent"] as const;
+const TRACKED = ["fullName", "phone", "locale", "payoutChannel", "consent", "creditConsent"] as const;
 
 /** Create a farmer (no id) or change one (with id). Same checks either way. */
 export async function saveFarmer(input: unknown): Promise<SaveResult> {
@@ -53,6 +53,7 @@ export async function saveFarmer(input: unknown): Promise<SaveResult> {
             payoutChannel: data.payoutChannel,
             payoutAccountEnc: accountEnc,
             consentAt: data.consent ? new Date() : null,
+            creditConsentAt: data.creditConsent ? new Date() : null,
           },
           select: { id: true, code: true },
         });
@@ -73,8 +74,8 @@ export async function saveFarmer(input: unknown): Promise<SaveResult> {
     const before = await db.farmer.findFirst({ where: { id, ...farmerScope(session) } });
     if (!before) return { ok: false, error: ERR.notFound };
 
-    const oldView = { ...before, consent: before.consentAt !== null };
-    const newView = { ...before, ...data, consent: data.consent };
+    const oldView = { ...before, consent: before.consentAt !== null, creditConsent: before.creditConsentAt !== null };
+    const newView = { ...before, ...data, consent: data.consent, creditConsent: data.creditConsent };
     const changes: Changes = diffFields(oldView, newView, TRACKED) ?? {};
     // Logs never hold a full phone number.
     if (changes.phone) changes.phone = { old: maskPhone(before.phone), new: maskPhone(data.phone) };
@@ -91,6 +92,7 @@ export async function saveFarmer(input: unknown): Promise<SaveResult> {
           ...(accountEnc ? { payoutAccountEnc: accountEnc } : {}),
           // Keep the original consent date while consent stays given.
           consentAt: data.consent ? (before.consentAt ?? new Date()) : null,
+          creditConsentAt: data.creditConsent ? (before.creditConsentAt ?? new Date()) : null,
         },
       });
       if (Object.keys(changes).length) {

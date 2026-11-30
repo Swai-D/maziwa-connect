@@ -153,7 +153,9 @@ model Farmer {
   payoutChannel  PayoutChannel @default(MOBILE_MONEY)
   /// Mobile-money number or bank account. Encrypted at rest by the application.
   payoutAccountEnc String?
-  consentAt      DateTime? // farmer consent to share records with banks
+  consentAt      DateTime? // farmer consent to share payment details with the bank and to have statements issued
+  /// Separate consent: a credit-readiness profile built from delivery records may be shared with banks.
+  creditConsentAt DateTime?
   /// Language of this farmer's SMS and receipts.
   locale         String        @default("sw")
   createdAt      DateTime      @default(now())

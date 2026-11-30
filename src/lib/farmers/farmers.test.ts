@@ -72,6 +72,10 @@ describe("validateFarmer", () => {
     const r = validateFarmer(good);
     expect(r).toMatchObject({ ok: true, data: { fullName: "Asha Mwakyusa", phone: "255712345678", locale: "sw", payoutAccount: null, consent: true } });
   });
+  it("keeps the credit-profile consent separate from the payment consent", () => {
+    expect(validateFarmer(good)).toMatchObject({ ok: true, data: { consent: true, creditConsent: false } });
+    expect(validateFarmer({ ...good, consent: false, creditConsent: true })).toMatchObject({ ok: true, data: { consent: false, creditConsent: true } });
+  });
   it("reports each bad field", () => {
     const r = validateFarmer({ ...good, fullName: "A", phone: "123", payoutAccount: "xx" });
     expect(r).toMatchObject({ ok: false, fields: { fullName: "farmers.err.name", phone: "farmers.err.phone", payoutAccount: "farmers.err.accountMobile" } });

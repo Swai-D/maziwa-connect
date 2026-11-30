@@ -12,6 +12,9 @@ import PageTitle from "../../PageTitle";
 import FarmerModal from "../FarmerModal";
 import StatementsCard from "./StatementsCard";
 import { listStatementsFor } from "@/lib/statements/queries";
+import { scoreFarmer } from "@/lib/scoring/queries";
+import type { ScoreResult } from "@/lib/scoring/core";
+import CreditCard from "./CreditCard";
 
 export const dynamic = "force-dynamic";
 
@@ -22,6 +25,15 @@ export default async function FarmerPage({ params }: { params: Promise<{ id: str
   const f = await getFarmer(session, id);
   if (!f) notFound();
   const statements = await listStatementsFor(session, f.id);
+  // Credit readiness is shown to managers and admins only; a failure here must not break the page.
+  let credit: ScoreResult | null = null;
+  if (session.role === "ADMIN" || session.role === "CENTER_MANAGER") {
+    try {
+      credit = await scoreFarmer(session.organizationId, f.id);
+    } catch (e) {
+      console.error("Credit readiness failed:", e);
+    }
+  }
 
   const row = (label: string, value: React.ReactNode) => (
     <div className="d-flex justify-content-between py-2 border-bottom">
@@ -41,7 +53,7 @@ export default async function FarmerPage({ params }: { params: Promise<{ id: str
         }
         actions={
           <FarmerModal
-            farmer={{ id: f.id, fullName: f.fullName, phone: f.phone, locale: isLocale(f.locale) ? f.locale : "sw", payoutChannel: f.payoutChannel, payoutHint: f.payoutHint, consent: f.consent }}
+            farmer={{ id: f.id, fullName: f.fullName, phone: f.phone, locale: isLocale(f.locale) ? f.locale : "sw", payoutChannel: f.payoutChannel, payoutHint: f.payoutHint, consent: f.consent, creditConsent: f.creditConsent }}
           />
         }
       />
@@ -60,6 +72,10 @@ export default async function FarmerPage({ params }: { params: Promise<{ id: str
               {row(
                 t("farmers.field.consent"),
                 f.consentAt ? t("farmers.consentOn", { date: formatDate(f.consentAt, locale) }) : t("farmers.consentNo"),
+              )}
+              {row(
+                t("farmers.field.creditConsent"),
+                f.creditConsentAt ? t("farmers.consentOn", { date: formatDate(f.creditConsentAt, locale) }) : t("farmers.consentNo"),
               )}
             </div>
           </div>
@@ -85,6 +101,11 @@ export default async function FarmerPage({ params }: { params: Promise<{ id: str
             </div>
           </div>
         </div>
+        {credit && (
+          <div className="col-12">
+            <CreditCard result={credit} shared={f.creditConsent} t={t} locale={locale} />
+          </div>
+        )}
         <div className="col-12">
           <StatementsCard farmerId={f.id} items={statements} canIssue={session.role === "ADMIN" || session.role === "CENTER_MANAGER"} />
         </div>

@@ -24,6 +24,8 @@ export type FarmerInput = {
   /** null = leave the stored account as it is (edit) or none (create) */
   payoutAccount: string | null;
   consent: boolean;
+  /** Separate consent to share a credit-readiness profile with banks. */
+  creditConsent: boolean;
 };
 
 const shape = z.object({
@@ -34,6 +36,7 @@ const shape = z.object({
   payoutChannel: z.enum(["MOBILE_MONEY", "BANK_ACCOUNT"]),
   payoutAccount: z.string().max(60).nullish(),
   consent: z.boolean(),
+  creditConsent: z.boolean().optional().default(false),
 });
 
 export type Validated =
@@ -77,6 +80,7 @@ export function validateFarmer(input: unknown): Validated {
       payoutChannel: v.payoutChannel,
       payoutAccount,
       consent: v.consent,
+      creditConsent: v.creditConsent,
     },
   };
 }
