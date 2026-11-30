@@ -49,7 +49,7 @@ async function isAction(): Promise<boolean> {
 
 /** The signed-in person. Also checks the account is still active with the same role, and that their shop may still
  *  use the system, so stopping a user or suspending a shop takes effect at once instead of when the 8-hour session ends. */
-export async function requireSession(): Promise<Session> {
+export async function requireSession(opts: { readsOnly?: boolean } = {}): Promise<Session> {
   const session = await getSession();
   if (!session) redirect("/login");
   const current = await loadAccount(session.userId);
@@ -59,14 +59,15 @@ export async function requireSession(): Promise<Session> {
   const state = accessState(current.organization);
   if (!canSignIn(state)) redirect("/login?suspended=1");
   // Read-only period: pages still open, but anything that changes data is refused.
-  if (!canChange(state) && (await isAction())) redirect("/subscription");
+  if (!opts.readsOnly && !canChange(state) && (await isAction())) redirect("/subscription");
   return session;
 }
 
 /** Use at the top of every page and server action: the middleware is a first gate,
  *  this is the authoritative one. */
-export async function requireSection(section: Section): Promise<Session> {
-  const session = await requireSession();
+/** Pass { readsOnly: true } from a server action that only reads (like the assistant), so it keeps working in the read-only period. */
+export async function requireSection(section: Section, opts: { readsOnly?: boolean } = {}): Promise<Session> {
+  const session = await requireSession(opts);
   if (!canAccess(session.role, section)) redirect(homeFor(session.role));
   return session;
 }

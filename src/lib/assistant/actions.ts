@@ -15,7 +15,7 @@ export type Answer = { ok: true; intent: Intent; data: Record<string, string | n
 /** Answers from the signed-in person's own figures only (their organisation, and their center for center users). It reads
  *  counts and totals; it never returns phone numbers or payout details and never decides a grade, price or payment. */
 export async function ask(question: unknown): Promise<Answer> {
-  const session = await requireSection("assistant");
+  const session = await requireSection("assistant", { readsOnly: true });
   const intent = detectIntent(question);
   const locale = session.locale ?? "en";
   const scope = farmerScope(session);
