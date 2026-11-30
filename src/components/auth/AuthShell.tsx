@@ -7,7 +7,7 @@ import AuthShowcase from "./AuthShowcase";
 
 /**
  * Two-column sign-in shell copied from the original Dason auth pages in `layouts/`.
- * The right-hand image is replaced by `public/assets/videos/background-video.mp4`.
+ * The cow photo is the fallback/poster while the background video loads.
  */
 export default function AuthShell({ children }: { children: ReactNode }) {
   const t = useT();
@@ -46,11 +46,11 @@ export default function AuthShell({ children }: { children: ReactNode }) {
                 loop
                 playsInline
                 preload="metadata"
-                poster="/assets/images/auth-bg.jpg"
+                poster="/assets/images/cow-img-background.jpg"
                 aria-hidden="true"
                 tabIndex={-1}
               >
-                <source src="/assets/videos/background-video.mp4" type="video/mp4" />
+                <source src="/assets/videos/background-video-13ccd89e5f545d56.mp4" type="video/mp4" />
               </video>
               <div className="bg-overlay" />
               <ul className="bg-bubbles" aria-hidden="true">
