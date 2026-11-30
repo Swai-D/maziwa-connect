@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { Key, TFn } from "@/i18n";
 import { ageMonths, summarizeHerd, vaccinationState, type AnimalView } from "@/lib/herd/core";
 import AnimalModal from "./AnimalModal";
@@ -19,7 +20,10 @@ export default function HerdCard({ farmerId, animals, asOf, t }: { farmerId: str
     <div className="card dx-card mb-0">
       <div className="card-body">
         <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
-          <h5 className="card-title mb-0">{t("herd.title")}</h5>
+          <div className="d-flex align-items-center gap-2">
+            <Image src="/assets/images/cow.png" alt="" aria-hidden="true" width={48} height={48} />
+            <h5 className="card-title mb-0">{t("herd.title")}</h5>
+          </div>
           <AnimalModal farmerId={farmerId} />
         </div>
         <div className="text-muted dx-s mb-3">{t("herd.intro")}</div>
@@ -51,7 +55,12 @@ export default function HerdCard({ farmerId, animals, asOf, t }: { farmerId: str
                     const vax = vaccinationState(a, asOf);
                     return (
                       <tr key={a.id}>
-                        <td className="fw-medium">{a.tag}</td>
+                        <td className="fw-medium">
+                          <span className="d-inline-flex align-items-center gap-2">
+                            <Image src="/assets/images/cow-head.png" alt="" aria-hidden="true" width={32} height={32} />
+                            {a.tag}
+                          </span>
+                        </td>
                         <td>{t(`herd.sex.${a.sex}` as Key)}</td>
                         <td>{a.breed ? t(`herd.breed.${a.breed}` as Key) : t("herd.breed.unknown")}</td>
                         <td>{ageText(t, a.birthDate, asOf)}</td>
