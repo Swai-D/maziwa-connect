@@ -1,0 +1,7 @@
+# Never commit the competition data. Keep Train.csv, Test.csv etc. outside the repository.
+*.csv
+*.zip
+data/
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
