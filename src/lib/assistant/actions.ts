@@ -52,7 +52,8 @@ export async function ask(question: unknown): Promise<Answer> {
       case "farmers": {
         const start = new Date(`${new Date(Date.now() + 3 * 3600_000).toISOString().slice(0, 8)}01T00:00:00+03:00`);
         // Sorted here rather than in the query: simpler types, and one month of one shop is a small list.
-        const all = (await db.delivery.groupBy({ by: ["farmerId"], where: { ...scope, status: { not: "DRAFT" }, createdAt: { gte: start } }, _sum: { litres: true } })) as { farmerId: string; _sum: { litres: unknown } }[];
+        const grouped = await db.delivery.groupBy({ by: ["farmerId"], where: { ...scope, status: { not: "DRAFT" }, createdAt: { gte: start } }, _sum: { litres: true } });
+        const all = grouped as unknown as { farmerId: string; _sum: { litres: unknown } }[];
         const top = all.sort((a, b) => Number(b._sum.litres ?? 0) - Number(a._sum.litres ?? 0)).slice(0, 5);
         const names = top.length ? ((await db.farmer.findMany({ where: { id: { in: top.map((t) => t.farmerId) }, ...scope }, select: { id: true, fullName: true } })) as { id: string; fullName: string }[]) : [];
         return { ...none, rows: top.map((t) => ({ label: names.find((n) => n.id === t.farmerId)?.fullName ?? "—", value: `${formatLitres(Number(t._sum.litres ?? 0), locale)} L` })) };
