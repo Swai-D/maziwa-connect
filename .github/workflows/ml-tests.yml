@@ -1,0 +1,16 @@
+name: ML tests
+
+on:
+  pull_request:
+    paths: ["ml/**", ".github/workflows/ml-tests.yml"]
+
+jobs:
+  features:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pandas numpy pytest
+      - run: python -m pytest ml/zindi_credit -q
