@@ -96,6 +96,7 @@ model Organization {
   centers         Center[]
   users           User[]
   farmers         Farmer[]
+  animals         Animal[]
   gradingProfiles GradingProfile[]
   priceLists      PriceList[]
   deliveries      Delivery[]
@@ -180,6 +181,7 @@ model Farmer {
 
   deliveries Delivery[]
   statements FarmerStatement[]
+  animals    Animal[]
 
   @@unique([organizationId, code])
   @@index([organizationId, centerId])
@@ -455,4 +457,37 @@ model FarmerStatement {
 
   @@unique([organizationId, number])
   @@index([farmerId, periodTo])
+}
+
+// ───────────── Herd ─────────────
+
+enum AnimalSex {
+  FEMALE
+  MALE
+}
+
+enum AnimalStatus {
+  ACTIVE
+  SOLD
+  DIED
+}
+
+/// One animal a farmer keeps. Insurers need to know the animals, not only the milk.
+model Animal {
+  id               String       @id @default(cuid())
+  organizationId   String
+  organization     Organization @relation(fields: [organizationId], references: [id])
+  farmerId         String
+  farmer           Farmer       @relation(fields: [farmerId], references: [id])
+  tag              String // ear tag or the name the farmer uses; unique per farmer
+  sex              AnimalSex    @default(FEMALE)
+  breed            String? // FRIESIAN, AYRSHIRE, JERSEY, CROSS, LOCAL, OTHER (checked in the app)
+  birthDate        DateTime?    @db.Date
+  status           AnimalStatus @default(ACTIVE)
+  lastVaccinatedAt DateTime?    @db.Date
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  @@unique([farmerId, tag])
+  @@index([organizationId, farmerId])
 }
