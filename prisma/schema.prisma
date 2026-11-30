@@ -93,6 +93,9 @@ model Organization {
   /// Soft delete: the shop is closed but its records and audit trail are kept.
   deletedAt   DateTime?
 
+  subscriptionPayments SubscriptionPayment[]
+  paymentNotices       PaymentNotice[]
+
   centers         Center[]
   users           User[]
   farmers         Farmer[]
@@ -490,4 +493,78 @@ model Animal {
 
   @@unique([farmerId, tag])
   @@index([organizationId, farmerId])
+}
+
+
+// ───────────── Platform billing ─────────────
+
+/// A subscription plan the platform sells. Prices are whole Tanzanian shillings. A null limit means unlimited.
+model SubscriptionPlan {
+  id           String   @id @default(cuid())
+  /// Matches Organization.plan, e.g. "standard".
+  code         String   @unique
+  name         String
+  monthlyPrice Int
+  /// Price for 12 months; when null, twelve months cost 12 times the monthly price.
+  annualPrice  Int?
+  maxUsers     Int?
+  maxFarmers   Int?
+  maxCenters   Int?
+  active       Boolean  @default(true)
+  sortOrder    Int      @default(0)
+  createdAt    DateTime @default(now())
+}
+
+/// One recorded payment for a shop's subscription. Plan name and price are copied at the time, so later price changes
+/// never rewrite history.
+model SubscriptionPayment {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  /// The platform administrator who recorded it.
+  recordedById   String
+  /// Sending the same key twice records one payment.
+  idempotencyKey String       @unique
+  planCode       String
+  planName       String
+  planPrice      Int
+  discount       Int          @default(0)
+  discountReason String?
+  amount         Int
+  method         String
+  reference      String?
+  note           String?
+  months         Int
+  paidOn         DateTime     @db.Date
+  periodStart    DateTime     @db.Date
+  periodEnd      DateTime     @db.Date
+  createdAt      DateTime     @default(now())
+
+  @@index([organizationId, paidOn])
+  @@index([paidOn])
+}
+
+enum NoticeStatus {
+  PENDING
+  HANDLED
+}
+
+/// A shop telling the platform "we have paid". Works even while the shop is read-only. Handling a notice only marks it
+/// done; renewing is a separate, deliberate step.
+model PaymentNotice {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  sentById       String
+  method         String?
+  reference      String?
+  amount         Int?
+  message        String?
+  status         NoticeStatus @default(PENDING)
+  handledById    String?
+  handledAt      DateTime?
+  createdAt      DateTime     @default(now())
+
+  @@index([status, createdAt])
+  @@index([organizationId])
 }

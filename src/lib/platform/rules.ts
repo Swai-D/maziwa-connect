@@ -1,15 +1,15 @@
 import { randomInt } from "node:crypto";
 import type { Key } from "@/i18n";
 
-import { isPlan, type Plan } from "./plans";
 
+export const PLAN_CODE = /^[a-z][a-z0-9-]{1,29}$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const text = (v: unknown, min: number, max: number) => {
   const s = typeof v === "string" ? v.trim().replace(/\s+/g, " ") : "";
   return s.length >= min && s.length <= max ? s : null;
 };
 
-export type NewShop = { name: string; centerName: string; region: string | null; ownerName: string; ownerEmail: string; plan: Plan; trialDays: number };
+export type NewShop = { name: string; centerName: string; region: string | null; ownerName: string; ownerEmail: string; plan: string; trialDays: number };
 
 export function validateNewShop(raw: Record<string, unknown>): { ok: true; value: NewShop } | { ok: false; error: Key } {
   const name = text(raw.name, 2, 80);
@@ -22,23 +22,22 @@ export function validateNewShop(raw: Record<string, unknown>): { ok: true; value
   if (!ownerName) return { ok: false, error: "platform.err.owner" };
   const ownerEmail = typeof raw.ownerEmail === "string" ? raw.ownerEmail.trim().toLowerCase() : "";
   if (!EMAIL.test(ownerEmail) || ownerEmail.length > 120) return { ok: false, error: "platform.err.email" };
-  const plan = raw.plan === undefined || raw.plan === "" ? "standard" : raw.plan;
-  if (!isPlan(plan)) return { ok: false, error: "platform.err.plan" };
+  const plan = typeof raw.plan === "string" ? raw.plan.trim() : "";
+  if (!PLAN_CODE.test(plan)) return { ok: false, error: "platform.err.plan" }; // the action then checks the plan really exists
   const trialDays = raw.trialDays === undefined || raw.trialDays === "" ? 14 : Number(raw.trialDays);
   if (!Number.isInteger(trialDays) || trialDays < 0 || trialDays > 365) return { ok: false, error: "platform.err.days" };
   return { ok: true, value: { name, centerName, region, ownerName, ownerEmail, plan, trialDays } };
 }
 
-/** Days to add when renewing: 1 to 3650. */
-export function validateRenewDays(v: unknown): number | null {
-  const n = Number(v);
-  return Number.isInteger(n) && n >= 1 && n <= 3650 ? n : null;
-}
-
-/** New end date: counts from today, or from the current end if that is still in the future (so early renewals lose nothing). */
-export function renewedUntil(current: Date | null, days: number, now: Date = new Date()): Date {
-  const from = current && current.getTime() > now.getTime() ? current : now;
-  return new Date(from.getTime() + days * 86_400_000);
+export type ShopEdit = { name: string; ownerName: string; ownerEmail: string };
+export function validateShopEdit(raw: Record<string, unknown>): { ok: true; value: ShopEdit } | { ok: false; error: Key } {
+  const name = text(raw.name, 2, 80);
+  if (!name) return { ok: false, error: "platform.err.name" };
+  const ownerName = text(raw.ownerName, 2, 80);
+  if (!ownerName) return { ok: false, error: "platform.err.owner" };
+  const ownerEmail = typeof raw.ownerEmail === "string" ? raw.ownerEmail.trim().toLowerCase() : "";
+  if (!EMAIL.test(ownerEmail) || ownerEmail.length > 120) return { ok: false, error: "platform.err.email" };
+  return { ok: true, value: { name, ownerName, ownerEmail } };
 }
 
 /** A readable temporary password with no look-alike characters. The shop owner is told to change it. */

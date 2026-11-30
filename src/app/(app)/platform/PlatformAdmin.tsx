@@ -1,19 +1,22 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useConfirm, useToast } from "@/components/ui/Feedback";
 import Modal from "@/components/ui/Modal";
 import { useT } from "@/i18n/client";
 import type { Key } from "@/i18n";
-import { changePlan, createShop, deleteShop, renewShop, resetOwnerPassword, setShopSuspended, type PlatformResult } from "@/lib/platform/actions";
-import { PLANS } from "@/lib/platform/plans";
+import { changePlan, createShop, deleteShop, resetOwnerPassword, setShopSuspended, type PlatformResult } from "@/lib/platform/actions";
+import type { PlanPrices } from "@/lib/platform/billing";
+import RenewModal from "./RenewModal";
 
 type Shop = { id: string; name: string; plan: string; status: "ACTIVE" | "TRIAL" | "SUSPENDED"; deleted: boolean; access: "active" | "grace" | "readonly" | "suspended"; daysLeft: number | null; ends: string | null; users: number; farmers: number; deliveries: number; last: string | null };
 const TONE = { active: "success", grace: "warning", readonly: "warning", suspended: "danger" } as const;
-const EMPTY = { name: "", centerName: "", region: "", ownerName: "", ownerEmail: "", plan: "standard", trialDays: "14" };
+const EMPTY = { name: "", centerName: "", region: "", ownerName: "", ownerEmail: "", plan: "", trialDays: "14" };
 
-export default function PlatformAdmin({ shops }: { shops: Shop[] }) {
+export default function PlatformAdmin({ shops, plans, planOptions }: { shops: Shop[]; plans: Record<string, PlanPrices>; planOptions: { code: string; name: string }[] }) {
+  const planName = (code: string) => planOptions.find((p) => p.code === code)?.name ?? code;
   const t = useT();
   const toast = useToast();
   const confirm = useConfirm();
@@ -21,7 +24,7 @@ export default function PlatformAdmin({ shops }: { shops: Shop[] }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const [form, setForm] = useState<typeof EMPTY | null>(null);
-  const [renew, setRenew] = useState<{ shop: Shop; days: string } | null>(null);
+  const [renew, setRenew] = useState<Shop | null>(null);
   const [del, setDel] = useState<{ shop: Shop; typed: string } | null>(null);
   const [secret, setSecret] = useState<{ text: string; value: string } | null>(null);
 
@@ -51,7 +54,7 @@ export default function PlatformAdmin({ shops }: { shops: Shop[] }) {
       <div className="card-body">
         <div className="d-flex justify-content-between align-items-center mb-3">
           <h5 className="card-title mb-0">{t("platform.listTitle")}</h5>
-          <button className="btn btn-primary btn-sm" onClick={() => { setError(undefined); setForm({ ...EMPTY }); }}>
+          <button className="btn btn-primary btn-sm" onClick={() => { setError(undefined); setForm({ ...EMPTY, plan: planOptions[0]?.code ?? "" }); }}>
             <i className="bx bx-plus me-1" />{t("platform.add")}
           </button>
         </div>
@@ -76,8 +79,8 @@ export default function PlatformAdmin({ shops }: { shops: Shop[] }) {
                   return (
                     <tr key={s.id} className={s.deleted ? "text-muted" : ""}>
                       <td className="fw-semibold">
-                        {s.name}
-                        <div className="text-muted dx-s fw-normal">{t(`platform.plans.${s.plan}` as Key)} · {t(`platform.status.${s.status}` as Key)}</div>
+                        <Link href={`/platform/shops/${s.id}`}>{s.name}</Link>
+                        <div className="text-muted dx-s fw-normal">{planName(s.plan)} · {t(`platform.status.${s.status}` as Key)}</div>
                       </td>
                       <td><span className={`badge bg-${tone}-subtle text-${tone}`}>{label}</span></td>
                       <td className="d-none d-md-table-cell dx-s">
@@ -91,9 +94,10 @@ export default function PlatformAdmin({ shops }: { shops: Shop[] }) {
                       <td className="text-end">
                         {!s.deleted && (
                           <div className="d-flex gap-2 justify-content-end flex-wrap">
-                            <button className="btn btn-sm btn-light" disabled={busy} onClick={() => { setError(undefined); setRenew({ shop: s, days: "30" }); }}>{t("platform.action.renew")}</button>
+                            <button className="btn btn-sm btn-light" disabled={busy} onClick={() => { setError(undefined); setRenew(s); }}>{t("platform.action.renew")}</button>
                             <select className="form-select form-select-sm w-auto" disabled={busy} value={s.plan} aria-label={t("platform.action.plan")} onChange={(e) => run(() => changePlan(s.id, e.target.value), () => toast(t("platform.saved")))}>
-                              {PLANS.map((p) => <option key={p} value={p}>{t(`platform.plans.${p}` as Key)}</option>)}
+                              {!planOptions.some((p) => p.code === s.plan) && <option value={s.plan}>{s.plan}</option>}
+                              {planOptions.map((p) => <option key={p.code} value={p.code}>{p.name}</option>)}
                             </select>
                             <button
                               className={`btn btn-sm ${s.status === "SUSPENDED" ? "btn-outline-success" : "btn-outline-danger"}`}
@@ -145,28 +149,13 @@ export default function PlatformAdmin({ shops }: { shops: Shop[] }) {
             <div className="col-md-5"><label className="form-label">{t("platform.form.region")}</label><input className="form-control" value={form.region} maxLength={60} onChange={set("region")} /></div>
             <div className="col-md-6"><label className="form-label">{t("platform.form.ownerName")}</label><input className="form-control" value={form.ownerName} maxLength={80} onChange={set("ownerName")} /></div>
             <div className="col-md-6"><label className="form-label">{t("platform.form.ownerEmail")}</label><input className="form-control" type="email" value={form.ownerEmail} maxLength={120} onChange={set("ownerEmail")} /></div>
-            <div className="col-md-6"><label className="form-label">{t("platform.form.plan")}</label><select className="form-select" value={form.plan} onChange={set("plan")}>{PLANS.map((p) => <option key={p} value={p}>{t(`platform.plans.${p}` as Key)}</option>)}</select></div>
+            <div className="col-md-6"><label className="form-label">{t("platform.form.plan")}</label><select className="form-select" value={form.plan} onChange={set("plan")}>{planOptions.map((p) => <option key={p.code} value={p.code}>{p.name}</option>)}</select></div>
             <div className="col-md-6"><label className="form-label">{t("platform.form.trialDays")}</label><input className="form-control" inputMode="numeric" value={form.trialDays} onChange={set("trialDays")} /></div>
           </div>
         )}
       </Modal>
 
-      <Modal
-        open={!!renew}
-        title={renew ? t("platform.renew.title", { name: renew.shop.name }) : ""}
-        busy={busy}
-        error={error}
-        onClose={() => setRenew(null)}
-        onOk={() => (renew ? run(() => renewShop(renew.shop.id, renew.days), () => { setRenew(null); toast(t("platform.saved")); }) : undefined)}
-      >
-        {renew && (
-          <>
-            <label className="form-label">{t("platform.renew.days")}</label>
-            <input className="form-control" inputMode="numeric" value={renew.days} onChange={(e) => setRenew({ ...renew, days: e.target.value })} autoFocus />
-            <div className="text-muted dx-s mt-1">{t("platform.renew.help")}</div>
-          </>
-        )}
-      </Modal>
+      <RenewModal shop={renew} plans={plans} onClose={() => setRenew(null)} onDone={() => { setRenew(null); router.refresh(); }} />
 
       <Modal
         open={!!del}

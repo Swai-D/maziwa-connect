@@ -113,6 +113,11 @@ async function seedDeliveries(orgId: string, centerId: string, farmerCodes: stri
   return n;
 }
 
+const PLANS = [
+  { code: "standard", name: "Standard", monthlyPrice: 50_000, annualPrice: 500_000, maxUsers: 10, maxFarmers: 500, maxCenters: 2, sortOrder: 1 },
+  { code: "premium", name: "Premium", monthlyPrice: 150_000, annualPrice: 1_500_000, maxUsers: null, maxFarmers: null, maxCenters: null, sortOrder: 2 },
+] as const;
+
 async function seedShop(d: Demo, passwordHash: string) {
   const org =
     (await db.organization.findFirst({ where: { name: d.name, isPlatform: false } })) ??
@@ -152,6 +157,16 @@ async function seedShop(d: Demo, passwordHash: string) {
     await db.bankClient.create({ data: { organizationId: org.id, name: d.bank, apiKeyHash: hash } });
     console.log(`${d.bank} API key for "${d.name}" (copy it now, it is not shown again):\n  ${key}`);
   }
+  // One recorded subscription payment so the platform ledger and dashboard are not empty (prices as in the plans above).
+  const key = `seed-${org.id}`;
+  if (!(await db.subscriptionPayment.findFirst({ where: { organizationId: org.id, idempotencyKey: key } }))) {
+    const plan = PLANS.find((p) => p.code === d.plan)!;
+    const start = new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate()));
+    const end = new Date(Date.UTC(start.getUTCFullYear() + 1, start.getUTCMonth(), start.getUTCDate()));
+    await db.subscriptionPayment.create({
+      data: { organizationId: org.id, recordedById: "seed", idempotencyKey: key, planCode: plan.code, planName: plan.name, planPrice: plan.annualPrice, discount: 0, amount: plan.annualPrice, method: "BANK_TRANSFER", reference: "DEMO-0001", months: 12, paidOn: start, periodStart: start, periodEnd: end },
+    });
+  }
   const mgr = d.people.find((p) => p.role === "CENTER_MANAGER")!.email;
   const op = d.people.find((p) => p.role === "OPERATOR")!.email;
   const made = await seedDeliveries(org.id, center.id, d.farmers.map((f) => f.code), op, mgr);
@@ -176,6 +191,8 @@ async function main() {
   });
   console.log('Seeded platform administrator "platform@maziwa.local".');
 
+  for (const p of PLANS) await db.subscriptionPlan.upsert({ where: { code: p.code }, update: {}, create: { ...p } });
+  console.log(`Seeded ${PLANS.length} subscription plans.`);
   for (const d of DEMOS) await seedShop(d, passwordHash);
 }
 
