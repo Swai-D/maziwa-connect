@@ -6,7 +6,7 @@ import { useToast } from "@/components/ui/Feedback";
 import Modal from "@/components/ui/Modal";
 import { LOCALES, LOCALE_NAMES, type Key } from "@/i18n";
 import { useT } from "@/i18n/client";
-import { ROLES, type Role } from "@/lib/auth/permissions";
+import { SHOP_ROLES, type Role } from "@/lib/auth/permissions";
 import { saveLlm, saveOrganization, saveSms, type SettingsResult } from "@/lib/settings/actions";
 import { createUser, resetUserPassword, updateUser, type UserResult } from "@/lib/users/actions";
 
@@ -121,7 +121,7 @@ export function UsersPanel({ users, centers, meId }: { users: U[]; centers: Cent
             {!form.id && <Field label={t("settings.users.fEmail")}><input className="form-control" type="email" value={form.email} maxLength={120} onChange={(e) => setForm({ ...form, email: e.target.value })} /></Field>}
             <Field label={t("settings.users.fRole")}>
               <select className="form-select" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value as Role })}>
-                {ROLES.map((r) => <option key={r} value={r}>{t(`roles.${r}` as Key)}</option>)}
+                {SHOP_ROLES.map((r) => <option key={r} value={r}>{t(`roles.${r}` as Key)}</option>)}
               </select>
             </Field>
             {needsCenter && (

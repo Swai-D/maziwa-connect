@@ -1,6 +1,6 @@
 import type { Key } from "@/i18n";
 
-export type Role = "ADMIN" | "CENTER_MANAGER" | "OPERATOR" | "BANK_OFFICER";
+export type Role = "ADMIN" | "CENTER_MANAGER" | "OPERATOR" | "BANK_OFFICER" | "PLATFORM_ADMIN";
 
 export type Section =
   | "dashboard"
@@ -14,7 +14,8 @@ export type Section =
   | "assistant"
   | "bank-api"
   | "logs"
-  | "settings";
+  | "settings"
+  | "platform";
 
 export type NavItem = {
   section: Section;
@@ -38,6 +39,7 @@ export const NAV_ITEMS: NavItem[] = [
   { section: "bank-api", href: "/bank-api", labelKey: "nav.bankApi", icon: "bx-transfer", pr: 6 },
   { section: "logs", href: "/logs", labelKey: "nav.logs", icon: "bx-history", pr: null },
   { section: "settings", href: "/settings", labelKey: "nav.settings", icon: "bx-cog", pr: 9 },
+  { section: "platform", href: "/platform", labelKey: "nav.platform", icon: "bx-buildings", pr: null },
 ];
 
 /** Which sections each role may open. Server code must still re-check on every action. */
@@ -68,9 +70,18 @@ const ACCESS: Record<Role, readonly Section[]> = {
   ],
   OPERATOR: ["dashboard", "new-delivery", "deliveries", "farmers"],
   BANK_OFFICER: ["payments", "bank-api"],
+  // Runs the platform, not a dairy: no access to any shop's own pages.
+  PLATFORM_ADMIN: ["platform"],
 };
 
-export const ROLES: readonly Role[] = ["ADMIN", "CENTER_MANAGER", "OPERATOR", "BANK_OFFICER"];
+export const ROLES: readonly Role[] = ["ADMIN", "CENTER_MANAGER", "OPERATOR", "BANK_OFFICER", "PLATFORM_ADMIN"];
+
+/** Roles a shop can hand out. PLATFORM_ADMIN is never one of them: it exists only in the platform organisation. */
+export const SHOP_ROLES: readonly Role[] = ["ADMIN", "CENTER_MANAGER", "OPERATOR", "BANK_OFFICER"];
+
+export function isShopRole(value: unknown): value is Role {
+  return typeof value === "string" && (SHOP_ROLES as readonly string[]).includes(value);
+}
 
 export function isRole(value: unknown): value is Role {
   return typeof value === "string" && (ROLES as readonly string[]).includes(value);

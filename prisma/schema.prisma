@@ -18,6 +18,14 @@ enum Role {
   CENTER_MANAGER
   OPERATOR
   BANK_OFFICER
+  /// Runs the platform itself (shops, plans). Lives in the reserved platform organisation and never sees a shop's own data.
+  PLATFORM_ADMIN
+}
+
+enum OrgStatus {
+  ACTIVE
+  TRIAL
+  SUSPENDED
 }
 
 /// TDB raw-milk grades. GRADE_4 is not accepted for processing (reject).
@@ -74,6 +82,16 @@ model Organization {
   /// Default language for screens, receipts and SMS: "en" or "sw".
   defaultLocale String   @default("en")
   createdAt DateTime @default(now())
+
+  /// The one reserved organisation that holds platform administrators. Holds no dairy data.
+  isPlatform  Boolean   @default(false)
+  status      OrgStatus @default(ACTIVE)
+  plan        String    @default("standard")
+  /// Paid access runs until this moment (null = no limit set).
+  paidUntil   DateTime?
+  trialEndsAt DateTime?
+  /// Soft delete: the shop is closed but its records and audit trail are kept.
+  deletedAt   DateTime?
 
   centers         Center[]
   users           User[]

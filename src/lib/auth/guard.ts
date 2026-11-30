@@ -1,6 +1,8 @@
-import { cookies } from "next/headers";
+import { cache } from "react";
+import { cookies, headers } from "next/headers";
 import { db } from "@/lib/db";
 import { redirect } from "next/navigation";
+import { accessState, canChange, canSignIn, daysLeft, type AccessState } from "@/lib/platform/subscription";
 import { canAccess, homeFor, type Section } from "./permissions";
 import { SESSION_COOKIE, readSession, type Session } from "./session";
 
@@ -9,18 +11,55 @@ export async function getSession(): Promise<Session | null> {
   return readSession(jar.get(SESSION_COOKIE)?.value);
 }
 
-/** The signed-in person. Also checks the account is still active with the same role, so stopping or changing a
- *  user in Settings takes effect at once instead of when their 8-hour session ends. */
+type Account = {
+  active: boolean;
+  role: string;
+  organizationId: string;
+  organization: { status: "ACTIVE" | "TRIAL" | "SUSPENDED"; paidUntil: Date | null; trialEndsAt: Date | null; deletedAt: Date | null; isPlatform: boolean };
+} | null;
+
+/** The user and their shop, read once per request. */
+const loadAccount = cache(async (userId: string): Promise<Account> => {
+  try {
+    return (await db.user.findUnique({
+      where: { id: userId },
+      select: { active: true, role: true, organizationId: true, organization: { select: { status: true, paidUntil: true, trialEndsAt: true, deletedAt: true, isPlatform: true } } },
+    })) as Account;
+  } catch (e) {
+    console.error("Could not check the account:", e);
+    return null;
+  }
+});
+
+/** Where this shop stands (full use, grace, read-only, locked), with days left. Null for a missing account. */
+export async function accessFor(session: Session): Promise<{ state: AccessState; daysLeft: number | null } | null> {
+  const a = await loadAccount(session.userId);
+  if (!a) return null;
+  return { state: accessState(a.organization), daysLeft: daysLeft({ status: a.organization.status, paidUntil: a.organization.paidUntil, trialEndsAt: a.organization.trialEndsAt }) };
+}
+
+/** True when the request is a form/button action (a write), not a page view. */
+async function isAction(): Promise<boolean> {
+  try {
+    return (await headers()).has("next-action");
+  } catch {
+    return false;
+  }
+}
+
+/** The signed-in person. Also checks the account is still active with the same role, and that their shop may still
+ *  use the system, so stopping a user or suspending a shop takes effect at once instead of when the 8-hour session ends. */
 export async function requireSession(): Promise<Session> {
   const session = await getSession();
   if (!session) redirect("/login");
-  let current = null as { active: boolean; role: string; organizationId: string } | null;
-  try {
-    current = (await db.user.findUnique({ where: { id: session.userId }, select: { active: true, role: true, organizationId: true } })) as { active: boolean; role: string; organizationId: string } | null;
-  } catch (e) {
-    console.error("Could not check the account:", e);
-  }
+  const current = await loadAccount(session.userId);
   if (!current || !current.active || current.role !== session.role || current.organizationId !== session.organizationId) redirect("/login?expired=1"); // the old cookie is still valid, so the login page must let this through
+  // Platform administrators live only in the platform organisation, and nobody else may be in it.
+  if ((current.role === "PLATFORM_ADMIN") !== current.organization.isPlatform) redirect("/login?expired=1");
+  const state = accessState(current.organization);
+  if (!canSignIn(state)) redirect("/login?suspended=1");
+  // Read-only period: pages still open, but anything that changes data is refused.
+  if (!canChange(state) && (await isAction())) redirect("/subscription");
   return session;
 }
 
