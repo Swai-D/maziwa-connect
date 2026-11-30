@@ -17,6 +17,7 @@ export type FarmerFormData = {
   payoutChannel: "MOBILE_MONEY" | "BANK_ACCOUNT";
   payoutHint: string | null;
   consent: boolean;
+  creditConsent: boolean;
 };
 
 /** A button that opens the add form, or the edit form when `farmer` is given. */
@@ -33,6 +34,7 @@ export default function FarmerModal({ farmer }: { farmer?: FarmerFormData }) {
     payoutChannel: farmer?.payoutChannel ?? ("MOBILE_MONEY" as const),
     payoutAccount: "",
     consent: farmer?.consent ?? false,
+    creditConsent: farmer?.creditConsent ?? false,
   };
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState(blank);
@@ -114,6 +116,10 @@ export default function FarmerModal({ farmer }: { farmer?: FarmerFormData }) {
         <div className="form-check">
           <input id="fm-consent" type="checkbox" className="form-check-input" checked={form.consent} onChange={(e) => set("consent", e.target.checked)} />
           <label className="form-check-label" htmlFor="fm-consent">{t("farmers.consentLabel")}</label>
+        </div>
+        <div className="form-check mt-2">
+          <input id="fm-credit-consent" type="checkbox" className="form-check-input" checked={form.creditConsent} onChange={(e) => set("creditConsent", e.target.checked)} />
+          <label className="form-check-label" htmlFor="fm-credit-consent">{t("farmers.creditConsentLabel")}</label>
         </div>
       </Modal>
     </>
