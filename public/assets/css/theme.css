@@ -415,6 +415,12 @@ a.cc-chip:hover{background:#eef1ff;color:#2a4fb5}
 .auth-bg-video>.bg-bubbles{z-index:2}
 .auth-bg-video>.row{position:relative;z-index:3}
 .auth-showcase .carousel-inner{min-height:320px}
+.auth-showcase .auth-carousel{gap:12px;margin-right:0;margin-left:0}
+.auth-showcase .auth-carousel button{appearance:none;display:flex;align-items:center;justify-content:center;width:48px;height:48px;margin:0;padding:0;border:0;border-radius:50%;background:transparent;box-shadow:none;transition:transform .2s ease}
+.auth-showcase .auth-carousel button.active span{outline:2px solid rgba(255,255,255,.9);outline-offset:2px}
+.auth-showcase .auth-carousel button:focus-visible{outline:2px solid #fff;outline-offset:4px}
+.auth-showcase .auth-carousel button:hover{transform:translateY(-2px)}
+@media (prefers-reduced-motion:reduce){.auth-showcase .auth-carousel button{transition:none}}
 .form-floating-custom .form-floating-icon .bx{font-size:20px}
 @media (prefers-reduced-motion:reduce){.auth-bg-video>.auth-video{display:none}}
 .hdr-avatar{width:36px;height:36px;font-size:13px;font-weight:600;background:#e5ebff;color:#3b4cb8}
