@@ -408,8 +408,8 @@ a.cc-chip:hover{background:#eef1ff;color:#2a4fb5}
 .cc-panel .offcanvas-header .btn-close{margin:0 0 0 4px}
 
 /* ===== Maziwa additions ===== */
-/* Auth pages (sign in / lock): Dason split layout, with background-video.mp4 in place of auth-bg.jpg. */
-.auth-bg-video{position:relative;overflow:hidden;background-image:url(../images/auth-bg.jpg);background-position:center;background-size:cover;background-repeat:no-repeat}
+/* Auth pages: show the cow photo as the fallback while the background video loads. */
+.auth-bg-video{position:relative;overflow:hidden;background-image:url(../images/cow-img-background.jpg);background-position:center;background-size:cover;background-repeat:no-repeat}
 .auth-bg-video>.auth-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
 .auth-bg-video>.bg-overlay{z-index:1}
 .auth-bg-video>.bg-bubbles{z-index:2}

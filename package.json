@@ -11,6 +11,7 @@
     "test": "vitest run",
     "db:validate": "prisma validate",
     "db:generate": "prisma generate",
+    "db:deploy": "prisma migrate deploy",
     "db:migrate": "prisma migrate dev",
     "db:studio": "prisma studio",
     "db:seed": "tsx prisma/seed.ts",
@@ -27,6 +28,7 @@
     "bootstrap": "^5.3.9",
     "jose": "^6.2.18",
     "next": "^15.5.29",
+    "prisma": "^6.19.3",
     "qrcode": "^1.5.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -36,7 +38,6 @@
     "@types/node": "^22.20.7",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "prisma": "^6.19.3",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
     "vitest": "^3.2.7"

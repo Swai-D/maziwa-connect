@@ -5,6 +5,7 @@ import { PAGE_SIZE, listDeliveries } from "@/lib/deliveries/queries";
 import { canAccess } from "@/lib/auth/permissions";
 import { formatDate, formatLitres, formatTzs } from "@/lib/ui/format";
 import { EmptyState, GradeBadge, StatusBadge } from "@/components/ui/Display";
+import LiveUrlSearch from "@/components/ui/LiveUrlSearch";
 import UrlPager from "@/components/ui/UrlPager";
 import PageTitle from "../PageTitle";
 import { eatDay } from "@/lib/statements/core";
@@ -43,10 +44,7 @@ export default async function DeliveriesPage({ searchParams }: { searchParams: P
             <EmptyState tone="warning" icon="bx-error" title={t("dashboard.loadFailedTitle")} text={t("dashboard.loadFailedText")} />
           ) : (
             <>
-              <form className="tp-search mb-3" action="/deliveries" role="search">
-                <i className="bx bx-search" />
-                <input type="search" name="q" className="form-control" defaultValue={q} placeholder={t("delivery.searchPlaceholder")} />
-              </form>
+              <LiveUrlSearch query={q} placeholder={t("delivery.searchPlaceholder")} />
               {data.rows.length === 0 ? (
                 q ? (
                   <EmptyState tone="info" icon="bx-search" title={t("delivery.noMatchTitle", { q })} text={t("delivery.noMatchText")} />

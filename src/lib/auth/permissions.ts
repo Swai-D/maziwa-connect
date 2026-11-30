@@ -83,12 +83,25 @@ export function isShopRole(value: unknown): value is Role {
   return typeof value === "string" && (SHOP_ROLES as readonly string[]).includes(value);
 }
 
+/** Who may change prices and grading rules. The `prices` section controls who can see the page;
+ *  these helpers are the authoritative check for write actions. */
+const PRICE_EDITORS: readonly Role[] = ["ADMIN", "CENTER_MANAGER"];
+const GRADING_EDITORS: readonly Role[] = ["ADMIN", "CENTER_MANAGER"];
+
 export function isRole(value: unknown): value is Role {
   return typeof value === "string" && (ROLES as readonly string[]).includes(value);
 }
 
 export function canAccess(role: Role, section: Section): boolean {
   return ACCESS[role].includes(section);
+}
+
+export function canManagePrices(role: Role): boolean {
+  return PRICE_EDITORS.includes(role);
+}
+
+export function canManageGrading(role: Role): boolean {
+  return GRADING_EDITORS.includes(role);
 }
 
 export function navFor(role: Role): NavItem[] {
