@@ -4,11 +4,11 @@ import { revalidatePath } from "next/cache";
 import { db, type Tx } from "@/lib/db";
 import { requireSection } from "@/lib/auth/guard";
 import { hashPassword } from "@/lib/auth/password";
-import { recordAudit, type Changes } from "@/lib/audit";
+import { diffFields, recordAudit, type Changes } from "@/lib/audit";
 import { DEFAULT_PRICES, DEFAULT_PROFILE_NAME, DEFAULT_RULES } from "@/lib/grading/default-rules";
 import type { Key } from "@/i18n";
-import { isPlan } from "./plans";
-import { deleteConfirmed, renewedUntil, tempPassword, validateNewShop, validateRenewDays } from "./rules";
+import { listPrice, renewalPeriod, validatePlan, validateRenewal, type PlanInput, type RenewalInput } from "./billing";
+import { PLAN_CODE, deleteConfirmed, tempPassword, validateNewShop, validateShopEdit } from "./rules";
 
 export type PlatformResult = { ok: true; password?: string; shopId?: string } | { ok: false; error: Key };
 
@@ -19,6 +19,12 @@ async function platform() {
 }
 
 type Shop = { id: string; name: string; status: "ACTIVE" | "TRIAL" | "SUSPENDED"; plan: string; paidUntil: Date | null; trialEndsAt: Date | null; deletedAt: Date | null };
+
+/** A plan the platform currently offers. */
+async function offered(code: unknown): Promise<boolean> {
+  if (typeof code !== "string" || !PLAN_CODE.test(code)) return false;
+  return !!(await db.subscriptionPlan.findFirst({ where: { code, active: true }, select: { id: true } }));
+}
 
 async function shop(id: unknown): Promise<Shop | null> {
   if (typeof id !== "string" || !id) return null;
@@ -40,6 +46,7 @@ export async function createShop(raw: Record<string, unknown>): Promise<Platform
   const s = v.value;
   const password = tempPassword();
   try {
+    if (!(await offered(s.plan))) return { ok: false, error: "platform.err.plan" };
     const passwordHash = await hashPassword(password);
     const now = Date.now();
     const id = await db.$transaction(async (tx: Tx) => {
@@ -93,24 +100,125 @@ export async function setShopSuspended(id: unknown, suspended: unknown): Promise
   }
 }
 
-/** Add paid days. A trial becomes a paid, active shop. */
-export async function renewShop(id: unknown, days: unknown): Promise<PlatformResult> {
+/** Record a subscription payment and move the paid-until date forward. The same idempotency key sent twice records one
+ *  payment, so a double click or a retry cannot extend the subscription twice. */
+export async function renewShop(id: unknown, raw: Record<string, unknown>): Promise<PlatformResult> {
   const session = await platform();
   if (!session) return { ok: false, error: "platform.err.role" };
-  const n = validateRenewDays(days);
-  if (n === null) return { ok: false, error: "platform.err.days" };
   try {
     const o = await shop(id);
     if (!o || o.deletedAt) return { ok: false, error: "platform.err.notFound" };
-    const until = renewedUntil(o.paidUntil, n);
+    const plan = (await db.subscriptionPlan.findUnique({ where: { code: o.plan } })) as { code: string; name: string; monthlyPrice: number; annualPrice: number | null } | null;
+    if (!plan) return { ok: false, error: "platform.err.noPlan" };
+    const input = (raw ?? {}) as Record<string, unknown>;
+    const price = listPrice(plan, Number(input.months));
+    const v = validateRenewal(input as unknown as RenewalInput, price);
+    if (!v.ok) return v;
+    const p = v.value;
+    const done = await db.$transaction(async (tx: Tx): Promise<boolean> => {
+      const same = await tx.subscriptionPayment.findFirst({ where: { idempotencyKey: p.idempotencyKey, organizationId: o.id }, select: { id: true } });
+      if (same) return true; // already recorded: change nothing
+      const cur = (await tx.organization.findFirst({ where: { id: o.id, isPlatform: false }, select: { paidUntil: true, status: true } })) as { paidUntil: Date | null; status: "ACTIVE" | "TRIAL" | "SUSPENDED" } | null;
+      if (!cur) return false;
+      const period = renewalPeriod(cur.paidUntil, p.paidOn, p.months);
+      // Only move the date if nobody else changed it meanwhile (two administrators renewing at once).
+      const moved = await tx.organization.updateMany({ where: { id: o.id, isPlatform: false, paidUntil: cur.paidUntil }, data: { paidUntil: period.end, status: cur.status === "SUSPENDED" ? "SUSPENDED" : "ACTIVE" } });
+      if (moved.count !== 1) return false;
+      await tx.subscriptionPayment.create({
+        data: { organizationId: o.id, recordedById: session.userId, idempotencyKey: p.idempotencyKey, planCode: plan.code, planName: plan.name, planPrice: price, discount: p.discount, discountReason: p.discountReason, amount: price - p.discount, method: p.method, reference: p.reference, note: p.note, months: p.months, paidOn: p.paidOn, periodStart: period.start, periodEnd: period.end },
+      });
+      await audit(tx, session, o.id, o.name, "PLATFORM_SHOP_RENEW", { paidUntil: { old: cur.paidUntil?.toISOString().slice(0, 10) ?? null, new: period.end.toISOString().slice(0, 10) }, amount: { old: null, new: price - p.discount } });
+      return true;
+    });
+    if (!done) return { ok: false, error: "platform.err.retry" };
+    revalidatePath("/platform");
+    return { ok: true };
+  } catch (e) {
+    if ((e as { code?: string }).code === "P2002") return { ok: true }; // the same payment key arrived twice at the same moment
+    console.error("Renew shop failed:", e);
+    return { ok: false, error: "platform.err.server" };
+  }
+}
+
+/** Create a plan (no id) or change one (with id). */
+export async function savePlan(id: unknown, raw: Record<string, unknown>): Promise<PlatformResult> {
+  const session = await platform();
+  if (!session) return { ok: false, error: "platform.err.role" };
+  const v = validatePlan((raw ?? {}) as unknown as PlanInput);
+  if (!v.ok) return v;
+  try {
     await db.$transaction(async (tx: Tx) => {
-      await tx.organization.updateMany({ where: { id: o.id, isPlatform: false }, data: { paidUntil: until, status: o.status === "SUSPENDED" ? "SUSPENDED" : "ACTIVE" } });
-      await audit(tx, session, o.id, o.name, "PLATFORM_SHOP_RENEW", { paidUntil: { old: o.paidUntil?.toISOString() ?? null, new: until.toISOString() } });
+      const rec = typeof id === "string" && id ? await tx.subscriptionPlan.update({ where: { id }, data: v.value, select: { id: true } }) : await tx.subscriptionPlan.create({ data: v.value, select: { id: true } });
+      await recordAudit(tx, { organizationId: session.organizationId, actorId: session.userId, action: id ? "PLATFORM_PLAN_UPDATE" : "PLATFORM_PLAN_CREATE", entity: "SubscriptionPlan", entityId: (rec as { id: string }).id, label: v.value.code, changes: { monthlyPrice: { old: null, new: v.value.monthlyPrice } } });
+    });
+    revalidatePath("/platform/plans");
+    return { ok: true };
+  } catch (e) {
+    if ((e as { code?: string }).code === "P2002") return { ok: false, error: "platform.err.planExists" };
+    if ((e as { code?: string }).code === "P2025") return { ok: false, error: "platform.err.notFound" };
+    console.error("Save plan failed:", e);
+    return { ok: false, error: "platform.err.server" };
+  }
+}
+
+/** A plan that any shop is on, or that appears in a payment, cannot be deleted (switch it off instead). */
+export async function deletePlan(id: unknown): Promise<PlatformResult> {
+  const session = await platform();
+  if (!session) return { ok: false, error: "platform.err.role" };
+  if (typeof id !== "string" || !id) return { ok: false, error: "platform.err.notFound" };
+  try {
+    const plan = (await db.subscriptionPlan.findUnique({ where: { id }, select: { id: true, code: true } })) as { id: string; code: string } | null;
+    if (!plan) return { ok: false, error: "platform.err.notFound" };
+    const used = (await db.organization.count({ where: { plan: plan.code } })) + (await db.subscriptionPayment.count({ where: { planCode: plan.code } }));
+    if (used > 0) return { ok: false, error: "platform.err.planInUse" };
+    await db.$transaction(async (tx: Tx) => {
+      await tx.subscriptionPlan.delete({ where: { id } });
+      await recordAudit(tx, { organizationId: session.organizationId, actorId: session.userId, action: "PLATFORM_PLAN_DELETE", entity: "SubscriptionPlan", entityId: id, label: plan.code, changes: null });
+    });
+    revalidatePath("/platform/plans");
+    return { ok: true };
+  } catch (e) {
+    console.error("Delete plan failed:", e);
+    return { ok: false, error: "platform.err.server" };
+  }
+}
+
+/** Change the shop's name and its first administrator's name and email. */
+export async function updateShop(id: unknown, raw: Record<string, unknown>): Promise<PlatformResult> {
+  const session = await platform();
+  if (!session) return { ok: false, error: "platform.err.role" };
+  const v = validateShopEdit(raw ?? {});
+  if (!v.ok) return v;
+  try {
+    const o = await shop(id);
+    if (!o || o.deletedAt) return { ok: false, error: "platform.err.notFound" };
+    const owner = (await db.user.findFirst({ where: { organizationId: o.id, role: "ADMIN" }, orderBy: { createdAt: "asc" }, select: { id: true, name: true, email: true } })) as { id: string; name: string; email: string } | null;
+    if (!owner) return { ok: false, error: "platform.err.noOwner" };
+    await db.$transaction(async (tx: Tx) => {
+      await tx.organization.updateMany({ where: { id: o.id, isPlatform: false }, data: { name: v.value.name } });
+      await tx.user.updateMany({ where: { id: owner.id, organizationId: o.id }, data: { name: v.value.ownerName, email: v.value.ownerEmail } });
+      await audit(tx, session, o.id, v.value.name, "PLATFORM_SHOP_UPDATE", diffFields({ name: o.name, ownerName: owner.name, ownerEmail: owner.email } as Record<string, unknown>, { name: v.value.name, ownerName: v.value.ownerName, ownerEmail: v.value.ownerEmail } as Record<string, unknown>, ["name", "ownerName", "ownerEmail"]));
     });
     revalidatePath("/platform");
     return { ok: true };
   } catch (e) {
-    console.error("Renew shop failed:", e);
+    if ((e as { code?: string }).code === "P2002") return { ok: false, error: "platform.err.exists" };
+    console.error("Update shop failed:", e);
+    return { ok: false, error: "platform.err.server" };
+  }
+}
+
+/** Mark a "we have paid" message as dealt with. Renewing is a separate step. */
+export async function handleNotice(id: unknown): Promise<PlatformResult> {
+  const session = await platform();
+  if (!session) return { ok: false, error: "platform.err.role" };
+  if (typeof id !== "string" || !id) return { ok: false, error: "platform.err.notFound" };
+  try {
+    await db.paymentNotice.updateMany({ where: { id, status: "PENDING" }, data: { status: "HANDLED", handledById: session.userId, handledAt: new Date() } });
+    revalidatePath("/platform/notices");
+    return { ok: true };
+  } catch (e) {
+    console.error("Handle notice failed:", e);
     return { ok: false, error: "platform.err.server" };
   }
 }
@@ -118,14 +226,15 @@ export async function renewShop(id: unknown, days: unknown): Promise<PlatformRes
 export async function changePlan(id: unknown, plan: unknown): Promise<PlatformResult> {
   const session = await platform();
   if (!session) return { ok: false, error: "platform.err.role" };
-  if (!isPlan(plan)) return { ok: false, error: "platform.err.plan" };
   try {
+    if (!(await offered(plan))) return { ok: false, error: "platform.err.plan" };
     const o = await shop(id);
     if (!o || o.deletedAt) return { ok: false, error: "platform.err.notFound" };
-    if (o.plan === plan) return { ok: true };
+    const code = plan as string; // checked by offered() above
+    if (o.plan === code) return { ok: true };
     await db.$transaction(async (tx: Tx) => {
-      await tx.organization.updateMany({ where: { id: o.id, isPlatform: false }, data: { plan } });
-      await audit(tx, session, o.id, o.name, "PLATFORM_SHOP_PLAN", { plan: { old: o.plan, new: plan } });
+      await tx.organization.updateMany({ where: { id: o.id, isPlatform: false }, data: { plan: code } });
+      await audit(tx, session, o.id, o.name, "PLATFORM_SHOP_PLAN", { plan: { old: o.plan, new: code } });
     });
     revalidatePath("/platform");
     return { ok: true };

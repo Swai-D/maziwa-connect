@@ -1,6 +1,10 @@
 /** Database calls on organisation-owned data that deliberately do not filter by organisation, and why.
  *  Anything new must be added here with a reason, which forces a review. Key: "file::model.operation". */
 export const ALLOWED: Record<string, string> = {
+  "lib/platform/queries.ts::subscriptionPayment.findMany": "Platform ledger: the platform's own revenue records across shops (amounts the shops paid the platform; nothing from a shop's dairy data).",
+  "lib/platform/queries.ts::subscriptionPayment.aggregate": "Platform ledger: totals the platform's own revenue records across shops.",
+  "lib/platform/queries.ts::paymentNotice.count": "Platform inbox: counts open 'we have paid' messages across shops.",
+  "lib/platform/actions.ts::subscriptionPayment.count": "Plan deletion: checks whether any shop's payment used the plan, across shops.",
   "app/login/actions.ts::user.findUnique": "Sign-in finds the person by email, which is unique across the platform; the session then carries their organisation.",
   "app/track/page.tsx::delivery.findMany": "Public tracking: order number plus last four phone digits, throttled; shows one delivery and says nothing if more than one matches.",
   "app/verify/[code]/page.tsx::receipt.findUnique": "Public check by a 60-bit random code; shows only what is printed on the paper.",

@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 
 /** Models that belong to one organisation, directly (own organizationId) or through a parent that does. */
-export const DIRECT = ["documentSequence", "center", "user", "farmer", "gradingProfile", "priceList", "delivery", "bankClient", "bankApiLog", "smsMessage", "setting", "auditLog", "receipt", "farmerStatement"] as const;
+export const DIRECT = ["documentSequence", "center", "user", "farmer", "gradingProfile", "priceList", "delivery", "bankClient", "bankApiLog", "smsMessage", "setting", "auditLog", "receipt", "farmerStatement", "subscriptionPayment", "paymentNotice"] as const;
 export const VIA_PARENT = ["priceListItem", "deliveryEvent", "paymentRequest", "idempotencyKey"] as const;
 export const OWNED = [...DIRECT, ...VIA_PARENT];
 

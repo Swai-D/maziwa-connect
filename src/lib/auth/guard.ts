@@ -15,7 +15,7 @@ type Account = {
   active: boolean;
   role: string;
   organizationId: string;
-  organization: { status: "ACTIVE" | "TRIAL" | "SUSPENDED"; paidUntil: Date | null; trialEndsAt: Date | null; deletedAt: Date | null; isPlatform: boolean };
+  organization: { plan: string; status: "ACTIVE" | "TRIAL" | "SUSPENDED"; paidUntil: Date | null; trialEndsAt: Date | null; deletedAt: Date | null; isPlatform: boolean };
 } | null;
 
 /** The user and their shop, read once per request. */
@@ -23,7 +23,7 @@ const loadAccount = cache(async (userId: string): Promise<Account> => {
   try {
     return (await db.user.findUnique({
       where: { id: userId },
-      select: { active: true, role: true, organizationId: true, organization: { select: { status: true, paidUntil: true, trialEndsAt: true, deletedAt: true, isPlatform: true } } },
+      select: { active: true, role: true, organizationId: true, organization: { select: { plan: true, status: true, paidUntil: true, trialEndsAt: true, deletedAt: true, isPlatform: true } } },
     })) as Account;
   } catch (e) {
     console.error("Could not check the account:", e);
@@ -32,10 +32,10 @@ const loadAccount = cache(async (userId: string): Promise<Account> => {
 });
 
 /** Where this shop stands (full use, grace, read-only, locked), with days left. Null for a missing account. */
-export async function accessFor(session: Session): Promise<{ state: AccessState; daysLeft: number | null } | null> {
+export async function accessFor(session: Session): Promise<{ state: AccessState; daysLeft: number | null; plan: string; endsOn: Date | null } | null> {
   const a = await loadAccount(session.userId);
   if (!a) return null;
-  return { state: accessState(a.organization), daysLeft: daysLeft({ status: a.organization.status, paidUntil: a.organization.paidUntil, trialEndsAt: a.organization.trialEndsAt }) };
+  return { state: accessState(a.organization), daysLeft: daysLeft({ status: a.organization.status, paidUntil: a.organization.paidUntil, trialEndsAt: a.organization.trialEndsAt }), plan: a.organization.plan, endsOn: a.organization.status === "TRIAL" ? a.organization.trialEndsAt : a.organization.paidUntil };
 }
 
 /** True when the request is a form/button action (a write), not a page view. */
@@ -65,7 +65,7 @@ export async function requireSession(opts: { readsOnly?: boolean } = {}): Promis
 
 /** Use at the top of every page and server action: the middleware is a first gate,
  *  this is the authoritative one. */
-/** Pass { readsOnly: true } from a server action that only reads (like the assistant), so it keeps working in the read-only period. */
+/** Pass { readsOnly: true } from a server action that must keep working in the read-only period: one that only reads (the assistant), or the "we have paid" notice. */
 export async function requireSection(section: Section, opts: { readsOnly?: boolean } = {}): Promise<Session> {
   const session = await requireSession(opts);
   if (!canAccess(session.role, section)) redirect(homeFor(session.role));
