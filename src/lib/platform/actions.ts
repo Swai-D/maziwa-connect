@@ -230,10 +230,11 @@ export async function changePlan(id: unknown, plan: unknown): Promise<PlatformRe
     if (!(await offered(plan))) return { ok: false, error: "platform.err.plan" };
     const o = await shop(id);
     if (!o || o.deletedAt) return { ok: false, error: "platform.err.notFound" };
-    if (o.plan === plan) return { ok: true };
+    const code = plan as string; // checked by offered() above
+    if (o.plan === code) return { ok: true };
     await db.$transaction(async (tx: Tx) => {
-      await tx.organization.updateMany({ where: { id: o.id, isPlatform: false }, data: { plan } });
-      await audit(tx, session, o.id, o.name, "PLATFORM_SHOP_PLAN", { plan: { old: o.plan, new: plan } });
+      await tx.organization.updateMany({ where: { id: o.id, isPlatform: false }, data: { plan: code } });
+      await audit(tx, session, o.id, o.name, "PLATFORM_SHOP_PLAN", { plan: { old: o.plan, new: code } });
     });
     revalidatePath("/platform");
     return { ok: true };
