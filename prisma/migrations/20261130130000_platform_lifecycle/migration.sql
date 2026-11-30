@@ -1,0 +1,14 @@
+-- CreateEnum
+CREATE TYPE "OrgStatus" AS ENUM ('ACTIVE', 'TRIAL', 'SUSPENDED');
+
+-- AlterEnum
+ALTER TYPE "Role" ADD VALUE 'PLATFORM_ADMIN';
+
+-- AlterTable
+ALTER TABLE "Organization"
+ADD COLUMN "isPlatform" BOOLEAN NOT NULL DEFAULT false,
+ADD COLUMN "status" "OrgStatus" NOT NULL DEFAULT 'ACTIVE',
+ADD COLUMN "plan" TEXT NOT NULL DEFAULT 'standard',
+ADD COLUMN "paidUntil" TIMESTAMP(3),
+ADD COLUMN "trialEndsAt" TIMESTAMP(3),
+ADD COLUMN "deletedAt" TIMESTAMP(3);
