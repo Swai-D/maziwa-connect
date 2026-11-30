@@ -15,6 +15,9 @@ import { listStatementsFor } from "@/lib/statements/queries";
 import { scoreFarmer } from "@/lib/scoring/queries";
 import type { ScoreResult } from "@/lib/scoring/core";
 import CreditCard from "./CreditCard";
+import HerdCard from "./HerdCard";
+import { listAnimals } from "@/lib/herd/queries";
+import { eatDay } from "@/lib/statements/core";
 
 export const dynamic = "force-dynamic";
 
@@ -25,6 +28,7 @@ export default async function FarmerPage({ params }: { params: Promise<{ id: str
   const f = await getFarmer(session, id);
   if (!f) notFound();
   const statements = await listStatementsFor(session, f.id);
+  const animals = await listAnimals(session, f.id);
   // Credit readiness is shown to managers and admins only; a failure here must not break the page.
   let credit: ScoreResult | null = null;
   if (session.role === "ADMIN" || session.role === "CENTER_MANAGER") {
@@ -106,6 +110,9 @@ export default async function FarmerPage({ params }: { params: Promise<{ id: str
             <CreditCard result={credit} shared={f.creditConsent} t={t} locale={locale} />
           </div>
         )}
+        <div className="col-12">
+          <HerdCard farmerId={f.id} animals={animals} asOf={eatDay(new Date())} t={t} />
+        </div>
         <div className="col-12">
           <StatementsCard farmerId={f.id} items={statements} canIssue={session.role === "ADMIN" || session.role === "CENTER_MANAGER"} />
         </div>
