@@ -141,7 +141,7 @@ export async function getDelivery(session: Session, id: string): Promise<Deliver
     if (!d) return null;
     const events = d.events as { id: string; toStatus: string; createdAt: Date; actorId: string | null; note: string | null }[];
     const actorIds = [...new Set(events.map((e) => e.actorId).filter((x): x is string => !!x && x !== "system"))];
-    const users = actorIds.length ? ((await db.user.findMany({ where: { id: { in: actorIds } }, select: { id: true, name: true } })) as { id: string; name: string }[]) : [];
+    const users = actorIds.length ? ((await db.user.findMany({ where: { id: { in: actorIds }, organizationId: session.organizationId }, select: { id: true, name: true } })) as { id: string; name: string }[]) : [];
     const names = new Map([...users.map((u) => [u.id, u.name] as const), ...(await bankActorNames(events.map((e) => e.actorId)))]);
     const m = (d.measurements ?? {}) as { readings?: Readings; assessment?: Assessment[]; limiting?: string[] };
     let profile: DeliveryDetail["profile"] = null;

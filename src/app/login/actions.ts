@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { DUMMY_HASH, verifyPassword } from "@/lib/auth/password";
 import { getT } from "@/i18n/server";
 import { isLocale } from "@/i18n";
+import { accessState, canSignIn } from "@/lib/platform/subscription";
 import { homeFor } from "@/lib/auth/permissions";
 import { safeNext } from "@/lib/auth/redirect";
 import { clearFailures, isLimited, recordFailure } from "@/lib/auth/rate-limit";
@@ -33,7 +34,7 @@ export async function login(_prev: LoginState, form: FormData): Promise<LoginSta
 
   const user = await db.user.findUnique({
     where: { email },
-    include: { organization: { select: { defaultLocale: true } } },
+    include: { organization: { select: { defaultLocale: true, status: true, paidUntil: true, trialEndsAt: true, deletedAt: true, isPlatform: true } } },
   });
   // Always run one bcrypt comparison so timing does not reveal whether the email exists.
   const ok = await verifyPassword(password, user?.passwordHash ?? DUMMY_HASH);
@@ -42,6 +43,8 @@ export async function login(_prev: LoginState, form: FormData): Promise<LoginSta
     return { error: GENERIC };
   }
   clearFailures(key);
+  // Right password, but the shop is switched off: say so plainly (only after the password is proven, so this reveals nothing to strangers).
+  if (!canSignIn(accessState(user.organization))) return { error: t("login.suspended") };
 
   const token = await signSession({
     userId: user.id,

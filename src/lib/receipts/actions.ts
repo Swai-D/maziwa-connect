@@ -113,7 +113,7 @@ export async function recordReceiptPrint(receiptId: unknown): Promise<void> {
     await db.$transaction(async (tx: Tx) => {
       const r = (await tx.receipt.findFirst({ where: { id: receiptId, organizationId: session.organizationId }, select: { id: true, number: true, printCount: true } })) as { id: string; number: string; printCount: number } | null;
       if (!r) return;
-      await tx.receipt.update({ where: { id: r.id }, data: { printCount: { increment: 1 } } });
+      await tx.receipt.updateMany({ where: { id: r.id, organizationId: session.organizationId }, data: { printCount: { increment: 1 } } });
       await recordAudit(tx, { organizationId: session.organizationId, actorId: session.userId, action: "RECEIPT_PRINT", entity: "Receipt", entityId: r.id, label: r.number, changes: { printCount: { old: r.printCount, new: r.printCount + 1 } } });
     });
   } catch (e) {

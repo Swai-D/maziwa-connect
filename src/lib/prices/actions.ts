@@ -183,8 +183,9 @@ export async function savePriceList(input: unknown): Promise<PriceListResult> {
             data: { active: false },
           });
         }
+        // update (not updateMany): updateMany cannot replace the nested price items. Prisma allows the extra organisation filter on a unique where.
         await tx.priceList.update({
-          where: { id },
+          where: { id, organizationId: session.organizationId },
           data: {
             name,
             effectiveFrom,
@@ -257,7 +258,7 @@ export async function activatePriceList(id: unknown): Promise<PriceAction> {
     if (!before.active) {
       await db.$transaction(async (tx: Tx) => {
         await tx.priceList.updateMany({ where: { organizationId: session.organizationId, active: true }, data: { active: false } });
-        await tx.priceList.update({ where: { id }, data: { active: true, effectiveFrom: new Date() } });
+        await tx.priceList.updateMany({ where: { id, organizationId: session.organizationId }, data: { active: true, effectiveFrom: new Date() } });
         await recordAudit(tx, {
           organizationId: session.organizationId,
           actorId: session.userId,
@@ -292,7 +293,7 @@ export async function deletePriceList(id: unknown): Promise<PriceAction> {
 
     const oldPrices = itemsOf(before.items);
     await db.$transaction(async (tx: Tx) => {
-      await tx.priceList.delete({ where: { id } });
+      await tx.priceList.deleteMany({ where: { id, organizationId: session.organizationId } });
       await recordAudit(tx, {
         organizationId: session.organizationId,
         actorId: session.userId,

@@ -1,7 +1,14 @@
 import { db } from "@/lib/db";
 import { clearFailures, isLimited, recordFailure } from "@/lib/auth/rate-limit";
+import { accessState, canSignIn } from "@/lib/platform/subscription";
 import { bearerToken, hashApiKey } from "./keys";
 import { apiError, type ApiResult, type BankClientCtx } from "./service";
+
+/** A suspended or closed shop cannot use the API. Read-only shops still can: a bank confirming money already sent must not be blocked. */
+async function shopMayUseApi(organizationId: string): Promise<boolean> {
+  const o = (await db.organization.findUnique({ where: { id: organizationId }, select: { status: true, paidUntil: true, trialEndsAt: true, deletedAt: true, isPlatform: true } })) as { status: "ACTIVE" | "TRIAL" | "SUSPENDED"; paidUntil: Date | null; trialEndsAt: Date | null; deletedAt: Date | null; isPlatform: boolean } | null;
+  return !!o && canSignIn(accessState(o));
+}
 
 type Authed = BankClientCtx & { active: boolean };
 
@@ -23,6 +30,9 @@ export async function bankRoute(req: Request, path: string, run: (client: BankCl
         recordFailure(throttle);
         client = null;
         result = apiError(401, "invalid_api_key", "Missing, wrong or disabled API key");
+      } else if (!(await shopMayUseApi(client.organizationId))) {
+        clearFailures(throttle); // the key is right; the shop is switched off
+        result = apiError(403, "organization_suspended", "This organisation's access is switched off. Contact the platform team");
       } else {
         clearFailures(throttle);
         result = await run(client);

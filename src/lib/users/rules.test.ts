@@ -43,3 +43,10 @@ describe("not locking everyone out", () => {
     expect(guardChange({ ...a, targetRole: "OPERATOR", activeAdmins: 1, newActive: false })).toBeNull();
   });
 });
+
+describe("platform role", () => {
+  it("a shop can never hand out PLATFORM_ADMIN", () => {
+    const r = validateUser({ name: "Mallory", email: "m@example.com", role: "PLATFORM_ADMIN", centerId: null, locale: null }, true);
+    expect(r).toEqual({ ok: false, error: "settings.users.err.role" });
+  });
+});

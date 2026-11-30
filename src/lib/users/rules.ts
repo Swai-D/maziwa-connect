@@ -1,6 +1,6 @@
 import { MIN_PASSWORD_LENGTH } from "@/lib/auth/password";
 import { isLocale, type Key } from "@/i18n";
-import { isRole, type Role } from "@/lib/auth/permissions";
+import { isShopRole, type Role } from "@/lib/auth/permissions";
 
 /** Rules for managing users, kept pure so they can be tested. Everything returns a text key for the error. */
 export type UserInput = { name: string; email?: string; role: Role; centerId: string | null; locale: string | null };
@@ -16,7 +16,7 @@ export function validateUser(raw: { name: unknown; email?: unknown; role: unknow
     email = typeof raw.email === "string" ? raw.email.trim().toLowerCase() : "";
     if (!EMAIL.test(email) || email.length > 120) return { ok: false, error: "settings.users.err.email" };
   }
-  if (!isRole(raw.role)) return { ok: false, error: "settings.users.err.role" };
+  if (!isShopRole(raw.role)) return { ok: false, error: "settings.users.err.role" };
   const centerId = typeof raw.centerId === "string" && raw.centerId ? raw.centerId : null;
   if (NEEDS_CENTER.includes(raw.role) && !centerId) return { ok: false, error: "settings.users.err.center" };
   const locale = raw.locale === null || raw.locale === "" || raw.locale === undefined ? null : isLocale(raw.locale) ? raw.locale : "invalid";

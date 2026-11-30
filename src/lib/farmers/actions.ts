@@ -81,8 +81,8 @@ export async function saveFarmer(input: unknown): Promise<SaveResult> {
     if (accountEnc) changes.payoutAccount = { old: "hidden", new: "changed" }; // never log the account itself
 
     await db.$transaction(async (tx: Tx) => {
-      await tx.farmer.update({
-        where: { id },
+      await tx.farmer.updateMany({
+        where: { id, organizationId: session.organizationId },
         data: {
           fullName: data.fullName,
           phone: data.phone,

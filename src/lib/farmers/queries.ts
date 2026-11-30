@@ -119,7 +119,7 @@ export async function getFarmer(session: Session, id: string): Promise<FarmerDet
     })) as { id: string; action: string; actorId: string | null; createdAt: Date; meta: unknown }[];
     const actorIds = [...new Set(logs.map((l) => l.actorId).filter((x): x is string => !!x))];
     const users = actorIds.length
-      ? ((await db.user.findMany({ where: { id: { in: actorIds } }, select: { id: true, name: true } })) as { id: string; name: string }[])
+      ? ((await db.user.findMany({ where: { id: { in: actorIds }, organizationId: session.organizationId }, select: { id: true, name: true } })) as { id: string; name: string }[])
       : [];
     const names = new Map(users.map((u) => [u.id, u.name]));
 

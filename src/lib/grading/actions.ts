@@ -110,8 +110,8 @@ export async function saveGradingProfile(input: unknown): Promise<GradingResult>
             data: { active: false },
           });
         }
-        await tx.gradingProfile.update({
-          where: { id },
+        await tx.gradingProfile.updateMany({
+          where: { id, organizationId: session.organizationId },
           data: { name, effectiveFrom, active: i.active === true, rules: json(rules) },
         });
         await recordAudit(tx, {
@@ -222,7 +222,7 @@ export async function activateGradingProfile(id: unknown): Promise<GradingAction
     if (!before.active) {
       await db.$transaction(async (tx: Tx) => {
         await tx.gradingProfile.updateMany({ where: { organizationId: session.organizationId, active: true }, data: { active: false } });
-        await tx.gradingProfile.update({ where: { id }, data: { active: true, effectiveFrom: new Date() } });
+        await tx.gradingProfile.updateMany({ where: { id, organizationId: session.organizationId }, data: { active: true, effectiveFrom: new Date() } });
         await recordAudit(tx, {
           organizationId: session.organizationId,
           actorId: session.userId,
@@ -255,11 +255,11 @@ export async function deleteGradingProfile(id: unknown): Promise<GradingAction> 
     if (!before) return { ok: false, error: E.notFound };
     if (before.active) return { ok: false, error: E.activeDelete };
 
-    const used = await db.delivery.count({ where: { gradingProfileId: id } });
+    const used = await db.delivery.count({ where: { gradingProfileId: id, organizationId: session.organizationId } });
     if (used > 0) return { ok: false, error: E.inUse };
 
     await db.$transaction(async (tx: Tx) => {
-      await tx.gradingProfile.delete({ where: { id } });
+      await tx.gradingProfile.deleteMany({ where: { id, organizationId: session.organizationId } });
       await recordAudit(tx, {
         organizationId: session.organizationId,
         actorId: session.userId,
