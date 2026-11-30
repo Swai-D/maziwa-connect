@@ -16,6 +16,8 @@ import { scoreFarmer } from "@/lib/scoring/queries";
 import type { ScoreResult } from "@/lib/scoring/core";
 import CreditCard from "./CreditCard";
 import HerdCard from "./HerdCard";
+import InsuranceCard from "./InsuranceCard";
+import { assessEligibility } from "@/lib/insurance/core";
 import { listAnimals } from "@/lib/herd/queries";
 import { eatDay } from "@/lib/statements/core";
 
@@ -46,6 +48,11 @@ export default async function FarmerPage({ params }: { params: Promise<{ id: str
     </div>
   );
 
+  // Insurance eligibility needs the delivery history from the scorecard, so it is shown with it.
+  const insurance = credit
+    ? assessEligibility({ consent: f.insuranceConsent, history: credit.history, herd: animals, asOf: eatDay(new Date()) })
+    : null;
+
   return (
     <>
       <PageTitle
@@ -57,7 +64,7 @@ export default async function FarmerPage({ params }: { params: Promise<{ id: str
         }
         actions={
           <FarmerModal
-            farmer={{ id: f.id, fullName: f.fullName, phone: f.phone, locale: isLocale(f.locale) ? f.locale : "sw", payoutChannel: f.payoutChannel, payoutHint: f.payoutHint, consent: f.consent, creditConsent: f.creditConsent }}
+            farmer={{ id: f.id, fullName: f.fullName, phone: f.phone, locale: isLocale(f.locale) ? f.locale : "sw", payoutChannel: f.payoutChannel, payoutHint: f.payoutHint, consent: f.consent, creditConsent: f.creditConsent, insuranceConsent: f.insuranceConsent }}
           />
         }
       />
@@ -80,6 +87,10 @@ export default async function FarmerPage({ params }: { params: Promise<{ id: str
               {row(
                 t("farmers.field.creditConsent"),
                 f.creditConsentAt ? t("farmers.consentOn", { date: formatDate(f.creditConsentAt, locale) }) : t("farmers.consentNo"),
+              )}
+              {row(
+                t("farmers.field.insuranceConsent"),
+                f.insuranceConsentAt ? t("farmers.consentOn", { date: formatDate(f.insuranceConsentAt, locale) }) : t("farmers.consentNo"),
               )}
             </div>
           </div>
@@ -108,6 +119,11 @@ export default async function FarmerPage({ params }: { params: Promise<{ id: str
         {credit && (
           <div className="col-12">
             <CreditCard result={credit} shared={f.creditConsent} t={t} locale={locale} />
+          </div>
+        )}
+        {insurance && (
+          <div className="col-12">
+            <InsuranceCard result={insurance} shared={f.insuranceConsent} t={t} locale={locale} />
           </div>
         )}
         <div className="col-12">

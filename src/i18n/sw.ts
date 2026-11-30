@@ -282,6 +282,7 @@ export const sw: Dict = {
     keepHint: "Acha wazi ili kubaki na {hint}.",
     consentLabel: "Mkulima amekubali kuwa taarifa za malipo zitumwe benki na kwamba taarifa za miamala (statements) zitolewe.",
     creditConsentLabel: "Mkulima amekubali kuwa profile ya utayari wa mkopo inayotokana na rekodi zake za uwasilishaji ishirikishwe benki.",
+    insuranceConsentLabel: "Mkulima amekubali kuwa data ya mifugo na uwasilishaji ishirikishwe kampuni za bima.",
     consentYes: "Ametoa",
     consentNo: "Hajatoa",
     consentOn: "Ridhaa ilitolewa tarehe {date}",
@@ -307,6 +308,7 @@ export const sw: Dict = {
       payoutAccount: "Namba ya pesa kwa simu au akaunti ya benki",
       consent: "Ridhaa",
       creditConsent: "Ridhaa ya profile ya mkopo",
+      insuranceConsent: "Ridhaa ya bima",
     },
     err: {
       name: "Weka jina kamili la mkulima (herufi 2 hadi 120).",
@@ -817,6 +819,71 @@ export const sw: Dict = {
       vaccDate: "Weka tarehe halisi ya chanjo isiyo ya baadaye wala kabla ya kuzaliwa.",
       notFound: "Hatukumpata mkulima au mnyama huyo.",
       server: "Kuna tatizo. Tafadhali jaribu tena.",
+    },
+  },
+  insurance: {
+    title: "Kustahiki bima",
+    intro: "Kama mkulima huyu na wanyama wake wanakidhi masharti ya bidhaa ya bima. Si uamuzi wa bima: kampuni ya bima huamua, hupanga ada na kulipa madai.",
+    asOf: "Imekaguliwa {date}",
+    rulesNote: "Masharti haya ni ya kuanzia na yatabadilishwa na masharti ya kampuni ya bima yenyewe.",
+    product: {
+      DAIRY_COW_STANDARD: "Bima ya ng'ombe wa maziwa (masharti ya kawaida)",
+    },
+    decision: {
+      ELIGIBLE: "Anastahili",
+      REVIEW: "Kamilisha rekodi",
+      NOT_YET: "Bado: anahitaji historia zaidi",
+      NOT_ELIGIBLE: "Hastahili",
+    },
+    decisionText: {
+      ELIGIBLE: "Wanyama {n} wanakidhi masharti.",
+      REVIEW: "Ongeza tarehe za kuzaliwa au rekodi za chanjo zilizokosekana. Wanyama {n} zaidi wanaweza kustahili.",
+      NOT_YET: "Mkulima anahitaji angalau miezi {months} na uwasilishaji {deliveries} kwenye mfumo.",
+      NOT_ELIGIBLE: "Masharti hayajatimizwa.",
+    },
+    checksTitle: "Ukaguzi",
+    check: {
+      CONSENT_MISSING: {
+        pass: "Mkulima ametoa ridhaa.",
+        fail: "Mkulima hajatoa ridhaa.",
+      },
+      SHORT_HISTORY: {
+        pass: "Historia: miezi {have} (inahitaji {need}).",
+        fail: "Historia ni miezi {have}; inahitajika {need}.",
+      },
+      TOO_FEW_DELIVERIES: {
+        pass: "Uwasilishaji: {have} (unahitaji {need}).",
+        fail: "Uwasilishaji {have}; unahitajika {need}.",
+      },
+      NO_ELIGIBLE_ANIMALS: {
+        pass: "Wanyama {have} wanakidhi masharti (yanahitaji {need}).",
+        fail: "Wanyama {have} wanakidhi masharti; yanahitajika {need}.",
+      },
+      HERD_TOO_LARGE: {
+        pass: "Wanyama walio hai: {have} (hadi {need}).",
+        fail: "Wanyama {have} walio hai; bidhaa inakubali hadi {need}.",
+      },
+    },
+    animalsTitle: "Wanyama",
+    noAnimals: "Bado hakuna mnyama aliyerekodiwa.",
+    col: {
+      animal: "Mnyama",
+      result: "Matokeo",
+    },
+    animalOk: "Anastahili",
+    animalNo: "Hastahili",
+    animal: {
+      NOT_ACTIVE: "Hayuko hai (ameuzwa au amekufa)",
+      WRONG_SEX: "Bidhaa hii inahusu majike tu",
+      AGE_UNKNOWN: "Tarehe ya kuzaliwa haipo",
+      TOO_YOUNG: "Ni mdogo sana",
+      TOO_OLD: "Ni mzee sana",
+      VACCINATION_NOT_CURRENT: "Chanjo imechelewa",
+      VACCINATION_NOT_RECORDED: "Chanjo haijarekodiwa",
+    },
+    shared: {
+      yes: "Mkulima amekubali kushiriki data ya mifugo na uwasilishaji na kampuni za bima.",
+      no: "Mkulima hajakubali kushiriki data na kampuni za bima, kwa hiyo hakuna kampuni ya bima inayoweza kuiona.",
     },
   },
   scoring: {
