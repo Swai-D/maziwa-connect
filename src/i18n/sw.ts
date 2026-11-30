@@ -65,6 +65,23 @@ export const sw: Dict = {
     copyright: "© {year} Maziwa Connect.",
     tagline: "Ukusanyaji wa maziwa na malipo",
   },
+  assistant: {
+    subtitle: "Uliza kuhusu uwasilishaji, idhini na malipo yako mwenyewe",
+    note: "Majibu yanatoka kwenye rekodi zako pekee. Msaidizi haonyeshi namba za simu wala taarifa za malipo, na haamui daraja, bei wala malipo.",
+    placeholder: "Uliza swali, mfano maziwa ya leo ni kiasi gani?",
+    nothing: "Bado hakuna kilichorekodiwa.",
+    suggest: { today: "Maziwa yaliyokusanywa leo", week: "Lita za wiki hii", pending: "Nini kinasubiri idhini?", payments: "Kiasi gani hakijalipwa?", grades: "Madaraja ya mwezi huu", farmers: "Wakulima bora wa mwezi huu" },
+    answer: {
+      today: "Leo uwasilishaji {count}, lita {litres}.",
+      week: "Siku 7 zilizopita: jumla ya lita {litres}.",
+      pending: "Uwasilishaji {approve} unasubiri idhini yako na {price} unasubiri bei.",
+      payments: "Mwezi huu: vilivyoidhinishwa {approved}, vilivyolipwa {paid}, vilivyobaki kulipwa {pending}.",
+      grades: "Lita na uwasilishaji kwa daraja mwezi huu:",
+      farmers: "Wakulima wenye lita nyingi zaidi mwezi huu:",
+      help: "Naweza kujibu kuhusu maziwa ya leo, wiki hii, kinachosubiri idhini, malipo, madaraja na wakulima bora. Jaribu moja ya mapendekezo.",
+    },
+    err: { role: "Jukumu lako haliwezi kuona taarifa hiyo.", server: "Kuna tatizo. Tafadhali jaribu tena." },
+  },
   platform: {
     pageTitle: "Jukwaa",
     pageSubtitle: "Maduka kwenye Maziwa Connect: mipango, ufikiaji na matumizi. Idadi tu: huoni kamwe rekodi za duka lenyewe.",

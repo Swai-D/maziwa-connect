@@ -63,6 +63,23 @@ export const en = {
     copyright: "© {year} Maziwa Connect.",
     tagline: "Milk collection and payments",
   },
+  assistant: {
+    subtitle: "Ask about your own deliveries, approvals and payments",
+    note: "Answers come only from your own records. The assistant never shows phone numbers or payout details, and it never decides a grade, a price or a payment.",
+    placeholder: "Ask a question, e.g. how much milk today?",
+    nothing: "Nothing recorded yet.",
+    suggest: { today: "Milk collected today", week: "Litres this week", pending: "What is waiting for approval?", payments: "How much is unpaid?", grades: "Grade mix this month", farmers: "Top farmers this month" },
+    answer: {
+      today: "Today {count} deliveries, {litres} litres.",
+      week: "The last 7 days: {litres} litres in total.",
+      pending: "{approve} deliveries wait for your approval and {price} wait for a price.",
+      payments: "This month: approved {approved}, paid {paid}, still to be paid {pending}.",
+      grades: "Litres and deliveries by grade this month:",
+      farmers: "Top farmers by litres this month:",
+      help: "I can answer about today's milk, this week, what is waiting for approval, payments, grades and top farmers. Try one of the suggestions.",
+    },
+    err: { role: "Your role cannot see that information.", server: "Something went wrong. Please try again." },
+  },
   platform: {
     pageTitle: "Platform",
     pageSubtitle: "Shops on Maziwa Connect: plans, access and usage. Counts only: you never see a shop's own records.",
