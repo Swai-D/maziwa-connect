@@ -27,6 +27,32 @@ SEED_PASSWORD='a-long-password' npm run db:seed   # demo org + 4 users (admin|ma
 npm run dev                   # http://localhost:3000  (health: /api/health)
 ```
 
+## Deploy on Railway
+
+The root `railway.json` configures Nixpacks to generate the Prisma client and build Next.js,
+run committed Prisma migrations before a deploy, and check `/api/health`.
+
+1. Create a Railway project from this GitHub repository and add a PostgreSQL service.
+2. In the app service, add these variables:
+
+   | Variable | Value |
+   |---|---|
+   | `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` (use your PostgreSQL service's name) |
+   | `AUTH_SECRET` | A new stable secret; generate with `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"` |
+   | `APP_ENCRYPTION_KEY` | A separate stable secret generated with the same command |
+   | `APP_URL` | The app's public `https://` Railway domain, for receipt QR links |
+
+   Keep both secrets unchanged between deployments. `RECEIPT_SECRET` is optional and defaults
+   to `AUTH_SECRET`. SMS defaults to `mock`; configure SMS credentials and `SMS_MODE` only when
+   the provider is ready.
+
+3. Generate a public domain in the app service's Networking settings, then set `APP_URL` to it.
+4. After the first deployment and migrations, seed the initial accounts once: temporarily set a
+   strong `SEED_PASSWORD` service variable and run `railway run npm run db:seed`, then remove
+   `SEED_PASSWORD`. The seed creates demo accounts that share that password; change or deactivate
+   unused accounts after signing in. Do not run the seed as part of every deployment.
+5. Enable backups for the PostgreSQL service. The application stores its persistent records there.
+
 ## UI
 
 The dashboard uses the **Dason** admin template's compiled CSS, icon fonts and images (copied into
