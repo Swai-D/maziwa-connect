@@ -111,6 +111,14 @@ describe("bank decisions", () => {
     expect(S.auditLog[0]).toMatchObject({ action: "BANK_APPROVE", actorId: "bank:bankA", label: "DL-000001" });
   });
 
+  it("records the signed-in bank officer as the actor for portal decisions", async () => {
+    seed();
+    const r = await decidePayment(A, "p1", "approve", {}, key("portal"), "officer1");
+    expect(r.status).toBe(200);
+    expect(S.deliveryEvent[0].actorId).toBe("officer1");
+    expect(S.auditLog[0].actorId).toBe("officer1");
+  });
+
   it("pays only after approval, records the bank reference and stops showing the account", async () => {
     seed();
     expect((await decidePayment(A, "p1", "paid", { reference: "TXN-1" }, key("p0"))).status).toBe(409);

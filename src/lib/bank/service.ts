@@ -86,7 +86,14 @@ type Stored = { status: number; body: unknown };
 
 /** Approve, reject, mark paid or mark failed. Writes need an Idempotency-Key: the same key with the same
  *  request replays the first answer (a retry can never pay twice); the same key with a different request is refused. */
-export async function decidePayment(client: BankClientCtx, id: string, action: BankAction, rawBody: unknown, idempotencyKey: string | null): Promise<ApiResult> {
+export async function decidePayment(
+  client: BankClientCtx,
+  id: string,
+  action: BankAction,
+  rawBody: unknown,
+  idempotencyKey: string | null,
+  actorId = `bank:${client.id}`,
+): Promise<ApiResult> {
   if (!idempotencyKey) return apiError(400, "idempotency_key_required", "Send an Idempotency-Key header (8 to 64 letters, digits, - or _)");
   if (!IDEMPOTENCY_KEY.test(idempotencyKey)) return apiError(400, "invalid_idempotency_key", "Idempotency-Key must be 8 to 64 letters, digits, - or _");
   const body = parseActionBody(action, rawBody);
@@ -105,7 +112,7 @@ export async function decidePayment(client: BankClientCtx, id: string, action: B
   if (seen) return seen;
 
   const a = BANK_ACTIONS[action];
-  const actor = `bank:${client.id}`;
+  const actor = actorId;
   let smsId: string | null = null;
   try {
     const out = await db.$transaction(async (tx: Tx): Promise<ApiResult> => {

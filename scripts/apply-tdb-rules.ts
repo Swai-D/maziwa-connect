@@ -20,13 +20,17 @@ async function main() {
       orderBy: { version: "desc" },
     });
 
-    if (active?.name === DEFAULT_PROFILE_NAME) {
-      await db.gradingProfile.update({ where: { id: active.id }, data: { rules } });
-      console.log(`${org.name}: updated ${active.name} v${active.version}`);
+    // The rules in force are never rewritten: a new version takes over, so deliveries already
+    // graded keep the rules they were graded with.
+    if (active?.name === DEFAULT_PROFILE_NAME && JSON.stringify(active.rules) === JSON.stringify(rules)) {
+      console.log(`${org.name}: ${active.name} v${active.version} is already current`);
       continue;
     }
 
-    const max = await db.gradingProfile.aggregate({ where: { organizationId: org.id }, _max: { version: true } });
+    const max = await db.gradingProfile.aggregate({
+      where: { organizationId: org.id, name: DEFAULT_PROFILE_NAME },
+      _max: { version: true },
+    });
     const version = (max._max.version ?? 0) + 1;
     await db.$transaction([
       db.gradingProfile.updateMany({ where: { organizationId: org.id, active: true }, data: { active: false } }),

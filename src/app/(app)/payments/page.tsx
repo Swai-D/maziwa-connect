@@ -7,6 +7,7 @@ import { formatDateTime, formatTzs } from "@/lib/ui/format";
 import { EmptyState } from "@/components/ui/Display";
 import PageTitle from "../PageTitle";
 import PaymentActions from "./PaymentActions";
+import BankPaymentActions from "./BankPaymentActions";
 
 export async function generateMetadata() {
   const { t } = await getT();
@@ -87,7 +88,13 @@ export default async function PaymentsPage() {
                           </td>
                           <td className="d-none d-lg-table-cell">{r.bank}</td>
                           <td className="d-none d-lg-table-cell text-muted dx-s">{formatDateTime(r.sentAt, locale)}</td>
-                          <td className="text-end">{canAct && r.status === "FAILED" && <PaymentActions id={r.deliveryId} number={r.number} kind="retry" />}</td>
+                          <td className="text-end">
+                            {session.role === "BANK_OFFICER" ? (
+                              <BankPaymentActions id={r.id} number={r.number} status={r.status} />
+                            ) : (
+                              canAct && r.status === "FAILED" && <PaymentActions id={r.deliveryId} number={r.number} kind="retry" />
+                            )}
+                          </td>
                         </tr>
                       ))}
                     </tbody>

@@ -1,11 +1,14 @@
 import { requireSection } from "@/lib/auth/guard";
+import { canManageGrading, canManagePrices } from "@/lib/auth/permissions";
 import { getT } from "@/i18n/server";
 import { getSetup } from "@/lib/deliveries/queries";
+import { listPriceLists } from "@/lib/prices/queries";
+import { listGradingProfiles } from "@/lib/grading/queries";
 import { bandText, paramLabel } from "@/lib/grading/labels";
-import { formatDate } from "@/lib/ui/format";
 import { GradeBadge, EmptyState } from "@/components/ui/Display";
 import PageTitle from "../PageTitle";
-import PriceForm from "./PriceForm";
+import PriceListPanel from "./PriceListPanel";
+import GradingPanel from "./GradingPanel";
 
 export async function generateMetadata() {
   const { t } = await getT();
@@ -15,22 +18,29 @@ export const dynamic = "force-dynamic";
 
 export default async function PricesPage() {
   const session = await requireSection("prices");
-  const { t, locale } = await getT();
-  const setup = await getSetup(session.organizationId);
-  const none = !setup || Object.values(setup.prices).every((p) => p === null);
+  const { t } = await getT();
+  const [setup, priceLists, gradingProfiles] = await Promise.all([
+    getSetup(session.organizationId),
+    listPriceLists(session.organizationId),
+    listGradingProfiles(session.organizationId),
+  ]);
+  const canEditPrices = canManagePrices(session.role);
+  const canEditGrading = canManageGrading(session.role);
 
   return (
     <>
       <PageTitle title={t("prices.pageTitle")} subtitle={t("prices.pageSubtitle")} />
-      <div className="card dx-card">
-        <div className="card-body">
-          <h5 className="card-title mb-1">{t("prices.current")}</h5>
-          <div className="text-muted dx-s mb-3">
-            {setup?.pricesSince && !none ? t("prices.since", { date: formatDate(setup.pricesSince, locale) }) : t("prices.none")}
+
+      {priceLists === null ? (
+        <div className="card dx-card">
+          <div className="card-body">
+            <EmptyState tone="warning" icon="bx-error" title={t("dashboard.loadFailedTitle")} text={t("dashboard.loadFailedText")} />
           </div>
-          <PriceForm initial={setup?.prices ?? { GRADE_1: null, GRADE_2: null, GRADE_3: null, GRADE_4: null }} />
         </div>
-      </div>
+      ) : (
+        <PriceListPanel lists={priceLists} canEdit={canEditPrices} since={setup?.pricesSince?.toISOString() ?? null} />
+      )}
+
       <div className="card dx-card">
         <div className="card-body">
           <h5 className="card-title mb-1">{t("prices.rules")}</h5>
@@ -74,6 +84,16 @@ export default async function PricesPage() {
           )}
         </div>
       </div>
+
+      {gradingProfiles === null ? (
+        <div className="card dx-card">
+          <div className="card-body">
+            <EmptyState tone="warning" icon="bx-error" title={t("dashboard.loadFailedTitle")} text={t("dashboard.loadFailedText")} />
+          </div>
+        </div>
+      ) : (
+        <GradingPanel profiles={gradingProfiles} canEdit={canEditGrading} />
+      )}
     </>
   );
 }

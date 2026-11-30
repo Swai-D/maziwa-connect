@@ -5,6 +5,8 @@ import {
   NAV_ITEMS,
   ROLES,
   canAccess,
+  canManageGrading,
+  canManagePrices,
   homeFor,
   navFor,
   sectionForPath,
@@ -95,6 +97,17 @@ describe("permissions", () => {
     expect(sectionForPath("/farmers/abc")).toBe("farmers");
     expect(sectionForPath("/login")).toBeNull();
     expect(NAV_ITEMS.every((i) => sectionForPath(i.href) === i.section)).toBe(true);
+  });
+
+  it("lets only administrators and center managers change prices and grading", () => {
+    for (const role of ["ADMIN", "CENTER_MANAGER"] as Role[]) {
+      expect(canManagePrices(role)).toBe(true);
+      expect(canManageGrading(role)).toBe(true);
+    }
+    for (const role of ["OPERATOR", "BANK_OFFICER"] as Role[]) {
+      expect(canManagePrices(role)).toBe(false);
+      expect(canManageGrading(role)).toBe(false);
+    }
   });
 });
 

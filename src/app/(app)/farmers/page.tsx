@@ -5,6 +5,7 @@ import { getT } from "@/i18n/server";
 import { PAGE_SIZE, listFarmers } from "@/lib/farmers/queries";
 import { formatPhone } from "@/lib/phone";
 import { Avatar, EmptyState } from "@/components/ui/Display";
+import LiveUrlSearch from "@/components/ui/LiveUrlSearch";
 import PageTitle from "../PageTitle";
 import FarmerModal from "./FarmerModal";
 import UrlPager from "@/components/ui/UrlPager";
@@ -32,10 +33,7 @@ export default async function FarmersPage({ searchParams }: { searchParams: Prom
             <EmptyState tone="warning" icon="bx-error" title={t("dashboard.loadFailedTitle")} text={t("dashboard.loadFailedText")} />
           ) : (
             <>
-              <form className="tp-search mb-3" action="/farmers" role="search">
-                <i className="bx bx-search" />
-                <input type="search" name="q" className="form-control" defaultValue={q} placeholder={t("farmers.searchPlaceholder")} />
-              </form>
+              <LiveUrlSearch query={q} placeholder={t("farmers.searchPlaceholder")} />
               {data.rows.length === 0 ? (
                 q ? (
                   <EmptyState tone="info" icon="bx-search" title={t("farmers.noMatchTitle", { q })} text={t("farmers.noMatchText")} />
