@@ -8,6 +8,8 @@ npm run db:migrate              # creates the tables (no migration files are com
 SEED_PASSWORD='choose-a-long-password' npm run db:seed
 npm run dev
 ```
+No real bank yet? Run `npm run mock-bank` in a second terminal: it plays the bank (see `scripts/mock-bank.ts`).
+
 The seed prints each demo bank's API key **once**. Copy the Demo Bank key for the "bank" part of the demo.
 
 ## Accounts (all use SEED_PASSWORD)
