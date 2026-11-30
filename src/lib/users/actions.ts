@@ -62,7 +62,7 @@ export async function updateUser(id: unknown, raw: Raw, active: unknown): Promis
       const blocked = guardChange({ actorId: session.userId, targetId: u.id, targetRole: u.role, targetActive: u.active, newRole: v.value.role, newActive, activeAdmins });
       if (blocked) return blocked;
       const next = { name: v.value.name, role: v.value.role, centerId: v.value.centerId, locale: v.value.locale, active: newActive };
-      await tx.user.update({ where: { id }, data: next });
+      await tx.user.updateMany({ where: { id, organizationId: session.organizationId }, data: next });
       await recordAudit(tx, { organizationId: session.organizationId, actorId: session.userId, action: "USER_UPDATE", entity: "User", entityId: id, label: u.email, changes: diffFields({ name: u.name, role: u.role, centerId: u.centerId, locale: u.locale, active: u.active } as Record<string, unknown>, next as Record<string, unknown>, ["name", "role", "centerId", "locale", "active"]) });
       return null;
     });

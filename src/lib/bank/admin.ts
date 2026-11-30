@@ -72,7 +72,7 @@ export async function rotateApiKey(id: unknown): Promise<AdminResult> {
     if (!c) return { ok: false, error: E.notFound };
     const { key, hash } = keyPair();
     await db.$transaction(async (tx: Tx) => {
-      await tx.bankClient.update({ where: { id: c.id }, data: { apiKeyHash: hash } });
+      await tx.bankClient.updateMany({ where: { id: c.id, organizationId: session.organizationId }, data: { apiKeyHash: hash } });
       await recordAudit(tx, { organizationId: session.organizationId, actorId: session.userId, action: "BANK_KEY_ROTATE", entity: "BankClient", entityId: c.id, label: c.name, changes: {} });
     });
     revalidatePath("/bank-api");
@@ -94,8 +94,8 @@ export async function saveWebhook(id: unknown, url: unknown, newSecretPlease: un
     if (!c) return { ok: false, error: E.notFound };
     const secret = address && (newSecretPlease === true || !c.webhookSecretEnc) ? newSecret() : null;
     await db.$transaction(async (tx: Tx) => {
-      await tx.bankClient.update({
-        where: { id: c.id },
+      await tx.bankClient.updateMany({
+        where: { id: c.id, organizationId: session.organizationId },
         data: address ? { webhookUrl: address, ...(secret ? { webhookSecretEnc: encrypt(secret) } : {}) } : { webhookUrl: null, webhookSecretEnc: null },
       });
       await recordAudit(tx, {
@@ -124,7 +124,7 @@ export async function setBankActive(id: unknown, active: unknown): Promise<Admin
     if (!c) return { ok: false, error: E.notFound };
     const on = active === true;
     await db.$transaction(async (tx: Tx) => {
-      await tx.bankClient.update({ where: { id: c.id }, data: { active: on } });
+      await tx.bankClient.updateMany({ where: { id: c.id, organizationId: session.organizationId }, data: { active: on } });
       await recordAudit(tx, { organizationId: session.organizationId, actorId: session.userId, action: on ? "BANK_CLIENT_ENABLE" : "BANK_CLIENT_DISABLE", entity: "BankClient", entityId: c.id, label: c.name, changes: {} });
     });
     revalidatePath("/bank-api");

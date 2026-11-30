@@ -21,7 +21,7 @@ export async function resendSms(id: unknown): Promise<ResendResult> {
         select: { id: true, reference: true },
       })) as { id: string; reference: string | null } | null;
       if (!m) return false;
-      const r = await tx.smsMessage.updateMany({ where: { id, status: "FAILED" }, data: { status: "QUEUED", sentAt: null, error: null } });
+      const r = await tx.smsMessage.updateMany({ where: { id, organizationId: session.organizationId, status: "FAILED" }, data: { status: "QUEUED", sentAt: null, error: null } });
       if (r.count !== 1) return false;
       await recordAudit(tx, { organizationId: session.organizationId, actorId: session.userId, action: "SMS_RESEND", entity: "SmsMessage", entityId: id, label: m.reference ?? undefined, changes: { status: { old: "FAILED", new: "QUEUED" } } });
       return true;
