@@ -1,9 +1,7 @@
 import { randomInt } from "node:crypto";
 import type { Key } from "@/i18n";
 
-export const PLANS = ["standard", "premium"] as const;
-export type Plan = (typeof PLANS)[number];
-export const isPlan = (v: unknown): v is Plan => typeof v === "string" && (PLANS as readonly string[]).includes(v);
+import { isPlan, type Plan } from "./plans";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const text = (v: unknown, min: number, max: number) => {

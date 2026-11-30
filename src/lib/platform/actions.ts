@@ -7,7 +7,8 @@ import { hashPassword } from "@/lib/auth/password";
 import { recordAudit, type Changes } from "@/lib/audit";
 import { DEFAULT_PRICES, DEFAULT_PROFILE_NAME, DEFAULT_RULES } from "@/lib/grading/default-rules";
 import type { Key } from "@/i18n";
-import { deleteConfirmed, isPlan, renewedUntil, tempPassword, validateNewShop, validateRenewDays } from "./rules";
+import { isPlan } from "./plans";
+import { deleteConfirmed, renewedUntil, tempPassword, validateNewShop, validateRenewDays } from "./rules";
 
 export type PlatformResult = { ok: true; password?: string; shopId?: string } | { ok: false; error: Key };
 

@@ -7,7 +7,7 @@ import Modal from "@/components/ui/Modal";
 import { useT } from "@/i18n/client";
 import type { Key } from "@/i18n";
 import { changePlan, createShop, deleteShop, renewShop, resetOwnerPassword, setShopSuspended, type PlatformResult } from "@/lib/platform/actions";
-import { PLANS } from "@/lib/platform/rules";
+import { PLANS } from "@/lib/platform/plans";
 
 type Shop = { id: string; name: string; plan: string; status: "ACTIVE" | "TRIAL" | "SUSPENDED"; deleted: boolean; access: "active" | "grace" | "readonly" | "suspended"; daysLeft: number | null; ends: string | null; users: number; farmers: number; deliveries: number; last: string | null };
 const TONE = { active: "success", grace: "warning", readonly: "warning", suspended: "danger" } as const;
