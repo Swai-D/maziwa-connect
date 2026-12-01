@@ -1,0 +1,114 @@
+{
+  "benchmark": {
+    "name": "Zindi African Credit Scoring Challenge",
+    "page": "https://zindi.africa/competitions/african-credit-scoring-challenge",
+    "data_page": "https://zindi.africa/competitions/african-credit-scoring-challenge/data",
+    "rules": "https://zindi.africa/rules",
+    "published": "2024-11",
+    "files": [
+      {
+        "name": "Train.csv",
+        "bytes": 8785708,
+        "sha256": "20d437430408084a0c9606de05426def9f19eabde12e02611bc3480a25f30015",
+        "what": "Loans with the outcome (target 1 = defaulted). Used to train and test the benchmark.",
+        "rows": 68654,
+        "columns": [
+          "ID",
+          "customer_id",
+          "country_id",
+          "tbl_loan_id",
+          "lender_id",
+          "loan_type",
+          "Total_Amount",
+          "Total_Amount_to_Repay",
+          "disbursement_date",
+          "due_date",
+          "duration",
+          "New_versus_Repeat",
+          "Amount_Funded_By_Lender",
+          "Lender_portion_Funded",
+          "Lender_portion_to_be_repaid",
+          "target"
+        ],
+        "disbursed_from": "2021-10-04",
+        "disbursed_to": "2024-11-14",
+        "countries": {
+          "Kenya": 68654
+        },
+        "customers": 6540,
+        "default_rate": 0.0183
+      },
+      {
+        "name": "Test.csv",
+        "bytes": 2379732,
+        "sha256": "8d31edd85335c681cb376042f019836ee5f67877d5b44d144f7990084094aa1e",
+        "what": "Loans without outcomes (competition test set). Not used for our scores.",
+        "rows": 18594,
+        "columns": [
+          "ID",
+          "customer_id",
+          "country_id",
+          "tbl_loan_id",
+          "lender_id",
+          "loan_type",
+          "Total_Amount",
+          "Total_Amount_to_Repay",
+          "disbursement_date",
+          "due_date",
+          "duration",
+          "New_versus_Repeat",
+          "Amount_Funded_By_Lender",
+          "Lender_portion_Funded",
+          "Lender_portion_to_be_repaid"
+        ],
+        "disbursed_from": "2021-11-08",
+        "disbursed_to": "2024-11-14",
+        "countries": {
+          "Kenya": 15069,
+          "Ghana": 3525
+        },
+        "customers": 4962
+      },
+      {
+        "name": "economic_indicators.csv",
+        "bytes": 7930,
+        "sha256": "bc49ee02a535465a77d35f517fd44384ba1324beeb2edc8fb8ed1fe531825623",
+        "what": "Federal Reserve Bank indicators by country. Not used.",
+        "rows": 27,
+        "columns": [
+          "Country",
+          "Indicator",
+          "YR2001",
+          "YR2002",
+          "YR2003",
+          "YR2004",
+          "YR2005",
+          "YR2006",
+          "YR2007",
+          "YR2008",
+          "YR2009",
+          "YR2010",
+          "YR2011",
+          "YR2012",
+          "YR2013",
+          "YR2014",
+          "YR2015",
+          "YR2016",
+          "YR2017",
+          "YR2018",
+          "YR2019",
+          "YR2020",
+          "YR2021",
+          "YR2022",
+          "YR2023"
+        ]
+      },
+      {
+        "name": "VariableDefinitions.txt",
+        "bytes": 1539,
+        "sha256": "0cc43fb6c53d6503b3a618f8797e547b707c6e4bbbd3f1176a3e401f1e8a5539",
+        "what": "Zindi's description of each column."
+      }
+    ]
+  }
+}
