@@ -43,6 +43,10 @@ These are **placeholders** in `PRODUCTS` (`src/lib/insurance/core.ts`). Replace 
 Animal reasons: `NOT_ACTIVE`, `WRONG_SEX`, `AGE_UNKNOWN`, `TOO_YOUNG`, `TOO_OLD`, `VACCINATION_NOT_CURRENT`,
 `VACCINATION_NOT_RECORDED`. Only `AGE_UNKNOWN` and `VACCINATION_NOT_RECORDED` count as fixable by completing the records.
 
+## Milk signal
+
+The card also shows the early-warning signal from `src/lib/ai/milk.ts` when a farmer's last 7 days of milk are sharply below their own usual week. It is a prompt to check the animals' health. It never changes the decision.
+
 ## In the app
 
 The card appears on the farmer page for admins and center managers, next to the credit-readiness card.
