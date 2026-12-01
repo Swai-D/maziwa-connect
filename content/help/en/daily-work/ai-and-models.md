@@ -20,4 +20,4 @@ We trained a real model on African loan data to learn what works. The honest res
 
 ## Where AI goes next
 
-Forecasting milk volume and early-warning signals come next, using the deliveries the platform already records. Models trained on loan repayments and insurance claims wait for real outcome data.
+The milk forecast and the early warnings are live. They learn from the deliveries the platform already records, and the page shows how each one tested. Models trained on loan repayments and insurance claims wait for real outcome data.
