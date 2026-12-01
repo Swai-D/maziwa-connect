@@ -981,6 +981,10 @@ export const en = {
     title: "Insurance eligibility",
     intro: "Whether this farmer and their animals meet the rules of an insurance product. It is not an insurance decision: the insurer decides, sets the premium and pays claims.",
     asOf: "Checked on {date}",
+    signal: {
+      title: "Milk signal.",
+      text: "Last 7 days are {drop}% below this farmer's usual week ({last} L against {base} L). Check the animals' health before confirming cover. This does not change the result below.",
+    },
     rulesNote: "These rules are starting values and will be replaced by the insurer's own rules.",
     product: {
       DAIRY_COW_STANDARD: "Dairy cow cover (standard rules)",

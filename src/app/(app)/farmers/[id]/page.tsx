@@ -17,6 +17,7 @@ import type { ScoreResult } from "@/lib/scoring/core";
 import CreditCard from "./CreditCard";
 import HerdCard from "./HerdCard";
 import InsuranceCard from "./InsuranceCard";
+import { getFarmerSignal } from "@/lib/ai/queries";
 import { assessEligibility } from "@/lib/insurance/core";
 import { listAnimals } from "@/lib/herd/queries";
 import { eatDay } from "@/lib/statements/core";
@@ -40,6 +41,9 @@ export default async function FarmerPage({ params }: { params: Promise<{ id: str
       console.error("Credit readiness failed:", e);
     }
   }
+
+  // Early-warning signal for the insurance card; informational, never blocks the page.
+  const signal = credit ? await getFarmerSignal(session.organizationId, f.id).catch(() => null) : null;
 
   const row = (label: string, value: React.ReactNode) => (
     <div className="d-flex justify-content-between py-2 border-bottom">
@@ -123,7 +127,7 @@ export default async function FarmerPage({ params }: { params: Promise<{ id: str
         )}
         {insurance && (
           <div className="col-12">
-            <InsuranceCard result={insurance} shared={f.insuranceConsent} t={t} locale={locale} />
+            <InsuranceCard result={insurance} shared={f.insuranceConsent} signal={signal} t={t} locale={locale} />
           </div>
         )}
         <div className="col-12">

@@ -1,5 +1,6 @@
 import type { Key, Locale, TFn } from "@/i18n";
 import type { Decision, Eligibility } from "@/lib/insurance/core";
+import type { Warning } from "@/lib/ai/milk";
 import { formatDate } from "@/lib/ui/format";
 
 const TONE: Record<Decision, string> = { ELIGIBLE: "success", REVIEW: "warning", NOT_YET: "info", NOT_ELIGIBLE: "danger" };
@@ -19,7 +20,7 @@ function decisionText(t: TFn, r: Eligibility, need: { months: number; deliveries
 }
 
 /** Insurance eligibility on a farmer's page. It checks rules; the insurer makes the decision. */
-export default function InsuranceCard({ result, shared, t, locale }: { result: Eligibility; shared: boolean; t: TFn; locale: Locale }) {
+export default function InsuranceCard({ result, shared, signal, t, locale }: { result: Eligibility; shared: boolean; signal: Warning | null; t: TFn; locale: Locale }) {
   const need = {
     months: round1(result.checks.find((c) => c.reason === "SHORT_HISTORY")?.need ?? 0),
     deliveries: result.checks.find((c) => c.reason === "TOO_FEW_DELIVERIES")?.need ?? 0,
@@ -39,6 +40,13 @@ export default function InsuranceCard({ result, shared, t, locale }: { result: E
           <span className={`badge bg-${TONE[result.decision]}-subtle text-${TONE[result.decision]} font-size-12`}>{t(`insurance.decision.${result.decision}` as Key)}</span>
         </div>
         <p className="mb-3">{decisionText(t, result, need)}</p>
+
+        {signal && (
+          <div className="alert alert-warning py-2">
+            <i className="bx bx-error me-1" aria-hidden />
+            <b>{t("insurance.signal.title")}</b> {t("insurance.signal.text", { drop: Math.round(signal.drop * 100), last: Math.round(signal.lastWeek).toLocaleString("en-US"), base: Math.round(signal.baselineWeek).toLocaleString("en-US") })}
+          </div>
+        )}
 
         <h6>{t("insurance.checksTitle")}</h6>
         <ul className="list-unstyled mb-3">

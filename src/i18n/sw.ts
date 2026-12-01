@@ -983,6 +983,10 @@ export const sw: Dict = {
     title: "Kustahiki bima",
     intro: "Kama mkulima huyu na wanyama wake wanakidhi masharti ya bidhaa ya bima. Si uamuzi wa bima: kampuni ya bima huamua, hupanga ada na kulipa madai.",
     asOf: "Imekaguliwa {date}",
+    signal: {
+      title: "Ishara ya maziwa.",
+      text: "Siku 7 za mwisho ziko asilimia {drop} chini ya wiki ya kawaida ya mkulima huyu (L {last} dhidi ya L {base}). Angalia afya ya wanyama kabla ya kuthibitisha kinga. Hii haibadilishi matokeo yaliyo hapa chini.",
+    },
     rulesNote: "Masharti haya ni ya kuanzia na yatabadilishwa na masharti ya kampuni ya bima yenyewe.",
     product: {
       DAIRY_COW_STANDARD: "Bima ya ng'ombe wa maziwa (masharti ya kawaida)",

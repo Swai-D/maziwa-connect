@@ -1,6 +1,6 @@
 import { db } from "@/lib/db";
 import { eatDay } from "@/lib/statements/core";
-import { AI_CONFIG, HORIZON, backtest, buildSeries, dayIndex, dayString, detectAll, forecastLevel, historyDays, type Backtest, type Warning } from "./milk";
+import { AI_CONFIG, HORIZON, backtest, buildSeries, dayIndex, dayString, detectAll, detectDrop, forecastLevel, historyDays, type Backtest, type Warning } from "./milk";
 
 const WINDOW = 120;
 const SHOWN = 28;
@@ -49,4 +49,16 @@ export async function getMilkInsights(organizationId: string, now = new Date()):
     nextWeek: Math.round(perDay * HORIZON),
     warnings: warns.map((w) => ({ ...w, name: byId.get(w.farmerId)?.fullName ?? "?", code: byId.get(w.farmerId)?.code ?? "" })),
   };
+}
+
+/** The early-warning signal for one farmer of one organisation (null when there is none or not enough history). */
+export async function getFarmerSignal(organizationId: string, farmerId: string, now = new Date()): Promise<Warning | null> {
+  const asOf = eatDay(now);
+  const since = new Date(now.getTime() - (WINDOW + 1) * 86_400_000);
+  const rows = (await db.delivery.findMany({
+    where: { organizationId, farmerId, status: { notIn: ["DRAFT", "REJECTED"] }, createdAt: { gte: since } },
+    select: { farmerId: true, createdAt: true, litres: true },
+  })) as { farmerId: string; createdAt: Date; litres: unknown }[];
+  const s = buildSeries(rows.map((r) => ({ farmerId, date: eatDay(r.createdAt), litres: Number(r.litres) })), asOf, WINDOW).get(farmerId);
+  return s ? detectDrop(farmerId, s) : null;
 }
