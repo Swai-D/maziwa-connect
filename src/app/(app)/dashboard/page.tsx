@@ -8,6 +8,7 @@ import { formatLitres, greetingKey, timeAgo } from "@/lib/ui/format";
 import { TONE_HEX, statusInfo, statusLabel } from "@/lib/ui/status";
 import { EmptyState, GradeBadge, KpiCard, ListRow, StatusBadge } from "@/components/ui/Display";
 import PageTitle from "../PageTitle";
+import PipelinePie from "./PipelinePie";
 import { getFigures } from "@/lib/figures";
 import { GRADE_TONES, gradeLabel } from "@/lib/ui/status";
 import { formatTzs } from "@/lib/ui/format";
@@ -89,16 +90,6 @@ export default async function DashboardPage() {
     { key: "paid", n: c.PAID, hex: TONE_HEX.success, label: t("dashboard.paid"), hint: t("dashboard.paidHint") },
     { key: "problems", n: problems, hex: TONE_HEX.danger, label: t("dashboard.stageProblems"), hint: t("dashboard.stageProblemsHint") },
   ];
-  const R = 52;
-  const CIRC = 2 * Math.PI * R;
-  let offset = 0;
-  const arcs = segments.filter((x) => x.n).map((x) => {
-    const len = (x.n / (data.total || 1)) * CIRC;
-    const arc = { key: x.key, hex: x.hex, label: x.label, n: x.n, dash: `${len} ${CIRC - len}`, off: -offset };
-    offset += len;
-    return arc;
-  });
-
   return (
     <>
       {header}
@@ -212,32 +203,17 @@ export default async function DashboardPage() {
               <h5 className="card-title mb-3">{t("dashboard.pipeline")}</h5>
               {data.total ? (
                 <>
-                  <div className="row align-items-center g-3">
-                    <div className="col-sm-5 text-center">
-                      <svg viewBox="0 0 140 140" width="180" height="180" role="img" aria-label={t("dashboard.pipelineAria")}>
-                        <circle cx="70" cy="70" r={R} fill="none" stroke="#eef0f6" strokeWidth="22" />
-                        {arcs.map((x) => (
-                          <circle key={x.key} cx="70" cy="70" r={R} fill="none" stroke={x.hex} strokeWidth="22" strokeDasharray={x.dash} strokeDashoffset={x.off} transform="rotate(-90 70 70)">
-                            <title>{`${x.label}: ${x.n}`}</title>
-                          </circle>
-                        ))}
-                        <text x="70" y="70" textAnchor="middle" fontSize="26" fontWeight="700" fill="#343a40">{data.total}</text>
-                        <text x="70" y="88" textAnchor="middle" fontSize="11" fill="#74788d">{t("dashboard.pipelineCenter")}</text>
-                      </svg>
-                    </div>
-                    <div className="col-sm-7">
-                      <div className="dx-legend">
-                        {segments.map((s) => (
-                          <div key={s.key} className="dx-lg">
-                            <i style={{ background: s.hex }} />
-                            <div>
-                              <div className="dx-lgn"><b className="text-body">{s.n}</b> · {s.label} <span className="text-muted dx-s">{pct(s.n)}%</span></div>
-                              <div className="text-muted dx-s">{s.hint}</div>
-                            </div>
-                          </div>
-                        ))}
+                  <PipelinePie slices={segments.filter((x) => x.n).map((x) => ({ name: x.label, value: x.n, color: x.hex }))} seriesName={t("dashboard.pipeline")} ariaLabel={t("dashboard.pipelineAria")} />
+                  <div className="dx-legend mt-2">
+                    {segments.map((s) => (
+                      <div key={s.key} className="dx-lg">
+                        <i style={{ background: s.hex }} />
+                        <div>
+                          <div className="dx-lgn"><b className="text-body">{s.n.toLocaleString("en-US")}</b> · {s.label} <span className="text-muted dx-s">{pct(s.n)}%</span></div>
+                          <div className="text-muted dx-s">{s.hint}</div>
+                        </div>
                       </div>
-                    </div>
+                    ))}
                   </div>
                 </>
               ) : (
