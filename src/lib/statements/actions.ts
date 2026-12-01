@@ -34,6 +34,8 @@ export async function issueStatement(farmerId: unknown, period: unknown): Promis
             select: { number: true, createdAt: true, litres: true, grade: true, pricePerLitre: true, totalAmount: true, status: true },
           })) as { number: string; createdAt: Date; litres: unknown; grade: string | null; pricePerLitre: unknown; totalAmount: unknown; status: string }[];
           const rows: StatementRow[] = ds.map((d) => ({ number: d.number, date: eatDay(d.createdAt), litres: Number(d.litres), grade: d.grade, pricePerLitre: d.pricePerLitre === null ? null : Number(d.pricePerLitre), total: d.totalAmount === null ? null : Number(d.totalAmount), status: d.status }));
+          // Never seal a statement with nothing on it: it prints as a blank page and cannot be corrected afterwards.
+          if (!rows.length) return "statement.err.empty";
           const n = await nextSequence(tx, session.organizationId, "statement");
           const number = formatNumber("ST", n);
           const now = new Date();

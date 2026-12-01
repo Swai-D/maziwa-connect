@@ -14,7 +14,8 @@ export default function StatementsCard({ farmerId, items, canIssue }: { farmerId
   const t = useT();
   const toast = useToast();
   const router = useRouter();
-  const [period, setPeriod] = useState<PeriodKind>("month");
+  // Start on three months: "This month" is empty on the 1st, when the month has barely begun.
+  const [period, setPeriod] = useState<PeriodKind>("3m");
   const [busy, setBusy] = useState(false);
 
   async function issue() {

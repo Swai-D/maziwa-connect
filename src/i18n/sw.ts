@@ -988,6 +988,7 @@ export const sw: Dict = {
       role: "Ni meneja au msimamizi pekee anayeweza kutoa taarifa.",
       notFound: "Mkulima huyo hakupatikana.",
       consent: "Mkulima hajatoa ridhaa ya kushiriki rekodi, kwa hiyo taarifa haiwezi kutolewa.",
+      empty: "Hakuna uwasilishaji katika kipindi hiki. Chagua kipindi kirefu zaidi.",
       server: "Kuna tatizo. Tafadhali jaribu tena.",
     },
   },

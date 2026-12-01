@@ -986,6 +986,7 @@ export const en = {
       role: "Only a manager or administrator can issue a statement.",
       notFound: "That farmer was not found.",
       consent: "The farmer has not given consent to share records, so no statement can be issued.",
+      empty: "No deliveries in this period. Choose a longer period.",
       server: "Something went wrong. Please try again.",
     },
   },
