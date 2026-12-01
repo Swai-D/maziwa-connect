@@ -82,6 +82,12 @@ export const sw: Dict = {
     },
     err: { role: "Jukumu lako haliwezi kuona taarifa hiyo.", server: "Kuna tatizo. Tafadhali jaribu tena." },
   },
+  limits: {
+    users: "Kikomo cha watumiaji cha mpango wako kimefikiwa. Tafadhali wasiliana na timu ya jukwaa ili kupandisha.",
+    farmers: "Kikomo cha wakulima cha mpango wako kimefikiwa. Tafadhali wasiliana na timu ya jukwaa ili kupandisha.",
+    usage: "Unatumia {used} kati ya {limit}",
+    unlimited: "bila kikomo",
+  },
   platform: {
     pageTitle: "Jukwaa",
     pageSubtitle: "Maduka kwenye Maziwa Connect: mipango, ufikiaji na matumizi. Idadi tu: huoni kamwe rekodi za duka lenyewe.",
@@ -116,7 +122,7 @@ export const sw: Dict = {
     plansPage: { title: "Mipango ya usajili", subtitle: "Unachouza, bei yake na kila mpango unaruhusu nini. Acha kikomo wazi kwa bila kikomo.", add: "Ongeza mpango", edit: "Hariri", code: "Msimbo", name: "Jina", monthly: "Bei kwa mwezi (TZS)", annual: "Bei ya miezi 12 (TZS, si lazima)", maxUsers: "Watumiaji wengi zaidi", maxFarmers: "Wakulima wengi zaidi", maxCenters: "Vituo vingi zaidi", sort: "Mpangilio", active: "Unatolewa kwa maduka", colLimits: "Vikomo", colPrice: "Bei", colShops: "Maduka", unlimited: "bila kikomo", inactive: "umezimwa", save: "Hifadhi mpango", deleteConfirm: "Kufuta mpango {name}? Hili haliwezi kurudishwa.", perMonth: "{price} / mwezi", perYear: "{price} / miezi 12", empty: "Bado hakuna mpango. Ongeza mmoja kabla ya kurekodi malipo." },
     paymentsPage: { title: "Malipo", subtitle: "Kila malipo ya usajili uliyorekodi.", export: "Pakua CSV", total: "Jumla", empty: "Bado hakuna malipo yaliyorekodiwa.", col: { date: "Tarehe", shop: "Duka", plan: "Mpango", period: "Kipindi", amount: "Kiasi", method: "Njia", reference: "Kumbukumbu" }, discount: "Punguzo {amount}: {reason}", csv: { date: "Tarehe ya malipo", shop: "Duka", plan: "Mpango", months: "Miezi", periodStart: "Kuanzia", periodEnd: "Hadi", listPrice: "Bei ya kawaida", discount: "Punguzo", amount: "Kiasi kilichopokelewa", method: "Njia", reference: "Kumbukumbu", note: "Maelezo" } },
     noticesPage: { title: "Taarifa za malipo", subtitle: "Maduka yanakujulisha hapa kwamba yamelipa. Hakiki pesa, kisha rekodi malipo kwenye duka. Kuweka taarifa kuwa imeshughulikiwa hakuhuishi chochote.", pending: "Zinazosubiri", all: "Onyesha zote", handle: "Weka imeshughulikiwa", handled: "Imeshughulikiwa", empty: "Hakuna taarifa zinazosubiri.", from: "Kutoka {shop} · {when}", amount: "Kiasi kilichotajwa: {amount}", recordFor: "Rekodi malipo" },
-    shopPage: { back: "Maduka yote", details: "Taarifa za duka", name: "Jina la duka", ownerName: "Jina la mmiliki", ownerEmail: "Barua pepe ya mmiliki", plan: "Mpango", status: "Hali", ends: "Ufikiaji hadi", usage: "Matumizi (idadi tu)", history: "Historia ya malipo", noHistory: "Hakuna malipo yaliyorekodiwa kwa duka hili.", save: "Hifadhi mabadiliko", recordPayment: "Rekodi malipo", noPlan: "Mpango wa duka hili hauna bei. Ongeza mpango kwenye ukurasa wa Mipango kwanza." },
+    shopPage: { back: "Maduka yote", details: "Taarifa za duka", name: "Jina la duka", ownerName: "Jina la mmiliki", ownerEmail: "Barua pepe ya mmiliki", plan: "Mpango", status: "Hali", ends: "Ufikiaji hadi", usage: "Matumizi (idadi tu)", history: "Historia ya malipo", noHistory: "Hakuna malipo yaliyorekodiwa kwa duka hili.", save: "Hifadhi mabadiliko", recordPayment: "Rekodi malipo", noPlan: "Mpango wa duka hili hauna bei. Ongeza mpango kwenye ukurasa wa Mipango kwanza.", limitsTitle: "Makubaliano maalum (vikomo vya duka hili pekee)", limitsHelp: "Acha kisanduku wazi ili kufuata mpango. Namba inabadilisha kikomo cha mpango kwa duka hili.", followPlan: "Mpango: {value}", saveLimits: "Hifadhi vikomo" },
     err: { role: "Ni wasimamizi wa jukwaa pekee wanaoweza kufanya hivi.", name: "Weka jina la duka (herufi 2 hadi 80).", center: "Angalia jina la kituo na mkoa.", owner: "Weka jina la mmiliki.", email: "Weka barua pepe sahihi ya mmiliki.", exists: "Barua pepe hiyo inatumika na akaunti nyingine.", plan: "Chagua mpango.", days: "Weka idadi kamili ya siku iliyo ndani ya kiwango.", notFound: "Duka halijapatikana.", confirm: "Jina halilingani.", noOwner: "Duka hili halina msimamizi hai.", server: "Kuna tatizo. Tafadhali jaribu tena.", months: "Chagua miezi mingapi ililipwa.", method: "Chagua walivyolipa.", date: "Weka tarehe ya malipo.", future: "Tarehe ya malipo haiwezi kuwa ya baadaye.", discount: "Weka punguzo kama namba kamili ya shilingi.", discountTooBig: "Punguzo haliwezi kuzidi bei.", discountReason: "Toa sababu ya punguzo.", planCode: "Msimbo wa mpango uwe na herufi ndogo, tarakimu au vistari 2 hadi 30, ukianza na herufi.", planName: "Weka jina la mpango.", price: "Weka bei kwa shilingi kamili.", limit: "Vikomo viwe namba kamili, au vibaki wazi.", noticeEmpty: "Andika kumbukumbu au ujumbe.", noPlan: "Mpango wa duka hili hauna bei. Ongeza mpango kwanza.", retry: "Mtu mwingine amebadilisha duka hili wakati huo huo. Tafadhali jaribu tena.", planExists: "Mpango wenye msimbo huo tayari upo.", planInUse: "Duka au malipo yanatumia mpango huu. Uzime badala ya kuufuta." },
   },
   subscription: {
@@ -131,6 +137,7 @@ export const sw: Dict = {
     bannerReadonly: "Kusoma tu: usajili wako umeisha. Wasiliana na timu ya jukwaa ili kuhuisha.",
     plan: "Mpango wako: {plan}",
     until: "Ufikiaji hadi {date}",
+    usageTitle: "Matumizi na vikomo",
     noticeTitle: "Umeshalipa?",
     noticeText: "Ijulishe timu ya jukwaa ili wahakiki na kukuhuisha. Hili linafanya kazi hata ufikiaji wako ukiwa wa kusoma tu.",
     noticeMethod: "Ulivyolipa",

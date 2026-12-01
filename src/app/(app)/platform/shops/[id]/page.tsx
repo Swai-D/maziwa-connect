@@ -30,6 +30,7 @@ export default async function ShopPage({ params }: { params: Promise<{ id: strin
               plans={plan ? { [plan.code]: { monthlyPrice: plan.monthlyPrice, annualPrice: plan.annualPrice } } : {}}
               shop={{ id: shop.id, name: shop.name, plan: shop.plan }}
               owner={owner ?? { name: "", email: "" }}
+              limits={{ users: shop.limitUsers, farmers: shop.limitFarmers, planUsers: plan?.maxUsers ?? null, planFarmers: plan?.maxFarmers ?? null }}
             />
             <dl className="row mb-0 mt-3 dx-s">
               <dt className="col-5 text-muted">{t("platform.shopPage.plan")}</dt><dd className="col-7">{plan?.name ?? shop.plan}</dd>

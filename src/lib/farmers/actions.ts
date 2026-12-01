@@ -5,6 +5,7 @@ import { db, type Tx } from "@/lib/db";
 import { requireSection } from "@/lib/auth/guard";
 import { diffFields, recordAudit, type Changes } from "@/lib/audit";
 import { encrypt } from "@/lib/crypto";
+import { roomFor } from "@/lib/platform/limit-check";
 import { maskPhone } from "@/lib/phone";
 import { formatNumber, nextSequence } from "@/lib/sequence";
 import type { Key } from "@/i18n";
@@ -35,6 +36,8 @@ export async function saveFarmer(input: unknown): Promise<SaveResult> {
     const accountEnc = data.payoutAccount ? encrypt(data.payoutAccount) : null;
 
     if (!id) {
+      const full = await roomFor(db, session.organizationId, "farmers");
+      if (full) return { ok: false, error: full };
       const center = session.centerId
         ? { id: session.centerId }
         : await db.center.findFirst({ where: { organizationId: session.organizationId }, select: { id: true } });

@@ -8,6 +8,7 @@ import { diffFields, recordAudit, type Changes } from "@/lib/audit";
 import { DEFAULT_PRICES, DEFAULT_PROFILE_NAME, DEFAULT_RULES } from "@/lib/grading/default-rules";
 import type { Key } from "@/i18n";
 import { listPrice, renewalPeriod, validatePlan, validateRenewal, type PlanInput, type RenewalInput } from "./billing";
+import { parseLimit } from "./limits";
 import { PLAN_CODE, deleteConfirmed, tempPassword, validateNewShop, validateShopEdit } from "./rules";
 
 export type PlatformResult = { ok: true; password?: string; shopId?: string } | { ok: false; error: Key };
@@ -282,6 +283,28 @@ export async function resetOwnerPassword(id: unknown): Promise<PlatformResult> {
     return { ok: true, password };
   } catch (e) {
     console.error("Reset owner password failed:", e);
+    return { ok: false, error: "platform.err.server" };
+  }
+}
+
+/** A special deal for one shop: its own user and farmer limits, replacing the plan's. Empty means follow the plan. */
+export async function saveLimits(id: unknown, raw: Record<string, unknown>): Promise<PlatformResult> {
+  const session = await platform();
+  if (!session) return { ok: false, error: "platform.err.role" };
+  const users = parseLimit(raw?.limitUsers, 100_000);
+  const farmers = parseLimit(raw?.limitFarmers);
+  if (users === "bad" || farmers === "bad") return { ok: false, error: "platform.err.limit" };
+  try {
+    const o = (await db.organization.findFirst({ where: { id: typeof id === "string" ? id : "", isPlatform: false, deletedAt: null }, select: { id: true, name: true, limitUsers: true, limitFarmers: true } })) as { id: string; name: string; limitUsers: number | null; limitFarmers: number | null } | null;
+    if (!o) return { ok: false, error: "platform.err.notFound" };
+    await db.$transaction(async (tx: Tx) => {
+      await tx.organization.updateMany({ where: { id: o.id, isPlatform: false }, data: { limitUsers: users, limitFarmers: farmers } });
+      await audit(tx, session, o.id, o.name, "PLATFORM_SHOP_LIMITS", diffFields({ limitUsers: o.limitUsers, limitFarmers: o.limitFarmers } as Record<string, unknown>, { limitUsers: users, limitFarmers: farmers } as Record<string, unknown>, ["limitUsers", "limitFarmers"]));
+    });
+    revalidatePath("/platform");
+    return { ok: true };
+  } catch (e) {
+    console.error("Save limits failed:", e);
     return { ok: false, error: "platform.err.server" };
   }
 }

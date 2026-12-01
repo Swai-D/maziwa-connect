@@ -17,6 +17,8 @@ export type ShopRow = {
   farmers: number;
   deliveries: number;
   lastActivity: Date | null;
+  limitUsers: number | null;
+  limitFarmers: number | null;
 };
 
 type Raw = {
@@ -28,6 +30,8 @@ type Raw = {
   trialEndsAt: Date | null;
   deletedAt: Date | null;
   createdAt: Date;
+  limitUsers: number | null;
+  limitFarmers: number | null;
   _count: { users: number; farmers: number; deliveries: number };
   auditLogs: { createdAt: Date }[];
 };
@@ -38,7 +42,7 @@ export async function listShops(): Promise<ShopRow[] | null> {
       where: { isPlatform: false },
       orderBy: { createdAt: "desc" },
       select: {
-        id: true, name: true, plan: true, status: true, paidUntil: true, trialEndsAt: true, deletedAt: true, createdAt: true,
+        id: true, name: true, plan: true, status: true, paidUntil: true, trialEndsAt: true, deletedAt: true, createdAt: true, limitUsers: true, limitFarmers: true,
         _count: { select: { users: true, farmers: true, deliveries: true } },
         // Only the time of the latest log line: enough to show "last active", nothing about what happened.
         auditLogs: { orderBy: { createdAt: "desc" }, take: 1, select: { createdAt: true } },
@@ -59,6 +63,8 @@ export async function listShops(): Promise<ShopRow[] | null> {
       farmers: o._count.farmers,
       deliveries: o._count.deliveries,
       lastActivity: o.auditLogs[0]?.createdAt ?? null,
+      limitUsers: o.limitUsers,
+      limitFarmers: o.limitFarmers,
     }));
   } catch (e) {
     console.error("Shop list failed:", e);
