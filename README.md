@@ -74,3 +74,7 @@ license covers redistribution in a product you sell.
 
 `main` is protected. Every change goes through a pull request; CI runs schema validation,
 type check, tests and a production build.
+
+## Help centre
+
+Guides live in `content/help/{en,sw}/<category>/<slug>.md` and show under **Help** in the app. The "?" button in the top bar opens the guide for the current page (`src/lib/help/guide.ts`). A test fails when a menu page has no guide or a Swahili guide is missing. **When you change how a screen works, update its guide in both languages.** Set `SUPPORT_PHONE` / `SUPPORT_EMAIL` to show the contact box.

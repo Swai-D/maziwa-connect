@@ -1,5 +1,6 @@
 "use client";
 
+import { guideForPath } from "@/lib/help/guide";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
@@ -46,6 +47,7 @@ export default function AppShell({
 }) {
   const t = useT();
   const pathname = usePathname();
+  const helpTo = guideForPath(pathname);
   const user = useDropdown();
   const bell = useDropdown();
   const unread = notifications.filter((n) => n.unread).length;
@@ -91,6 +93,9 @@ export default function AppShell({
             <div className="me-2 d-none d-sm-block">
               <LanguageSwitcher variant="menu" />
             </div>
+            <Link href={`/help${helpTo ? "/" + helpTo : ""}`} className="btn header-item" title={t("topbar.help")} aria-label={t("topbar.help")}>
+              <i className="bx bx-help-circle font-size-22" />
+            </Link>
             <div ref={bell.ref} className={`dropdown d-inline-block ${bell.open ? "show" : ""}`}>
               <button type="button" className="btn header-item position-relative" title={t("topbar.notifications")} aria-label={t("topbar.notifications")} aria-expanded={bell.open} onClick={() => bell.setOpen((o) => !o)}>
                 <i className="bx bx-bell font-size-22" />

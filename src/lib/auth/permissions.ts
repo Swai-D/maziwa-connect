@@ -15,7 +15,8 @@ export type Section =
   | "bank-api"
   | "logs"
   | "settings"
-  | "platform";
+  | "platform"
+  | "help";
 
 export type NavItem = {
   section: Section;
@@ -40,6 +41,7 @@ export const NAV_ITEMS: NavItem[] = [
   { section: "logs", href: "/logs", labelKey: "nav.logs", icon: "bx-history", pr: null },
   { section: "settings", href: "/settings", labelKey: "nav.settings", icon: "bx-cog", pr: 9 },
   { section: "platform", href: "/platform", labelKey: "nav.platform", icon: "bx-buildings", pr: null },
+  { section: "help", href: "/help", labelKey: "nav.help", icon: "bx-help-circle", pr: null },
 ];
 
 /** Which sections each role may open. Server code must still re-check on every action. */
@@ -57,6 +59,7 @@ const ACCESS: Record<Role, readonly Section[]> = {
     "bank-api",
     "logs",
     "settings",
+    "help",
   ],
   CENTER_MANAGER: [
     "dashboard",
@@ -67,11 +70,12 @@ const ACCESS: Record<Role, readonly Section[]> = {
     "prices",
     "sms",
     "assistant",
+    "help",
   ],
-  OPERATOR: ["dashboard", "new-delivery", "deliveries", "farmers"],
-  BANK_OFFICER: ["payments", "bank-api"],
+  OPERATOR: ["dashboard", "new-delivery", "deliveries", "farmers", "help"],
+  BANK_OFFICER: ["payments", "bank-api", "help"],
   // Runs the platform, not a dairy: no access to any shop's own pages.
-  PLATFORM_ADMIN: ["platform"],
+  PLATFORM_ADMIN: ["platform", "help"],
 };
 
 export const ROLES: readonly Role[] = ["ADMIN", "CENTER_MANAGER", "OPERATOR", "BANK_OFFICER", "PLATFORM_ADMIN"];
