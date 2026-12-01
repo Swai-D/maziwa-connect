@@ -153,9 +153,11 @@ async function seedShop(d: Demo, passwordHash: string) {
     (await db.center.create({ data: { organizationId: org.id, name: d.center, region: d.region } }));
 
   for (const u of d.people) {
+    // Email is globally unique and the session's organizationId is read from this row, so a demo
+    // account left behind in another shop (older local data) must be moved here, not just re-hashed.
     await db.user.upsert({
       where: { email: u.email },
-      update: { passwordHash, active: true },
+      update: { name: u.name, role: u.role, passwordHash, active: true, organizationId: org.id, centerId: u.atCenter ? center.id : null },
       create: { email: u.email, name: u.name, role: u.role, passwordHash, organizationId: org.id, centerId: u.atCenter ? center.id : null },
     });
   }
