@@ -15,7 +15,7 @@ import { formatTzs } from "@/lib/ui/format";
 
 export async function generateMetadata() {
   const { t } = await getT();
-  return { title: `${t("dashboard.pageTitle")} · Maziwa Connect` };
+  return { title: `${t("dashboard.pageTitle")} · Agrismart` };
 }
 export const dynamic = "force-dynamic";
 

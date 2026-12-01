@@ -11,7 +11,7 @@ import BankPaymentActions from "./BankPaymentActions";
 
 export async function generateMetadata() {
   const { t } = await getT();
-  return { title: `${t("payments.pageTitle")} · Maziwa Connect` };
+  return { title: `${t("payments.pageTitle")} · Agrismart` };
 }
 export const dynamic = "force-dynamic";
 

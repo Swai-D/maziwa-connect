@@ -9,7 +9,7 @@ import ContactBox from "./ContactBox";
 
 export async function generateMetadata() {
   const { t } = await getT();
-  return { title: `${t("help.pageTitle")} · Maziwa Connect` };
+  return { title: `${t("help.pageTitle")} · Agrismart` };
 }
 export const dynamic = "force-dynamic";
 

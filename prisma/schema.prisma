@@ -1,4 +1,4 @@
-// Maziwa Connect data model.
+// Agrismart data model.
 // Multi-tenant: every business table carries organizationId so the platform can be
 // handed over (or sold) to another organisation without changing the schema.
 

@@ -1,4 +1,4 @@
-# How Maziwa Connect separates shops
+# How Agrismart separates shops
 
 A **shop** is an *organisation* (a cooperative or dairy company). It can run several collection centers.
 
@@ -26,5 +26,5 @@ A **shop** is an *organisation* (a cooperative or dairy company). It can run sev
 A trial uses `trialEndsAt`; a paid shop uses `paidUntil`.
 
 ## Not built yet (after the demo)
-- One web address per shop (`kilimo.maziwaconnect.co.tz`) or custom domains. Today everyone signs in at one address and the account decides the shop. Email addresses are unique across the whole platform, which is what makes this safe.
+- One web address per shop (`kilimo.agrismart.co.tz`) or custom domains. Today everyone signs in at one address and the account decides the shop. Email addresses are unique across the whole platform, which is what makes this safe.
 - Per-shop branding, per-plan limits (users, farmers), invoices, two-factor sign-in.

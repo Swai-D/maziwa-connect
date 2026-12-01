@@ -65,7 +65,7 @@ export const sw: Dict = {
     language: "Lugha",
   },
   footer: {
-    copyright: "© {year} Maziwa Connect.",
+    copyright: "© {year} Agrismart.",
     tagline: "Ukusanyaji wa maziwa na malipo",
   },
   assistant: {
@@ -102,14 +102,14 @@ export const sw: Dict = {
     notTranslated: "Mwongozo huu bado haujatafsiriwa, kwa hiyo unaonyeshwa kwa Kiingereza.",
     forRoles: "Kwa: {roles}",
     contactTitle: "Bado unahitaji msaada?",
-    contactCopy: "Ongea na timu ya Maziwa Connect. Tuambie ulikuwa kwenye skrini gani na ulichokiona.",
+    contactCopy: "Ongea na timu ya Agrismart. Tuambie ulikuwa kwenye skrini gani na ulichokiona.",
     whatsapp: "Tuma WhatsApp",
     call: "Piga simu",
     email: "Barua pepe",
     contactHours: "Tunajibu Jumatatu hadi Ijumaa, saa 2:00 asubuhi hadi saa 11:00 jioni (saa za Afrika Mashariki).",
     articles: "Miongozo {n}",
     cat: {
-      "getting-started": { title: "Kuanza", desc: "Maziwa Connect inafanya nini, nani anafanya nini, na jinsi ya kuingia" },
+      "getting-started": { title: "Kuanza", desc: "Agrismart inafanya nini, nani anafanya nini, na jinsi ya kuingia" },
       "daily-work": { title: "Kazi za kila siku", desc: "Dashibodi na msaidizi" },
       deliveries: { title: "Uwasilishaji na madaraja", desc: "Rekodi maziwa, elewa daraja na bei, idhinisha na tafuta uwasilishaji" },
       payments: { title: "Malipo na risiti", desc: "Lipa wakulima kupitia benki, risiti, taarifa za miamala na ufuatiliaji" },
@@ -263,7 +263,7 @@ export const sw: Dict = {
   },
   platform: {
     pageTitle: "Jukwaa",
-    pageSubtitle: "Maduka kwenye Maziwa Connect: mipango, ufikiaji na matumizi. Idadi tu: huoni kamwe rekodi za duka lenyewe.",
+    pageSubtitle: "Maduka kwenye Agrismart: mipango, ufikiaji na matumizi. Idadi tu: huoni kamwe rekodi za duka lenyewe.",
     privacy: "Faragha kwa muundo: eneo hili linaonyesha idadi ya watumiaji, wakulima na uwasilishaji wa kila duka, si ni akina nani wala walilipwa kiasi gani.",
     stats: { shops: "Maduka", active: "Hali nzuri", trial: "Majaribio", locked: "Kusoma tu au imefungwa", users: "Watumiaji", farmers: "Wakulima", deliveries: "Uwasilishaji" },
     hint: { shops: "maduka yaliyo wazi", active: "ufikiaji kamili", trial: "kipindi cha majaribio", locked: "yanahitaji uangalizi", users: "maduka yote", farmers: "maduka yote", deliveries: "maduka yote" },
@@ -300,7 +300,7 @@ export const sw: Dict = {
   },
   subscription: {
     title: "Usajili",
-    subtitle: "Ufikiaji wa shirika lako kwenye Maziwa Connect",
+    subtitle: "Ufikiaji wa shirika lako kwenye Agrismart",
     readonly: "Usajili wako umeisha. Bado unaweza kutazama rekodi zako, lakini mabadiliko yamezimwa hadi utakapohuishwa upya.",
     grace: "Usajili wako umeisha hivi karibuni. Kila kitu bado kinafanya kazi kwa sasa. Tafadhali huisha upya kabla ufikiaji haujawa wa kusoma tu.",
     ok: "Usajili wako uko katika hali nzuri.",
@@ -337,7 +337,7 @@ export const sw: Dict = {
     expiredNotice: "Umetolewa kwenye mfumo. Tafadhali ingia tena.",
     pageTitle: "Ingia",
     showcase: {
-      q1: "Kila lita ina thamani. Maziwa Connect huweka wakulima, madaraja ya ubora, bei na malipo pamoja katika kumbukumbu moja iliyo wazi.",
+      q1: "Kila lita ina thamani. Agrismart huweka wakulima, madaraja ya ubora, bei na malipo pamoja katika kumbukumbu moja iliyo wazi.",
       r1: "Meneja wa Kituo cha Ukusanyaji",
       q2: "Hakuna karatasi tena. Madaraja hurekodiwa kituoni, bei huidhinishwa kwa wakati, na malipo hulinganishwa kwa dakika chache.",
       r2: "Afisa wa Uwanja",
@@ -887,8 +887,8 @@ export const sw: Dict = {
     resent: "Ujumbe umewekwa tena kwenye foleni.",
     status: { QUEUED: "Unasubiri", SENT: "Umetumwa", FAILED: "Umeshindikana" },
     msg: {
-      approved: "Maziwa Connect: {number} imeidhinishwa. Lita {litres} kwa TZS {price}/L = TZS {total}. Malipo yanashughulikiwa.",
-      paid: "Maziwa Connect: {number} imelipwa. TZS {total} imetumwa. Rejea ya benki {ref}.",
+      approved: "Agrismart: {number} imeidhinishwa. Lita {litres} kwa TZS {price}/L = TZS {total}. Malipo yanashughulikiwa.",
+      paid: "Agrismart: {number} imelipwa. TZS {total} imetumwa. Rejea ya benki {ref}.",
     },
     err: { notFound: "Ujumbe huo haukupatikana au umeshatumwa.", server: "Kuna tatizo. Tafadhali jaribu tena." },
   },

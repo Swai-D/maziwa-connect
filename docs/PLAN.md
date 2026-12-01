@@ -1,4 +1,4 @@
-# Maziwa Connect: product and technical plan
+# Agrismart: product and technical plan
 
 ## 1. Goal
 
@@ -174,7 +174,7 @@ Targets: PRs 1-5 before 2 Dec (mid-point check-in); full demo on 8 Dec. Receipts
 moved into PRs 7-8, so the 2 Dec check-in shows farmers, grading, Order# and approvals but not yet printed receipts.
 
 ### SMS settings (until Settings lands in PR 9)
-Environment: `SMS_MODE` = `mock` (default, nothing is sent) | `test` | `live`; `SMS_USERNAME`, `SMS_PASSWORD`, optional `SMS_FROM` (default MAZIWA) and `SMS_BASE_URL`.
+Environment: `SMS_MODE` = `mock` (default, nothing is sent) | `test` | `live`; `SMS_USERNAME`, `SMS_PASSWORD`, optional `SMS_FROM` (default AGRISMART) and `SMS_BASE_URL`.
 
 ### Receipts and tracking: settings
 - `RECEIPT_SECRET` (falls back to `AUTH_SECRET`): seals each receipt. Changing it later makes old receipts fail the check, so set it once and keep it.

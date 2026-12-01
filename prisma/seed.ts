@@ -30,10 +30,10 @@ const DEMOS: Demo[] = [
     plan: "premium",
     bank: "Demo Bank",
     people: [
-      { email: "admin@maziwa.local", name: "Shop Admin", role: "ADMIN", atCenter: false },
-      { email: "manager@maziwa.local", name: "Center Manager", role: "CENTER_MANAGER", atCenter: true },
-      { email: "operator@maziwa.local", name: "Center Operator", role: "OPERATOR", atCenter: true },
-      { email: "bank@maziwa.local", name: "Bank Officer", role: "BANK_OFFICER", atCenter: false },
+      { email: "admin@agrismart.local", name: "Shop Admin", role: "ADMIN", atCenter: false },
+      { email: "manager@agrismart.local", name: "Center Manager", role: "CENTER_MANAGER", atCenter: true },
+      { email: "operator@agrismart.local", name: "Center Operator", role: "OPERATOR", atCenter: true },
+      { email: "bank@agrismart.local", name: "Bank Officer", role: "BANK_OFFICER", atCenter: false },
     ],
     mix: DEFAULT_MIX,
   },
@@ -205,13 +205,17 @@ async function main() {
   // The platform organisation holds no dairy data, only the people who run the platform.
   const platform =
     (await db.organization.findFirst({ where: { isPlatform: true } })) ??
-    (await db.organization.create({ data: { name: "Maziwa Connect Platform", isPlatform: true } }));
+    (await db.organization.create({ data: { name: "Agrismart Platform", isPlatform: true } }));
+  if (platform.name !== "Agrismart Platform") await db.organization.update({ where: { id: platform.id }, data: { name: "Agrismart Platform" } });
+  // The product was first called Maziwa Connect: switch off its old demo sign-ins so nobody uses a stale account.
+  const legacy = await db.user.updateMany({ where: { email: { endsWith: "@maziwa.local" } }, data: { active: false } });
+  if (legacy.count) console.log(`Switched off ${legacy.count} old demo account(s) (@maziwa.local). The demo accounts now end in @agrismart.local.`);
   await db.user.upsert({
-    where: { email: "platform@maziwa.local" },
+    where: { email: "platform@agrismart.local" },
     update: { passwordHash, active: true },
-    create: { email: "platform@maziwa.local", name: "Platform Admin", role: "PLATFORM_ADMIN", passwordHash, organizationId: platform.id, centerId: null },
+    create: { email: "platform@agrismart.local", name: "Platform Admin", role: "PLATFORM_ADMIN", passwordHash, organizationId: platform.id, centerId: null },
   });
-  console.log('Seeded platform administrator "platform@maziwa.local".');
+  console.log('Seeded platform administrator "platform@agrismart.local".');
 
   for (const p of PLANS) await db.subscriptionPlan.upsert({ where: { code: p.code }, update: {}, create: { ...p } });
   console.log(`Seeded ${PLANS.length} subscription plans.`);

@@ -12,7 +12,7 @@ import UrlPager from "@/components/ui/UrlPager";
 
 export async function generateMetadata() {
   const { t } = await getT();
-  return { title: `${t("farmers.pageTitle")} · Maziwa Connect` };
+  return { title: `${t("farmers.pageTitle")} · Agrismart` };
 }
 export const dynamic = "force-dynamic";
 

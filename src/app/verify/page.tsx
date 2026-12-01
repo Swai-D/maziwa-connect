@@ -5,7 +5,7 @@ import { normalizeCode } from "@/lib/receipts/core";
 export const dynamic = "force-dynamic";
 export async function generateMetadata() {
   const { t } = await getT();
-  return { title: `${t("receipt.verifyTitle")} · Maziwa Connect` };
+  return { title: `${t("receipt.verifyTitle")} · Agrismart` };
 }
 
 export default async function VerifyForm({ searchParams }: { searchParams: Promise<{ code?: string }> }) {

@@ -21,7 +21,7 @@ const session: Session = {
   organizationId: "o1",
   centerId: "c1",
   name: "Asha",
-  email: "asha@maziwa.local",
+  email: "asha@agrismart.local",
   role: "OPERATOR",
 };
 

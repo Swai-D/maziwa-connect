@@ -1,4 +1,4 @@
-# AI in Maziwa Connect
+# AI in Agrismart
 
 Where each number comes from, and how it is tested. The in-app page is **AI and models** (`/models`).
 

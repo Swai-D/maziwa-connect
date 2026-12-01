@@ -5,7 +5,7 @@ import LoginForm from "./LoginForm";
 
 export async function generateMetadata() {
   const { t } = await getT();
-  return { title: `${t("login.pageTitle")} · Maziwa Connect` };
+  return { title: `${t("login.pageTitle")} · Agrismart` };
 }
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ suspended?: string; expired?: string }> }) {

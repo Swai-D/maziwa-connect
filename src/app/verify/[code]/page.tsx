@@ -11,7 +11,7 @@ import StatementView from "@/components/receipt/StatementView";
 import type { StatementData } from "@/lib/statements/core";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Check a receipt · Maziwa Connect", robots: { index: false, follow: false } };
+export const metadata = { title: "Check a receipt · Agrismart", robots: { index: false, follow: false } };
 
 /** Public: anyone holding the code can check a receipt. It shows only what is on the paper, and whether the record
  *  still matches what was issued. Wrong codes are throttled so codes cannot be guessed. */

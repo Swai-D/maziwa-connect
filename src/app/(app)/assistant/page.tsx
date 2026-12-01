@@ -5,7 +5,7 @@ import Chat from "./Chat";
 
 export async function generateMetadata() {
   const { t } = await getT();
-  return { title: `${t("nav.assistant")} · Maziwa Connect` };
+  return { title: `${t("nav.assistant")} · Agrismart` };
 }
 export const dynamic = "force-dynamic";
 

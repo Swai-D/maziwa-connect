@@ -8,7 +8,7 @@ import { AiPanel, OrgPanel, SmsPanel, UsersPanel } from "./Panels";
 
 export async function generateMetadata() {
   const { t } = await getT();
-  return { title: `${t("settings.pageTitle")} · Maziwa Connect` };
+  return { title: `${t("settings.pageTitle")} · Agrismart` };
 }
 export const dynamic = "force-dynamic";
 

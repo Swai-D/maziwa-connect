@@ -9,7 +9,7 @@ export function resolveSmsConfig(stored: Record<string, string | undefined>, env
     mode: mode(stored["sms.mode"] ?? env.SMS_MODE),
     username: stored["sms.username"] || env.SMS_USERNAME || null,
     password: stored["sms.pass"] || env.SMS_PASSWORD || null,
-    from: stored["sms.from"] || env.SMS_FROM || "MAZIWA",
+    from: stored["sms.from"] || env.SMS_FROM || "AGRISMART",
     baseUrl: (env.SMS_BASE_URL || "https://messaging-service.co.tz").replace(/\/+$/, ""),
   };
 }

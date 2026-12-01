@@ -38,11 +38,11 @@ To rebuild the activity from scratch (it deletes that shop's farmers, deliveries
 ## Accounts (all use SEED_PASSWORD)
 | Who | Email | Sees |
 |---|---|---|
-| Platform admin | platform@maziwa.local | `/platform` only |
-| Shop admin (Demo Dairy Cooperative) | admin@maziwa.local | settings, logs, prices, bank API, everything in this shop |
-| Center manager | manager@maziwa.local | approvals, payments, farmers, SMS, assistant |
-| Operator | operator@maziwa.local | new delivery, deliveries, farmers |
-| Bank officer | bank@maziwa.local | payments, bank API |
+| Platform admin | platform@agrismart.local | `/platform` only |
+| Shop admin (Demo Dairy Cooperative) | admin@agrismart.local | settings, logs, prices, bank API, everything in this shop |
+| Center manager | manager@agrismart.local | approvals, payments, farmers, SMS, assistant |
+| Operator | operator@agrismart.local | new delivery, deliveries, farmers |
+| Bank officer | bank@agrismart.local | payments, bank API |
 | Second shop (Kilimo Fresh Dairy) | admin@kilimo.local, manager@kilimo.local, operator@kilimo.local | its own data only |
 
 ## Story to tell (about 12 minutes)
@@ -55,7 +55,7 @@ To rebuild the activity from scratch (it deletes that shop's farmers, deliveries
 7. **Farmers, herd, credit and insurance**: open a Band A farmer (credit-readiness card, herd, insurance eligibility), then a new farmer, then one with no consent, to show why each decision came out as it did.
 8. **Assistant**: ask "milk today", "what is waiting for approval", "how much is unpaid".
 9. **Logs** (shop admin): every step above is in the audit trail.
-10. **Multi-tenancy** (the finale): sign in as `admin@kilimo.local` in a private window and show a different farmer list and numbers. Then sign in as `platform@maziwa.local`: counts per shop, add a new shop (temporary password shown once), suspend it, show that its users are locked out at once, resume it. Say plainly: *the platform can switch a shop off but can never read its farmers or payments.*
+10. **Multi-tenancy** (the finale): sign in as `admin@kilimo.local` in a private window and show a different farmer list and numbers. Then sign in as `platform@agrismart.local`: counts per shop, add a new shop (temporary password shown once), suspend it, show that its users are locked out at once, resume it. Say plainly: *the platform can switch a shop off but can never read its farmers or payments.*
 
 ## Check before the demo
 - [ ] `npm run db:migrate` and seed done on the machine you will present from, with internet and power tested.

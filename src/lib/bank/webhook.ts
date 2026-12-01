@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-/** Webhook signing. Header:  X-Maziwa-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256 of "<t>.<body>">
+/** Webhook signing. Header:  X-Agrismart-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256 of "<t>.<body>">
  *  The bank recomputes the HMAC with its shared secret and rejects old timestamps (replay protection). */
 export function sign(secret: string, timestamp: number, body: string): string {
   const v1 = createHmac("sha256", secret).update(`${timestamp}.${body}`).digest("hex");

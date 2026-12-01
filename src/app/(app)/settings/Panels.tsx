@@ -222,7 +222,7 @@ export function SmsPanel({ sms }: { sms: { mode: string; username: string; from:
           </div>
         )}
       </Field>
-      <Field label={t("settings.sms.from")} hint={t("settings.sms.fromHelp")}><input className="form-control" value={from} maxLength={11} onChange={(e) => setFrom(e.target.value)} placeholder="MAZIWA" /></Field>
+      <Field label={t("settings.sms.from")} hint={t("settings.sms.fromHelp")}><input className="form-control" value={from} maxLength={11} onChange={(e) => setFrom(e.target.value)} placeholder="AGRISMART" /></Field>
     </Card>
   );
 }

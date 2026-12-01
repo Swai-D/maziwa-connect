@@ -10,7 +10,7 @@ import { statusLabel } from "@/lib/ui/status";
 export const dynamic = "force-dynamic";
 export async function generateMetadata() {
   const { t } = await getT();
-  return { title: `${t("track.title")} · Maziwa Connect`, robots: { index: false, follow: false } };
+  return { title: `${t("track.title")} · Agrismart`, robots: { index: false, follow: false } };
 }
 
 type Found = { number: string; status: string; litres: unknown; grade: string | null; pricePerLitre: unknown; totalAmount: unknown; createdAt: Date; events: { toStatus: string; createdAt: Date }[] };
