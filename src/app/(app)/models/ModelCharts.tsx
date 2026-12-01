@@ -21,7 +21,7 @@ function useChart(build: (box: HTMLElement, core: typeof import("echarts/core"))
     (async () => {
       const [core, charts, comps, rend] = await Promise.all([import("echarts/core"), import("echarts/charts"), import("echarts/components"), import("echarts/renderers")]);
       if (off || !box.current) return;
-      core.use([charts.LineChart, charts.BarChart, comps.TooltipComponent, comps.LegendComponent, comps.GridComponent, comps.MarkLineComponent, rend.CanvasRenderer]);
+      core.use([charts.LineChart, charts.BarChart, comps.TitleComponent, comps.TooltipComponent, comps.LegendComponent, comps.GridComponent, comps.MarkLineComponent, rend.CanvasRenderer]);
       dispose = build(box.current, core);
     })();
     return () => {
