@@ -1,0 +1,119 @@
+{
+  "cutoff": "2024-05-01",
+  "n_loans": 68654,
+  "n_defaults": 1258,
+  "time_split": {
+    "test_defaults": 243,
+    "A_all_columns_incl_suspected_leakage": {
+      "n": 2833,
+      "default_rate": 0.0858,
+      "roc_auc": 0.9378,
+      "pr_auc": 0.6908,
+      "ks": 0.7474,
+      "top_decile_capture": 0.7366,
+      "brier": 0.06106,
+      "roc_auc_95ci": [
+        0.922,
+        0.952
+      ]
+    },
+    "B_origination_only": {
+      "n": 2833,
+      "default_rate": 0.0858,
+      "roc_auc": 0.6074,
+      "pr_auc": 0.1167,
+      "ks": 0.1946,
+      "top_decile_capture": 0.1276,
+      "brier": 0.0836,
+      "roc_auc_95ci": [
+        0.574,
+        0.639
+      ]
+    },
+    "C_origination_no_calendar": {
+      "n": 2833,
+      "default_rate": 0.0858,
+      "roc_auc": 0.6028,
+      "pr_auc": 0.1172,
+      "ks": 0.175,
+      "top_decile_capture": 0.1399,
+      "brier": 0.08371,
+      "roc_auc_95ci": [
+        0.563,
+        0.635
+      ]
+    },
+    "D_loan_terms_only_no_history": {
+      "n": 2833,
+      "default_rate": 0.0858,
+      "roc_auc": 0.4951,
+      "pr_auc": 0.0875,
+      "ks": 0.0242,
+      "top_decile_capture": 0.0782,
+      "brier": 0.08737,
+      "roc_auc_95ci": [
+        0.464,
+        0.534
+      ]
+    },
+    "C_logistic_baseline": {
+      "n": 2833,
+      "default_rate": 0.0858,
+      "roc_auc": 0.6309,
+      "pr_auc": 0.134,
+      "ks": 0.2274,
+      "top_decile_capture": 0.1934,
+      "brier": 0.42741
+    }
+  },
+  "grouped_cv": {
+    "A_all_columns_incl_suspected_leakage": {
+      "n": 68654,
+      "default_rate": 0.0183,
+      "roc_auc": 0.9962,
+      "pr_auc": 0.9218,
+      "ks": 0.9496,
+      "top_decile_capture": 0.9905,
+      "brier": 0.00421
+    },
+    "B_origination_only": {
+      "n": 68654,
+      "default_rate": 0.0183,
+      "roc_auc": 0.8723,
+      "pr_auc": 0.2182,
+      "ks": 0.5837,
+      "top_decile_capture": 0.6097,
+      "brier": 0.01593
+    },
+    "C_origination_no_calendar": {
+      "n": 68654,
+      "default_rate": 0.0183,
+      "roc_auc": 0.8562,
+      "pr_auc": 0.2018,
+      "ks": 0.5439,
+      "top_decile_capture": 0.5827,
+      "brier": 0.01614
+    },
+    "D_loan_terms_only_no_history": {
+      "n": 68654,
+      "default_rate": 0.0183,
+      "roc_auc": 0.7936,
+      "pr_auc": 0.1945,
+      "ks": 0.5039,
+      "top_decile_capture": 0.5588,
+      "brier": 0.01622
+    }
+  },
+  "top_features_C_mean_abs_shap": {
+    "loan_type": 0.7172,
+    "prior_loans": 0.46,
+    "lender_funded_share": 0.4162,
+    "amount_vs_prior": 0.3352,
+    "days_since_prev": 0.2273,
+    "log_amount": 0.2174,
+    "prior_avg_amount": 0.1366,
+    "funded_ratio": 0.0984,
+    "prior_resolved": 0.0943,
+    "duration": 0.0713
+  }
+}

@@ -14,6 +14,7 @@ export const PAGE_GUIDE: Record<string, string> = {
   "/logs": "admin/logs",
   "/settings": "admin/users-and-roles",
   "/subscription": "admin/subscription-and-plan",
+  "/models": "daily-work/ai-and-models",
   "/platform": "platform/shops",
   "/platform/plans": "platform/plans-and-payments",
   "/platform/payments": "platform/plans-and-payments",
