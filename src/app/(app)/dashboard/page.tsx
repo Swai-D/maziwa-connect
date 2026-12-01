@@ -5,9 +5,10 @@ import { getDashboardData } from "@/lib/dashboard";
 import { intlLocale, type Key } from "@/i18n";
 import { getT } from "@/i18n/server";
 import { formatLitres, greetingKey, timeAgo } from "@/lib/ui/format";
-import { DELIVERY_STATUSES, TONE_HEX, statusInfo, statusLabel } from "@/lib/ui/status";
+import { TONE_HEX, statusInfo, statusLabel } from "@/lib/ui/status";
 import { EmptyState, GradeBadge, KpiCard, ListRow, StatusBadge } from "@/components/ui/Display";
 import PageTitle from "../PageTitle";
+import PipelinePie from "./PipelinePie";
 import { getFigures } from "@/lib/figures";
 import { GRADE_TONES, gradeLabel } from "@/lib/ui/status";
 import { formatTzs } from "@/lib/ui/format";
@@ -82,8 +83,13 @@ export default async function DashboardPage() {
   const withBank = c.SENT_TO_BANK + c.BANK_APPROVED;
   const problems = c.REJECTED + c.FAILED;
   const stepsLeft = data.steps.filter((s) => !s.done);
-  const segments = DELIVERY_STATUSES.map((s) => ({ ...s, n: c[s.key], hex: TONE_HEX[s.tone] }));
-
+  // Nine technical statuses are too many to read at a glance, so the chart shows four plain stages.
+  const segments = [
+    { key: "waiting", n: c.DRAFT + c.GRADED + c.PENDING_APPROVAL, hex: TONE_HEX.warning, label: t("dashboard.stageWaiting"), hint: t("dashboard.stageWaitingHint") },
+    { key: "paying", n: c.APPROVED + withBank, hex: TONE_HEX.primary, label: t("dashboard.stageBeingPaid"), hint: t("dashboard.stageBeingPaidHint") },
+    { key: "paid", n: c.PAID, hex: TONE_HEX.success, label: t("dashboard.paid"), hint: t("dashboard.paidHint") },
+    { key: "problems", n: problems, hex: TONE_HEX.danger, label: t("dashboard.stageProblems"), hint: t("dashboard.stageProblemsHint") },
+  ];
   return (
     <>
       {header}
@@ -197,20 +203,14 @@ export default async function DashboardPage() {
               <h5 className="card-title mb-3">{t("dashboard.pipeline")}</h5>
               {data.total ? (
                 <>
-                  <div className="dx-bar" role="img" aria-label={t("dashboard.pipelineAria")}>
-                    {segments.filter((s) => s.n).map((s) => (
-                      <span key={s.key} style={{ flex: s.n, background: s.hex }} title={`${statusLabel(s.key, t)}: ${s.n}`} />
-                    ))}
-                  </div>
-                  <div className="dx-legend">
+                  <PipelinePie slices={segments.filter((x) => x.n).map((x) => ({ name: x.label, value: x.n, color: x.hex }))} seriesName={t("dashboard.pipeline")} ariaLabel={t("dashboard.pipelineAria")} />
+                  <div className="dx-legend mt-2">
                     {segments.map((s) => (
                       <div key={s.key} className="dx-lg">
                         <i style={{ background: s.hex }} />
                         <div>
-                          <div className="dx-lgn">{statusLabel(s.key, t)}</div>
-                          <div>
-                            <b>{s.n}</b> <span className="text-muted dx-s">{pct(s.n)}%</span>
-                          </div>
+                          <div className="dx-lgn"><b className="text-body">{s.n.toLocaleString("en-US")}</b> · {s.label} <span className="text-muted dx-s">{pct(s.n)}%</span></div>
+                          <div className="text-muted dx-s">{s.hint}</div>
                         </div>
                       </div>
                     ))}

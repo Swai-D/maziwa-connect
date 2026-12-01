@@ -136,8 +136,40 @@ def main() -> None:
     imp = pd.Series(np.abs(sv).mean(axis=0), index=cols).sort_values(ascending=False)
     report["top_features_C_mean_abs_shap"] = {k: round(float(v), 4) for k, v in imp.head(10).items()}
 
+    # ── Model card: everything needed to show and question the model (aggregates only) ──
+    card = {"cutoff": a.cutoff, "algorithm": "LightGBM gradient-boosted trees (binary classifier)", "params": lgbm().get_params(),
+            "train": {"loans": int(train.sum()), "defaults": int(y[train].sum()), "rule": "due date before the cut-off, so the outcome is known"},
+            "test": {"loans": int(test.sum()), "defaults": int(y[test].sum()), "rule": "disbursed on or after the cut-off"},
+            "feature_sets": {k: v for k, v in sets.items()}, "sets": {}}
+    for name in ("A_all_columns_incl_suspected_leakage", "C_origination_no_calendar"):
+        gb_, cols_ = models[name]
+        p = gb_.predict_proba(x.loc[test, cols_])[:, 1]
+        yt = y[test]
+        fpr, tpr, _ = roc_curve(yt, p)
+        idx = np.unique(np.linspace(0, len(fpr) - 1, 40).astype(int))
+        order = np.argsort(-p)
+        deciles = []
+        for d in range(10):
+            sl = order[d * len(p) // 10:(d + 1) * len(p) // 10]
+            deciles.append({"decile": d + 1, "loans": int(len(sl)), "defaults": int(yt[sl].sum()), "default_rate": round(float(yt[sl].mean()), 4)})
+        cut_n = max(1, len(p) // 10)
+        flagged = np.zeros(len(p), bool); flagged[order[:cut_n]] = True
+        tp = int((flagged & (yt == 1)).sum()); fp = int((flagged & (yt == 0)).sum())
+        fn = int((~flagged & (yt == 1)).sum()); tn = int((~flagged & (yt == 0)).sum())
+        imp_gain = pd.Series(gb_.booster_.feature_importance("gain"), index=cols_)
+        imp_gain = (imp_gain / imp_gain.sum()).sort_values(ascending=False)
+        card["sets"][name] = {
+            "roc": [{"fpr": round(float(fpr[i]), 4), "tpr": round(float(tpr[i]), 4)} for i in idx],
+            "deciles": deciles,
+            "confusion_top_10pct_flagged": {"true_pos": tp, "false_pos": fp, "false_neg": fn, "true_neg": tn,
+                                            "precision": round(tp / max(1, tp + fp), 4), "recall": round(tp / max(1, tp + fn), 4)},
+            "feature_importance_gain": {k: round(float(v), 4) for k, v in imp_gain.head(12).items()},
+            "metrics": report["time_split"][name],
+        }
+    card["baseline_no_model"] = {"default_rate_test": round(float(y[test].mean()), 4), "note": "A model that flags nobody, or flags at random, catches defaults at the base rate."}
     out = pathlib.Path(a.out)
     out.mkdir(exist_ok=True)
+    (out / "model_card.json").write_text(json.dumps(card, indent=2))
     (out / "metrics.json").write_text(json.dumps(report, indent=2))
     print(json.dumps(report, indent=2))
 
