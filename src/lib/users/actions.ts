@@ -6,6 +6,7 @@ import { requireSection } from "@/lib/auth/guard";
 import { hashPassword } from "@/lib/auth/password";
 import { recordAudit, diffFields } from "@/lib/audit";
 import type { Key } from "@/i18n";
+import { roomFor } from "@/lib/platform/limit-check";
 import { guardChange, validatePassword, validateUser } from "./rules";
 
 export type UserResult = { ok: true } | { ok: false; error: Key };
@@ -31,6 +32,8 @@ export async function createUser(raw: Raw, password: unknown): Promise<UserResul
   if (pe) return { ok: false, error: pe };
   try {
     if (!(await centerOk(session.organizationId, v.value.centerId))) return { ok: false, error: "settings.users.err.center" };
+    const full = await roomFor(db, session.organizationId, "users");
+    if (full) return { ok: false, error: full };
     if (await db.user.findUnique({ where: { email: v.value.email! }, select: { id: true } })) return { ok: false, error: "settings.users.err.exists" };
     const passwordHash = await hashPassword(password as string);
     await db.$transaction(async (tx: Tx) => {
@@ -58,6 +61,10 @@ export async function updateUser(id: unknown, raw: Raw, active: unknown): Promis
     const out = await db.$transaction(async (tx: Tx): Promise<Key | null> => {
       const u = (await tx.user.findFirst({ where: { id, organizationId: session.organizationId }, select: { id: true, email: true, name: true, role: true, active: true, centerId: true, locale: true } })) as { id: string; email: string; name: string; role: "ADMIN" | "CENTER_MANAGER" | "OPERATOR" | "BANK_OFFICER"; active: boolean; centerId: string | null; locale: string | null } | null;
       if (!u) return "settings.users.err.notFound";
+      if (newActive && !u.active) {
+        const full = await roomFor(tx, session.organizationId, "users"); // switching a person back on counts as adding one
+        if (full) return full;
+      }
       const activeAdmins = await tx.user.count({ where: { organizationId: session.organizationId, role: "ADMIN", active: true } });
       const blocked = guardChange({ actorId: session.userId, targetId: u.id, targetRole: u.role, targetActive: u.active, newRole: v.value.role, newActive, activeAdmins });
       if (blocked) return blocked;

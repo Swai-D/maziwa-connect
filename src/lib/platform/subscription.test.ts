@@ -38,7 +38,7 @@ describe("accessState", () => {
 
 import { totals, type ShopRow } from "./queries";
 describe("totals", () => {
-  const row = (o: Partial<ShopRow>): ShopRow => ({ id: "x", name: "x", plan: "standard", status: "ACTIVE", deleted: false, access: "active", daysLeft: null, paidUntil: null, trialEndsAt: null, createdAt: now, users: 1, farmers: 2, deliveries: 3, lastActivity: null, ...o });
+  const row = (o: Partial<ShopRow>): ShopRow => ({ id: "x", name: "x", plan: "standard", status: "ACTIVE", deleted: false, access: "active", daysLeft: null, paidUntil: null, trialEndsAt: null, createdAt: now, users: 1, farmers: 2, deliveries: 3, lastActivity: null, limitUsers: null, limitFarmers: null, ...o });
   it("counts open shops only", () => {
     const t = totals([row({}), row({ status: "TRIAL" }), row({ access: "readonly" }), row({ deleted: true, access: "suspended" })]);
     expect(t).toEqual({ shops: 3, active: 2, trial: 1, locked: 1, users: 3, farmers: 6, deliveries: 9 });

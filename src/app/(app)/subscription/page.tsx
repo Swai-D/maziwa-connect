@@ -3,6 +3,7 @@ import { getT } from "@/i18n/server";
 import { db } from "@/lib/db";
 import { formatDate } from "@/lib/ui/format";
 import PageTitle from "../PageTitle";
+import { usageFor } from "@/lib/platform/limit-check";
 import NoticeForm from "./NoticeForm";
 
 export async function generateMetadata() {
@@ -16,6 +17,7 @@ export default async function SubscriptionPage() {
   const { t, locale } = await getT();
   const a = await accessFor(session);
   const plan = a ? ((await db.subscriptionPlan.findUnique({ where: { code: a.plan }, select: { name: true } }).catch(() => null)) as { name: string } | null) : null;
+  const usage = session.role === "ADMIN" ? await usageFor(db, session.organizationId).catch(() => null) : null;
   const waiting = session.role === "ADMIN" ? await db.paymentNotice.count({ where: { organizationId: session.organizationId, status: "PENDING" } }).catch(() => 0) : 0;
   const msg = a?.state === "readonly" ? "subscription.readonly" : a?.state === "grace" ? "subscription.grace" : "subscription.ok";
   return (
@@ -29,6 +31,15 @@ export default async function SubscriptionPage() {
           {a?.state !== "active" && <p className="mb-0 fw-semibold">{t("subscription.contact")}</p>}
         </div>
       </div>
+      {usage && (
+        <div className="card dx-card">
+          <div className="card-body">
+            <h5 className="card-title">{t("subscription.usageTitle")}</h5>
+            <div>{t("platform.plansPage.maxUsers")}: {t("limits.usage", { used: usage.users, limit: usage.limits.users ?? t("limits.unlimited") })}</div>
+            <div>{t("platform.plansPage.maxFarmers")}: {t("limits.usage", { used: usage.farmers, limit: usage.limits.farmers ?? t("limits.unlimited") })}</div>
+          </div>
+        </div>
+      )}
       {session.role === "ADMIN" && (
         <div className="card dx-card">
           <div className="card-body">

@@ -92,6 +92,9 @@ model Organization {
   trialEndsAt DateTime?
   /// Soft delete: the shop is closed but its records and audit trail are kept.
   deletedAt   DateTime?
+  /// Special deal for this shop: replaces the plan's limit when set. Null = follow the plan.
+  limitUsers   Int?
+  limitFarmers Int?
 
   subscriptionPayments SubscriptionPayment[]
   paymentNotices       PaymentNotice[]

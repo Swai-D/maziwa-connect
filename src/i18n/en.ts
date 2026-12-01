@@ -80,6 +80,12 @@ export const en = {
     },
     err: { role: "Your role cannot see that information.", server: "Something went wrong. Please try again." },
   },
+  limits: {
+    users: "Your plan's limit for users has been reached. Please contact the platform team to upgrade.",
+    farmers: "Your plan's limit for farmers has been reached. Please contact the platform team to upgrade.",
+    usage: "Using {used} of {limit}",
+    unlimited: "unlimited",
+  },
   platform: {
     pageTitle: "Platform",
     pageSubtitle: "Shops on Maziwa Connect: plans, access and usage. Counts only: you never see a shop's own records.",
@@ -114,7 +120,7 @@ export const en = {
     plansPage: { title: "Subscription plans", subtitle: "What you sell, what it costs and what each plan allows. Leave a limit empty for unlimited.", add: "Add plan", edit: "Edit", code: "Code", name: "Name", monthly: "Price per month (TZS)", annual: "Price for 12 months (TZS, optional)", maxUsers: "Max users", maxFarmers: "Max farmers", maxCenters: "Max centers", sort: "Order", active: "Offered to shops", colLimits: "Limits", colPrice: "Price", colShops: "Shops", unlimited: "unlimited", inactive: "switched off", save: "Save plan", deleteConfirm: "Delete the plan {name}? This cannot be undone.", perMonth: "{price} / month", perYear: "{price} / 12 months", empty: "No plans yet. Add one before you record payments." },
     paymentsPage: { title: "Payments", subtitle: "Every subscription payment you have recorded.", export: "Download CSV", total: "Total", empty: "No payments recorded yet.", col: { date: "Paid on", shop: "Shop", plan: "Plan", period: "Period", amount: "Amount", method: "Method", reference: "Reference" }, discount: "Discount {amount}: {reason}", csv: { date: "Paid on", shop: "Shop", plan: "Plan", months: "Months", periodStart: "From", periodEnd: "To", listPrice: "List price", discount: "Discount", amount: "Amount received", method: "Method", reference: "Reference", note: "Note" } },
     noticesPage: { title: "Payment notices", subtitle: "Shops tell you here that they have paid. Check the money, then record the payment on the shop. Marking a notice handled does not renew anything.", pending: "Waiting", all: "Show all", handle: "Mark handled", handled: "Handled", empty: "No notices waiting.", from: "{shop} · {when}", amount: "Amount said: {amount}", recordFor: "Record a payment" },
-    shopPage: { back: "All shops", details: "Shop details", name: "Shop name", ownerName: "Owner's name", ownerEmail: "Owner's email", plan: "Plan", status: "Status", ends: "Access until", usage: "Usage (counts only)", history: "Payment history", noHistory: "No payments recorded for this shop.", save: "Save changes", recordPayment: "Record payment", noPlan: "This shop's plan has no price set. Add the plan on the Plans page first." },
+    shopPage: { back: "All shops", details: "Shop details", name: "Shop name", ownerName: "Owner's name", ownerEmail: "Owner's email", plan: "Plan", status: "Status", ends: "Access until", usage: "Usage (counts only)", history: "Payment history", noHistory: "No payments recorded for this shop.", save: "Save changes", recordPayment: "Record payment", noPlan: "This shop's plan has no price set. Add the plan on the Plans page first.", limitsTitle: "Special deal (limits for this shop only)", limitsHelp: "Leave a box empty to follow the plan. A number replaces the plan's limit for this shop.", followPlan: "Plan: {value}", saveLimits: "Save limits" },
     err: { role: "Only platform administrators can do this.", name: "Enter the shop name (2 to 80 characters).", center: "Check the center name and region.", owner: "Enter the owner's name.", email: "Enter a valid email for the owner.", exists: "That email is already used by another account.", plan: "Choose a plan.", days: "Enter a whole number of days in range.", notFound: "Shop not found.", confirm: "The name does not match.", noOwner: "This shop has no active administrator.", server: "Something went wrong. Please try again.", months: "Choose how many months were paid.", method: "Choose how they paid.", date: "Enter the date paid.", future: "The payment date cannot be in the future.", discount: "Enter the discount as a whole number of shillings.", discountTooBig: "The discount cannot be more than the price.", discountReason: "Give a reason for the discount.", planCode: "The plan code needs 2 to 30 lowercase letters, digits or dashes, starting with a letter.", planName: "Enter a plan name.", price: "Enter a price in whole shillings.", limit: "Limits must be whole numbers, or left empty.", noticeEmpty: "Write a reference or a message.", noPlan: "This shop's plan has no price. Add the plan first.", retry: "Someone changed this shop at the same moment. Please try again.", planExists: "A plan with that code already exists.", planInUse: "A shop or a payment uses this plan. Switch it off instead of deleting it." },
   },
   subscription: {
@@ -129,6 +135,7 @@ export const en = {
     bannerReadonly: "Read-only: your subscription has ended. Contact the platform team to renew.",
     plan: "Your plan: {plan}",
     until: "Access until {date}",
+    usageTitle: "Usage and limits",
     noticeTitle: "Already paid?",
     noticeText: "Tell the platform team so they can check and renew you. This works even while your access is read-only.",
     noticeMethod: "How you paid",
