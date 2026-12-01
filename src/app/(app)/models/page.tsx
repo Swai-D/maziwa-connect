@@ -8,6 +8,9 @@ import PageTitle from "../PageTitle";
 import Link from "next/link";
 import { getMilkInsights } from "@/lib/ai/queries";
 import { simulateEarlyWarning } from "@/lib/ai/milk";
+import AlertBox from "./AlertBox";
+import { ALERT_PHONES_KEY } from "@/lib/ai/alerts";
+import { readSettings } from "@/lib/settings/store";
 import ForecastChart from "./ForecastChart";
 import ModelCharts from "./ModelCharts";
 
@@ -53,6 +56,8 @@ export default async function ModelsPage() {
   ] as const;
   const live = session.role === "PLATFORM_ADMIN" ? null : await getMilkInsights(session.organizationId).catch(() => null);
   const sim = simulateEarlyWarning(0.4);
+  const isManager = session.role === "ADMIN" || session.role === "CENTER_MANAGER";
+  const alertPhones = session.role === "ADMIN" ? ((await readSettings(session.organizationId, [ALERT_PHONES_KEY]).catch(() => ({} as Record<string, string | undefined>)))[ALERT_PHONES_KEY] ?? "").split(",").filter(Boolean).join(", ") : "";
   const bt = live?.backtest;
   const L = {
     all: t("models.set_A"), honest: t("models.set_C"), random: "Random", decile: t("models.precisionLabel"), base: "Base", fpr: "False alarm rate", tpr: "Defaults caught",
@@ -108,6 +113,7 @@ export default async function ModelsPage() {
                 ))}
               </div>
             )}
+            {isManager && <AlertBox phones={alertPhones} canEdit={session.role === "ADMIN"} canSend hasWarnings={live.warnings.length > 0} />}
             <h6>{t("models.simTitle")}</h6>
             <p className="text-muted mb-0">{t("models.simText", { n: n0(sim.farmers), drop: Math.round(sim.dropShare * 100), recall: Math.round(sim.recall * 100), fa: (sim.falseAlarmRate * 100).toFixed(1) })}</p>
           </div>

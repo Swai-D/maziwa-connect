@@ -17,7 +17,7 @@ export type MilkInsights = {
 };
 
 /** Everything the AI page shows about this shop's milk, from two queries. Read-only, one organisation. */
-export async function getMilkInsights(organizationId: string, now = new Date()): Promise<MilkInsights> {
+export async function loadSeries(organizationId: string, now = new Date()) {
   const asOf = eatDay(now);
   const since = new Date(now.getTime() - (WINDOW + 1) * 86_400_000);
   const rows = (await db.delivery.findMany({
@@ -25,6 +25,22 @@ export async function getMilkInsights(organizationId: string, now = new Date()):
     select: { farmerId: true, createdAt: true, litres: true },
   })) as { farmerId: string; createdAt: Date; litres: unknown }[];
   const series = buildSeries(rows.map((r) => ({ farmerId: r.farmerId, date: eatDay(r.createdAt), litres: Number(r.litres) })), asOf, WINDOW);
+  return { asOf, series };
+}
+
+/** Every farmer of the shop with an early warning, biggest drop first, with names. */
+export async function getWarnings(organizationId: string, now = new Date()) {
+  const { asOf, series } = await loadSeries(organizationId, now);
+  const warns = detectAll(series);
+  const people = warns.length
+    ? ((await db.farmer.findMany({ where: { organizationId, id: { in: warns.map((w) => w.farmerId) } }, select: { id: true, fullName: true, code: true } })) as { id: string; fullName: string; code: string }[])
+    : [];
+  const byId = new Map(people.map((p) => [p.id, p]));
+  return { asOf, warnings: warns.map((w) => ({ ...w, name: byId.get(w.farmerId)?.fullName ?? "?", code: byId.get(w.farmerId)?.code ?? "" })) };
+}
+
+export async function getMilkInsights(organizationId: string, now = new Date()): Promise<MilkInsights> {
+  const { asOf, series } = await loadSeries(organizationId, now);
 
   const modelled = [...series.values()].filter((s) => historyDays(s) >= AI_CONFIG.minHistoryDays);
   const shop = new Array<number>(WINDOW).fill(0);
