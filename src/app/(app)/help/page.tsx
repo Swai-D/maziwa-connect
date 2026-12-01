@@ -49,7 +49,7 @@ export default async function HelpPage({ searchParams }: { searchParams: Promise
           </div>
         </div>
       )}
-      <div className="row">
+      <div className="row gy-4">
         {cats.map((c) => (
           <div className="col-md-6 col-xl-4" key={c.key}>
             <div className="card dx-card h-100">
