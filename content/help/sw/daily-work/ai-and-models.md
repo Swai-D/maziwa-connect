@@ -18,6 +18,10 @@ Tulifundisha mfumo halisi kwa data ya mikopo ya Afrika ili kujua kinachofanya ka
 
 > Tumia namba za kweli unapowasilisha. Kuonyesha kwamba ulikagua na kugundua mahali mfumo ungedanganya kunajenga imani zaidi kuliko alama ya juu.
 
+## Uwanja wa majaribio
+
+Sogeza vitelezi kubadilisha kumbukumbu ya utabiri, ukubwa wa kushuka kabla ya tahadhari, uzito wa kadi ya mkopo, au idadi ya mikopo ya kuwekea alama. Matokeo yanasasishwa kando ya mipangilio ya kawaida, kwa hiyo unaweza kuonyesha jinsi kila chaguo linavyobadilisha matokeo. Hakuna kinachohifadhiwa.
+
 ## AI inaelekea wapi
 
 Utabiri wa maziwa na tahadhari za mapema vinafanya kazi. Vinajifunza kutoka uwasilishaji ambao jukwaa tayari linarekodi, na ukurasa unaonyesha jinsi kila kimoja kilivyojaribiwa. Mifumo ya urejeshaji wa mikopo na madai ya bima inasubiri data halisi ya matokeo.

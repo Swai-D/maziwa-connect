@@ -18,6 +18,10 @@ We trained a real model on African loan data to learn what works. The honest res
 
 > Use the honest numbers when you present. Showing that you checked, and found where a model would cheat, builds more trust than a high score.
 
+## The playground
+
+Move the sliders to change the forecast memory, how sharp a drop must be before a warning, the scorecard weights, or how many loans to flag. Results update next to the standard settings, so you can show how each choice changes the outcome. Nothing is saved.
+
 ## Where AI goes next
 
 The milk forecast and the early warnings are live. They learn from the deliveries the platform already records, and the page shows how each one tested. Models trained on loan repayments and insurance claims wait for real outcome data.

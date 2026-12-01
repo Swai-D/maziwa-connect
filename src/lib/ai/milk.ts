@@ -220,3 +220,26 @@ export function simulateEarlyWarning(dropShare = 0.4, farmers = 400, cfg = AI_CO
   }
   return { farmers, dropShare, caught, falseAlarms, recall: sick ? caught / sick : 0, falseAlarmRate: healthy ? falseAlarms / healthy : 0 };
 }
+
+/** An invented shop for demonstrations when a real shop has too little history: weekly rhythm, slow trends, noise, and a few farmers whose milk drops in the last week. */
+export function simulateShop(farmers = 150, days = 120, seed = 11): Map<string, number[]> {
+  const r = rng(seed);
+  const gauss = () => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r());
+  const out = new Map<string, number[]>();
+  for (let f = 0; f < farmers; f++) {
+    const level = 4 + r() * 26;
+    const noise = 0.06 + r() * 0.16;
+    const skip = r() * 0.08;
+    const trend = (r() - 0.5) * 0.002;
+    const phase = r() * 7;
+    const drops = r() < 0.1;
+    const s = Array.from({ length: days }, (_, i) => {
+      if (r() < skip) return 0;
+      const weekly = 1 + 0.05 * Math.sin(((i + phase) / 7) * 2 * Math.PI);
+      const base = level * (1 + trend * i) * weekly * Math.max(0, 1 + noise * gauss());
+      return Math.round((drops && i >= days - HORIZON ? base * (0.35 + r() * 0.3) : base) * 10) / 10;
+    });
+    out.set(`sim-${String(f + 1).padStart(3, "0")}`, s);
+  }
+  return out;
+}
