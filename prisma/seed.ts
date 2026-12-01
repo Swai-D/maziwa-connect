@@ -3,21 +3,24 @@
  *   - one reserved PLATFORM organisation with a platform administrator (runs the shops, sees counts only)
  *   - two separate demo shops, each with its own center, users, grading rules, prices, bank and farmers,
  *     so you can show that one shop can never see the other's records.
+ * Each shop also gets a year of believable activity: farmers of every kind, their animals, deliveries graded by the real
+ * grading engine, approvals, bank payments, SMS, audit and bank API logs (see src/lib/demo/generate.ts).
  * Usage:  SEED_PASSWORD='a-long-password' npm run db:seed
- * Re-running is safe (matched by name / email / code). Every demo account uses SEED_PASSWORD.
+ * Re-running is safe (matched by name / email). Every demo account uses SEED_PASSWORD.
+ * A demo shop with fewer than 200 deliveries is filled; one that already has them is left alone.
+ * To rebuild the demo activity from scratch (it deletes that shop's farmers, deliveries and logs):
+ *   SEED_RESET=1 SEED_PASSWORD='...' npm run db:seed
  */
 import { PrismaClient, type Prisma, type Role } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { generateApiKey } from "../src/lib/bank/keys";
-import { gradeMilk, parseRules, type Readings } from "../src/lib/grading/engine";
-import { priceDelivery } from "../src/lib/pricing";
-import { formatNumber, nextSequence } from "../src/lib/sequence";
 import { DEFAULT_PRICES, DEFAULT_PROFILE_NAME, DEFAULT_RULES } from "../src/lib/grading/default-rules";
+import { DEFAULT_MIX, generateDemo, SMALL_MIX, type PersonaKey } from "../src/lib/demo/generate";
 
 const db = new PrismaClient();
 
 type Person = { email: string; name: string; role: Role; atCenter: boolean };
-type Demo = { name: string; center: string; region: string; people: Person[]; bank: string; farmers: { code: string; name: string; phone: string }[]; plan: string };
+type Demo = { name: string; center: string; region: string; people: Person[]; bank: string; mix: Record<PersonaKey, number>; plan: string };
 
 const DEMOS: Demo[] = [
   {
@@ -32,11 +35,7 @@ const DEMOS: Demo[] = [
       { email: "operator@maziwa.local", name: "Center Operator", role: "OPERATOR", atCenter: true },
       { email: "bank@maziwa.local", name: "Bank Officer", role: "BANK_OFFICER", atCenter: false },
     ],
-    farmers: [
-      { code: "FM-000001", name: "Asha Mushi", phone: "255712000101" },
-      { code: "FM-000002", name: "John Kimaro", phone: "255713000102" },
-      { code: "FM-000003", name: "Neema Massawe", phone: "255714000103" },
-    ],
+    mix: DEFAULT_MIX,
   },
   {
     name: "Kilimo Fresh Dairy",
@@ -49,68 +48,95 @@ const DEMOS: Demo[] = [
       { email: "manager@kilimo.local", name: "Kilimo Manager", role: "CENTER_MANAGER", atCenter: true },
       { email: "operator@kilimo.local", name: "Kilimo Operator", role: "OPERATOR", atCenter: true },
     ],
-    farmers: [
-      { code: "FM-000001", name: "Baraka Mwakyusa", phone: "255755000201" },
-      { code: "FM-000002", name: "Grace Mwakasege", phone: "255756000202" },
-    ],
+    mix: SMALL_MIX,
   },
 ];
 
-const READINGS: Record<"G1" | "G2" | "G3" | "G4", Readings> = {
-  G1: { temperature: 6.5, alcohol: "negative75", odour: "normal", appearance: "normal", density: 1.031, ph: 6.7, acidity: 0.16, fat: 3.8 },
-  G2: { temperature: 7.2, alcohol: "negative72", odour: "normal", appearance: "normal", density: 1.029, ph: 6.5, acidity: 0.19, fat: 3.5 },
-  G3: { temperature: 8.1, alcohol: "negative68", odour: "slight", appearance: "normal", density: 1.027, ph: 6.3, acidity: 0.21, fat: 3.3 },
-  G4: { temperature: 12, alcohol: "positive68", odour: "slight", appearance: "slight", density: 1.02, ph: 6.0, acidity: 0.26, fat: 3.1 },
-};
-/** [farmer index, litres, readings, days ago, outcome] */
-const SPECS: [number, number, keyof typeof READINGS, number, "APPROVED" | "PENDING" | "REJECT"][] = [
-  [0, 42.5, "G1", 6, "APPROVED"], [1, 30, "G2", 6, "APPROVED"], [0, 45, "G1", 5, "APPROVED"], [1, 28.5, "G1", 4, "APPROVED"],
-  [0, 40, "G2", 3, "APPROVED"], [1, 33, "G3", 2, "APPROVED"], [0, 44, "G1", 1, "PENDING"], [1, 31, "G2", 1, "PENDING"], [0, 25, "G4", 0, "REJECT"], [1, 36, "G1", 0, "PENDING"],
-];
+const CHUNK = 2000;
+async function insertAll<T>(rows: T[], write: (chunk: T[]) => Promise<unknown>) {
+  for (let i = 0; i < rows.length; i += CHUNK) await write(rows.slice(i, i + CHUNK));
+}
 
-/** A week of deliveries through the real grading engine, so the dashboard, approvals and reports have something to show. */
-async function seedDeliveries(orgId: string, centerId: string, farmerCodes: string[], operatorEmail: string, managerEmail: string) {
-  if (await db.delivery.findFirst({ where: { organizationId: orgId } })) return 0;
-  const [operator, manager, profile] = await Promise.all([
-    db.user.findUnique({ where: { email: operatorEmail } }),
-    db.user.findUnique({ where: { email: managerEmail } }),
-    db.gradingProfile.findFirst({ where: { organizationId: orgId, active: true } }),
+/** Everything a shop's staff created: farmers, animals, deliveries and what followed. Users, rules, prices and the bank stay. */
+async function wipeDairyData(orgId: string) {
+  await db.$transaction([
+    db.receipt.deleteMany({ where: { organizationId: orgId } }),
+    db.farmerStatement.deleteMany({ where: { organizationId: orgId } }),
+    db.smsMessage.deleteMany({ where: { organizationId: orgId } }),
+    db.paymentRequest.deleteMany({ where: { delivery: { organizationId: orgId } } }),
+    db.deliveryEvent.deleteMany({ where: { delivery: { organizationId: orgId } } }),
+    db.delivery.deleteMany({ where: { organizationId: orgId } }),
+    db.animal.deleteMany({ where: { organizationId: orgId } }),
+    db.farmer.deleteMany({ where: { organizationId: orgId } }),
+    db.bankApiLog.deleteMany({ where: { organizationId: orgId } }),
+    db.auditLog.deleteMany({ where: { organizationId: orgId } }),
+    db.documentSequence.deleteMany({ where: { organizationId: orgId, key: { in: ["farmer", "delivery", "receipt", "statement"] } } }),
   ]);
-  if (!operator || !manager || !profile) return 0;
-  const farmers = await db.farmer.findMany({ where: { organizationId: orgId, code: { in: farmerCodes } }, orderBy: { code: "asc" } });
-  if (!farmers.length) return 0;
-  const rules = parseRules(profile.rules);
-  let n = 0;
-  for (const [fi, litres, key, daysAgo, outcome] of SPECS) {
-    const farmer = farmers[fi % farmers.length];
-    const result = gradeMilk(rules, READINGS[key]);
-    const price = result.accepted ? DEFAULT_PRICES[result.grade as "GRADE_1" | "GRADE_2" | "GRADE_3"] : null;
-    const total = price === null ? null : priceDelivery(litres, price);
-    const status = !result.accepted ? "REJECTED" : outcome === "APPROVED" ? "APPROVED" : "PENDING_APPROVAL";
-    const at = new Date(Date.now() - daysAgo * 86_400_000 - 2 * 3_600_000);
-    await db.$transaction(async (tx: Prisma.TransactionClient) => {
-      const number = formatNumber("DL", await nextSequence(tx, orgId, "delivery"));
-      await tx.delivery.create({
-        data: {
-          organizationId: orgId, number, centerId, farmerId: farmer.id, recordedById: operator.id, litres,
-          temperatureC: READINGS[key].temperature as number,
-          measurements: JSON.parse(JSON.stringify({ readings: READINGS[key], assessment: result.assessment, limiting: result.limiting })),
-          gradingProfileId: profile.id, grade: result.grade, pricePerLitre: price, totalAmount: total, status,
-          rejectionReason: result.accepted ? null : "grade4", createdAt: at,
-          ...(status === "APPROVED" ? { approvedById: manager.id, approvedAt: new Date(at.getTime() + 3_600_000) } : {}),
-          events: {
-            create: [
-              { fromStatus: null, toStatus: "GRADED", actorId: operator.id, createdAt: at },
-              ...(status === "REJECTED" ? [{ fromStatus: "GRADED" as const, toStatus: "REJECTED" as const, actorId: "system", note: "grade4", createdAt: at }] : [{ fromStatus: "GRADED" as const, toStatus: "PENDING_APPROVAL" as const, actorId: "system", createdAt: at }]),
-              ...(status === "APPROVED" ? [{ fromStatus: "PENDING_APPROVAL" as const, toStatus: "APPROVED" as const, actorId: manager.id, createdAt: new Date(at.getTime() + 3_600_000) }] : []),
-            ],
-          },
-        },
-      });
-    });
-    n++;
+}
+
+/** A year of believable activity, built by src/lib/demo/generate.ts and written in chunks. */
+async function seedActivity(d: Demo, orgId: string, centerId: string) {
+  const existing = await db.delivery.count({ where: { organizationId: orgId } });
+  if (existing >= 200 && process.env.SEED_RESET !== "1") {
+    console.log(`  "${d.name}" already has ${existing} deliveries: left as it is (SEED_RESET=1 rebuilds it).`);
+    return;
   }
-  return n;
+  const [operator, manager, profile, bank] = await Promise.all([
+    db.user.findUnique({ where: { email: d.people.find((p) => p.role === "OPERATOR")!.email } }),
+    db.user.findUnique({ where: { email: d.people.find((p) => p.role === "CENTER_MANAGER")!.email } }),
+    db.gradingProfile.findFirst({ where: { organizationId: orgId, active: true } }),
+    db.bankClient.findFirst({ where: { organizationId: orgId } }),
+  ]);
+  if (!operator || !manager || !profile || !bank) throw new Error(`"${d.name}" is missing its operator, manager, grading rules or bank.`);
+
+  const started = Date.now();
+  await wipeDairyData(orgId);
+  const slug = orgId.slice(-6);
+  const plan = generateDemo({
+    now: new Date(),
+    mix: d.mix,
+    refs: { organizationId: orgId, centerId, operatorId: operator.id, managerId: manager.id, bankClientId: bank.id, gradingProfileId: profile.id, idPrefix: `demo${slug}` },
+  });
+
+  await insertAll(plan.farmers, (c) =>
+    db.farmer.createMany({ data: c.map((f) => ({ id: f.id, organizationId: orgId, centerId, code: f.code, fullName: f.fullName, phone: f.phone, locale: f.locale, payoutChannel: f.payoutChannel, consentAt: f.consentAt, creditConsentAt: f.creditConsentAt, insuranceConsentAt: f.insuranceConsentAt, createdAt: f.createdAt })) }),
+  );
+  await insertAll(plan.animals, (c) =>
+    db.animal.createMany({ data: c.map((a) => ({ id: a.id, organizationId: orgId, farmerId: a.farmerId, tag: a.tag, sex: a.sex, breed: a.breed, birthDate: a.birthDate, status: a.status, lastVaccinatedAt: a.lastVaccinatedAt })) }),
+  );
+  const lastEvent = new Map<string, Date>();
+  for (const e of plan.events) lastEvent.set(e.deliveryId, e.createdAt);
+  await insertAll(plan.deliveries, (c) =>
+    db.delivery.createMany({
+      data: c.map((x) => ({
+        id: x.id, organizationId: orgId, number: x.number, centerId, farmerId: x.farmerId, recordedById: operator.id, litres: x.litres, temperatureC: x.temperatureC,
+        measurements: x.measurements as Prisma.InputJsonValue, gradingProfileId: profile.id, grade: x.grade, pricePerLitre: x.pricePerLitre, totalAmount: x.totalAmount,
+        status: x.status as never, rejectionReason: x.rejectionReason, approvedById: x.approvedById, approvedAt: x.approvedAt, createdAt: x.createdAt, updatedAt: lastEvent.get(x.id) ?? x.createdAt,
+      })),
+    }),
+  );
+  await insertAll(plan.events, (c) =>
+    db.deliveryEvent.createMany({ data: c.map((e) => ({ deliveryId: e.deliveryId, fromStatus: e.fromStatus as never, toStatus: e.toStatus as never, actorId: e.actorId, note: e.note, createdAt: e.createdAt })) }),
+  );
+  await insertAll(plan.payments, (c) =>
+    db.paymentRequest.createMany({ data: c.map((p) => ({ id: p.id, deliveryId: p.deliveryId, bankClientId: bank.id, amount: p.amount, channel: p.channel, status: p.status, bankReference: p.bankReference, failureReason: p.failureReason, sentAt: p.sentAt, decidedAt: p.decidedAt, paidAt: p.paidAt })) }),
+  );
+  await insertAll(plan.sms, (c) =>
+    db.smsMessage.createMany({ data: c.map((m) => ({ id: m.id, organizationId: orgId, deliveryId: m.deliveryId, toPhone: m.toPhone, body: m.body, status: m.status, providerMessageId: m.providerMessageId, reference: m.reference, error: m.error, createdAt: m.createdAt, sentAt: m.sentAt })) }),
+  );
+  await insertAll(plan.audits, (c) =>
+    db.auditLog.createMany({ data: c.map((a) => ({ organizationId: orgId, actorId: a.actorId, action: a.action, entity: a.entity, entityId: a.entityId, label: a.label, meta: a.meta === null ? undefined : (a.meta as Prisma.InputJsonValue), createdAt: a.createdAt })) }),
+  );
+  await insertAll(plan.apiLogs, (c) =>
+    db.bankApiLog.createMany({ data: c.map((l) => ({ organizationId: orgId, bankClientId: bank.id, direction: "IN", method: l.method, path: l.path, status: l.status, ok: l.ok, durationMs: l.durationMs, ip: l.ip, note: l.note, createdAt: l.createdAt })) }),
+  );
+  // the app carries on numbering from here
+  for (const [key, lastValue] of [["farmer", plan.lastFarmerNumber], ["delivery", plan.lastDeliveryNumber]] as const) {
+    await db.documentSequence.upsert({ where: { organizationId_key: { organizationId: orgId, key } }, create: { organizationId: orgId, key, lastValue }, update: { lastValue } });
+  }
+  console.log(
+    `  "${d.name}": ${plan.farmers.length} farmers, ${plan.animals.length} animals, ${plan.deliveries.length} deliveries, ${plan.events.length} status changes, ${plan.payments.length} payments, ${plan.sms.length} SMS, ${plan.audits.length} log lines, ${plan.apiLogs.length} bank API calls in ${((Date.now() - started) / 1000).toFixed(1)}s.`,
+  );
 }
 
 const PLANS = [
@@ -147,10 +173,6 @@ async function seedShop(d: Demo, passwordHash: string) {
       },
     });
   }
-  for (const f of d.farmers) {
-    if (await db.farmer.findFirst({ where: { organizationId: org.id, code: f.code } })) continue;
-    await db.farmer.create({ data: { organizationId: org.id, centerId: center.id, code: f.code, fullName: f.name, phone: f.phone, consentAt: new Date(), locale: "sw" } });
-  }
   // A bank so approved deliveries have somewhere to go. The key is shown ONCE, here; only its hash is stored.
   if (!(await db.bankClient.findFirst({ where: { organizationId: org.id } }))) {
     const { key, hash } = generateApiKey();
@@ -167,10 +189,8 @@ async function seedShop(d: Demo, passwordHash: string) {
       data: { organizationId: org.id, recordedById: "seed", idempotencyKey: key, planCode: plan.code, planName: plan.name, planPrice: plan.annualPrice, discount: 0, amount: plan.annualPrice, method: "BANK_TRANSFER", reference: "DEMO-0001", months: 12, paidOn: start, periodStart: start, periodEnd: end },
     });
   }
-  const mgr = d.people.find((p) => p.role === "CENTER_MANAGER")!.email;
-  const op = d.people.find((p) => p.role === "OPERATOR")!.email;
-  const made = await seedDeliveries(org.id, center.id, d.farmers.map((f) => f.code), op, mgr);
-  console.log(`Seeded "${org.name}": ${d.people.length} users, ${d.farmers.length} farmers, ${made} deliveries.`);
+  console.log(`Seeded "${org.name}": ${d.people.length} users, rules, prices, bank.`);
+  await seedActivity(d, org.id, center.id);
 }
 
 async function main() {
