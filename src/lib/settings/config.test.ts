@@ -7,7 +7,7 @@ const P = ["fake", "pass"].join("-");
 
 describe("SMS settings", () => {
   it("defaults to practice mode with no login", () => {
-    expect(resolveSmsConfig({}, {})).toEqual({ mode: "mock", username: null, password: null, from: "MAZIWA", baseUrl: "https://messaging-service.co.tz" });
+    expect(resolveSmsConfig({}, {})).toEqual({ mode: "mock", username: null, password: null, from: "AGRISMART", baseUrl: "https://messaging-service.co.tz" });
   });
   it("uses the environment when nothing is saved", () => {
     expect(resolveSmsConfig({}, { SMS_MODE: "live", SMS_USERNAME: U, SMS_PASSWORD: P, SMS_FROM: "DAIRY", SMS_BASE_URL: "https://x.test/" })).toEqual({ mode: "live", username: U, password: P, from: "DAIRY", baseUrl: "https://x.test" });

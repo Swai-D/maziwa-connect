@@ -11,7 +11,7 @@ import SmsActions from "./SmsActions";
 
 export async function generateMetadata() {
   const { t } = await getT();
-  return { title: `${t("sms.pageTitle")} · Maziwa Connect` };
+  return { title: `${t("sms.pageTitle")} · Agrismart` };
 }
 export const dynamic = "force-dynamic";
 

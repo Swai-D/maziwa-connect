@@ -9,7 +9,7 @@ import ReceiptView, { type Paper } from "@/components/receipt/ReceiptView";
 import PrintBar from "./PrintBar";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Receipt · Maziwa Connect" };
+export const metadata = { title: "Receipt · Agrismart" };
 
 export default async function ReceiptPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ paper?: string }> }) {
   const session = await requireSection("deliveries");

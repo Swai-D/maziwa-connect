@@ -10,7 +10,7 @@ import StatementView from "@/components/receipt/StatementView";
 import PrintBar from "./PrintBar";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Statement · Maziwa Connect" };
+export const metadata = { title: "Statement · Agrismart" };
 
 export default async function StatementPage({ params }: { params: Promise<{ id: string }> }) {
   const session = await requireSection("farmers");

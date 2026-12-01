@@ -11,7 +11,7 @@ import HandleButton from "./HandleButton";
 
 export async function generateMetadata() {
   const { t } = await getT();
-  return { title: `${t("platform.noticesPage.title")} · Maziwa Connect` };
+  return { title: `${t("platform.noticesPage.title")} · Agrismart` };
 }
 export const dynamic = "force-dynamic";
 

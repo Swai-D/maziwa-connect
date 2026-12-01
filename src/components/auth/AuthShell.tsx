@@ -24,7 +24,7 @@ export default function AuthShell({ children }: { children: ReactNode }) {
                     <Link href="/" className="d-block auth-logo">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src="/assets/images/eating.png" alt="" height={28} />{" "}
-                      <span className="logo-txt">Maziwa Connect</span>
+                      <span className="logo-txt">Agrismart</span>
                     </Link>
                   </div>
                   <div className="auth-content my-auto">{children}</div>

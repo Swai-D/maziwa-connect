@@ -11,7 +11,7 @@ import PageTitle from "../PageTitle";
 
 export async function generateMetadata() {
   const { t } = await getT();
-  return { title: `${t("logs.pageTitle")} · Maziwa Connect` };
+  return { title: `${t("logs.pageTitle")} · Agrismart` };
 }
 export const dynamic = "force-dynamic";
 

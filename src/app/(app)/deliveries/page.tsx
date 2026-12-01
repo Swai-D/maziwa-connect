@@ -12,7 +12,7 @@ import { eatDay } from "@/lib/statements/core";
 
 export async function generateMetadata() {
   const { t } = await getT();
-  return { title: `${t("delivery.listTitle")} · Maziwa Connect` };
+  return { title: `${t("delivery.listTitle")} · Agrismart` };
 }
 export const dynamic = "force-dynamic";
 

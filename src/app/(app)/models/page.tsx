@@ -13,7 +13,7 @@ import ModelCharts from "./ModelCharts";
 
 export async function generateMetadata() {
   const { t } = await getT();
-  return { title: `${t("models.title")} · Maziwa Connect` };
+  return { title: `${t("models.title")} · Agrismart` };
 }
 export const dynamic = "force-dynamic";
 

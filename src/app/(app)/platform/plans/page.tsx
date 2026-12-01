@@ -8,7 +8,7 @@ import PlansAdmin from "./PlansAdmin";
 
 export async function generateMetadata() {
   const { t } = await getT();
-  return { title: `${t("platform.plansPage.title")} · Maziwa Connect` };
+  return { title: `${t("platform.plansPage.title")} · Agrismart` };
 }
 export const dynamic = "force-dynamic";
 

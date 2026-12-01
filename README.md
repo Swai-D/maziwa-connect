@@ -1,4 +1,4 @@
-# Maziwa Connect
+# Agrismart
 
 Milk collection-center platform for Tanzania. A collection-center operator records a farmer's
 milk delivery and its quality tests; the system grades the milk (TDB raw-milk grading rules),
@@ -23,7 +23,7 @@ docker compose up -d db       # PostgreSQL on :5432
 npm install
 npm run db:generate
 npm run db:migrate            # creates tables from prisma/schema.prisma
-SEED_PASSWORD='a-long-password' npm run db:seed   # demo org + 4 users (admin|manager|operator|bank @maziwa.local)
+SEED_PASSWORD='a-long-password' npm run db:seed   # demo org + 4 users (admin|manager|operator|bank @agrismart.local)
 npm run dev                   # http://localhost:3000  (health: /api/health)
 ```
 

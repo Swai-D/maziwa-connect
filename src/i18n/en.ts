@@ -63,7 +63,7 @@ export const en = {
     language: "Language",
   },
   footer: {
-    copyright: "© {year} Maziwa Connect.",
+    copyright: "© {year} Agrismart.",
     tagline: "Milk collection and payments",
   },
   assistant: {
@@ -100,14 +100,14 @@ export const en = {
     notTranslated: "This guide is not translated yet, so it is shown in English.",
     forRoles: "For: {roles}",
     contactTitle: "Still need help?",
-    contactCopy: "Talk to the Maziwa Connect team. Tell us which screen you were on and what you saw.",
+    contactCopy: "Talk to the Agrismart team. Tell us which screen you were on and what you saw.",
     whatsapp: "WhatsApp us",
     call: "Call",
     email: "Email",
     contactHours: "We answer Monday to Friday, 8:00 to 17:00 (East Africa Time).",
     articles: "{n} guides",
     cat: {
-      "getting-started": { title: "Getting started", desc: "What Maziwa Connect does, who can do what, and how to sign in" },
+      "getting-started": { title: "Getting started", desc: "What Agrismart does, who can do what, and how to sign in" },
       "daily-work": { title: "Daily work", desc: "The dashboard and the assistant" },
       deliveries: { title: "Deliveries and grading", desc: "Record milk, understand the grade and price, approve and find deliveries" },
       payments: { title: "Payments and receipts", desc: "Pay farmers through the bank, receipts, statements and tracking" },
@@ -232,7 +232,7 @@ export const en = {
   },
   platform: {
     pageTitle: "Platform",
-    pageSubtitle: "Shops on Maziwa Connect: plans, access and usage. Counts only: you never see a shop's own records.",
+    pageSubtitle: "Shops on Agrismart: plans, access and usage. Counts only: you never see a shop's own records.",
     privacy: "Privacy by design: this area shows how many users, farmers and deliveries each shop has, never who they are or what they were paid.",
     stats: { shops: "Shops", active: "In good standing", trial: "On trial", locked: "Read-only or locked", users: "Users", farmers: "Farmers", deliveries: "Deliveries" },
     hint: { shops: "open shops", active: "full access", trial: "trial period", locked: "need attention", users: "all shops", farmers: "all shops", deliveries: "all shops" },
@@ -269,7 +269,7 @@ export const en = {
   },
   subscription: {
     title: "Subscription",
-    subtitle: "Your organisation's access to Maziwa Connect",
+    subtitle: "Your organisation's access to Agrismart",
     readonly: "Your subscription has ended. You can still look at your records, but changes are switched off until it is renewed.",
     grace: "Your subscription ended recently. Everything still works for now. Please renew before access becomes read-only.",
     ok: "Your subscription is in good standing.",
@@ -306,7 +306,7 @@ export const en = {
     expiredNotice: "You were signed out. Please sign in again.",
     pageTitle: "Sign in",
     showcase: {
-      q1: "Every litre counts. Maziwa Connect keeps farmers, quality grades, prices and payments together in one clear record.",
+      q1: "Every litre counts. Agrismart keeps farmers, quality grades, prices and payments together in one clear record.",
       r1: "Collection Center Manager",
       q2: "No more paper sheets. Grades are recorded at the center, prices are approved on time, and payments reconcile in minutes.",
       r2: "Field Officer",
@@ -856,8 +856,8 @@ export const en = {
     resent: "Message queued again.",
     status: { QUEUED: "Waiting", SENT: "Sent", FAILED: "Failed" },
     msg: {
-      approved: "Maziwa Connect: {number} approved. {litres} L at TZS {price}/L = TZS {total}. Payment is being processed.",
-      paid: "Maziwa Connect: {number} paid. TZS {total} sent. Bank ref {ref}.",
+      approved: "Agrismart: {number} approved. {litres} L at TZS {price}/L = TZS {total}. Payment is being processed.",
+      paid: "Agrismart: {number} paid. TZS {total} sent. Bank ref {ref}.",
     },
     err: { notFound: "That message was not found or has already been sent.", server: "Something went wrong. Please try again." },
   },

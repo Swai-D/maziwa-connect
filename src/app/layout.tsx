@@ -6,7 +6,7 @@ import { I18nProvider } from "@/i18n/client";
 import { getLocale } from "@/i18n/server";
 
 export const metadata: Metadata = {
-  title: "Maziwa Connect",
+  title: "Agrismart",
   description:
     "Milk collection-center platform: quality grading, price approval, bank payments and farmer records.",
   icons: { icon: "/assets/images/eating.png" },

@@ -11,7 +11,7 @@ Spec: `public/assets/openapi.yaml` (served at `/assets/openapi.yaml`).
 - `Authorization: Bearer mzw_...`; keys are stored hashed, shown once. 5 failed attempts per IP per 15 min gives 429.
 - Every POST needs `Idempotency-Key`. Same key and same request replays the first answer; same key, different request gives 422.
 - Farmer account number is only shown while PENDING/APPROVED.
-- Webhook signature: `X-Maziwa-Signature: t=<ts>,v1=hex(HMAC_SHA256(secret, "<ts>.<body>"))`. Reject if `t` is old.
+- Webhook signature: `X-Agrismart-Signature: t=<ts>,v1=hex(HMAC_SHA256(secret, "<ts>.<body>"))`. Reject if `t` is old.
 
 ## Try it locally
 `npm run db:seed` prints the Demo Bank key once, then `API_KEY=mzw_... npm run mock-bank`.

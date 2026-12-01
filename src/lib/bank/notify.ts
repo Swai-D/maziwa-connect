@@ -25,7 +25,7 @@ export async function notifyBank(clientId: string, paymentId: string): Promise<v
     try {
       const res = await fetch(client.webhookUrl, {
         method: "POST",
-        headers: { "Content-Type": "application/json", "User-Agent": "MaziwaConnect-Webhook/1", "X-Maziwa-Event": "payment_request.created", "X-Maziwa-Signature": sign(decrypt(client.webhookSecretEnc), t, body) },
+        headers: { "Content-Type": "application/json", "User-Agent": "Agrismart-Webhook/1", "X-Agrismart-Event": "payment_request.created", "X-Agrismart-Signature": sign(decrypt(client.webhookSecretEnc), t, body) },
         body,
         signal: ctrl.signal,
         redirect: "error", // a redirect could send the signed payload somewhere else

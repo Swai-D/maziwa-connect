@@ -7,7 +7,7 @@ import NewDeliveryWizard from "./NewDeliveryWizard";
 
 export async function generateMetadata() {
   const { t } = await getT();
-  return { title: `${t("delivery.newTitle")} · Maziwa Connect` };
+  return { title: `${t("delivery.newTitle")} · Agrismart` };
 }
 export const dynamic = "force-dynamic";
 

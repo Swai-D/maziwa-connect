@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: P) {
   const { category, slug } = await params;
   const { t, locale } = await getT();
   const a = isCategory(category) ? findArticle(loadArticles(locale), category, slug) : null;
-  return { title: `${a?.title ?? t("help.pageTitle")} · Maziwa Connect` };
+  return { title: `${a?.title ?? t("help.pageTitle")} · Agrismart` };
 }
 
 export default async function HelpArticle({ params }: P) {

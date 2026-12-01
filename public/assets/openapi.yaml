@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  title: Maziwa Connect Bank API
+  title: Agrismart Bank API
   version: "1.0"
   description: |
     How a bank receives and settles payment requests for approved milk deliveries.
@@ -8,7 +8,7 @@ info:
     (8-64 letters, digits, `-` or `_`): repeating a call with the same key returns the first answer
     and changes nothing; the same key with a different request is refused (422).
     Webhook: when a request is created we POST `payment_request.created` to your URL, signed with
-    `X-Maziwa-Signature: t=<unix-seconds>,v1=<hex HMAC-SHA256 of "<t>.<raw body>">`.
+    `X-Agrismart-Signature: t=<unix-seconds>,v1=<hex HMAC-SHA256 of "<t>.<raw body>">`.
 servers:
   - url: /api/v1
 security:

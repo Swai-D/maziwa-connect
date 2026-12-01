@@ -7,7 +7,7 @@ describe("GET /api/health", () => {
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body.status).toBe("ok");
-    expect(body.service).toBe("maziwa-connect");
+    expect(body.service).toBe("agrismart");
     expect(Number.isNaN(Date.parse(body.time))).toBe(false);
   });
 });
