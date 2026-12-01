@@ -21,3 +21,7 @@ Where each number comes from, and how it is tested. The in-app page is **AI and 
 ## Waiting for real outcomes
 
 Repayment model: needs loans made through the platform with paid/late outcomes. Insurance risk model: needs claims from a partner insurer. Until then these stay rules.
+
+## Warning texts
+
+On the AI page an admin saves up to 5 alert phone numbers (stored encrypted in settings; only the count goes in the audit log). An admin or center manager presses **Send warning text now**: each number gets one text with the three biggest drops. The text reference is `milkwarn:<date>:<phone>`, so pressing twice on a day never double-sends. It is a manual button for now; a daily scheduler calling the same action is the next step.
