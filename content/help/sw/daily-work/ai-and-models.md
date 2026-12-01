@@ -20,4 +20,4 @@ Tulifundisha mfumo halisi kwa data ya mikopo ya Afrika ili kujua kinachofanya ka
 
 ## AI inaelekea wapi
 
-Utabiri wa kiasi cha maziwa na ishara za tahadhari ya mapema vinafuata, kwa kutumia uwasilishaji ambao jukwaa tayari linarekodi. Mifumo ya urejeshaji wa mikopo na madai ya bima inasubiri data halisi ya matokeo.
+Utabiri wa maziwa na tahadhari za mapema vinafanya kazi. Vinajifunza kutoka uwasilishaji ambao jukwaa tayari linarekodi, na ukurasa unaonyesha jinsi kila kimoja kilivyojaribiwa. Mifumo ya urejeshaji wa mikopo na madai ya bima inasubiri data halisi ya matokeo.

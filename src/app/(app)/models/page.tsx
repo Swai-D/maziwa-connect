@@ -5,6 +5,10 @@ import { DEFAULT_PRODUCT as P } from "@/lib/insurance/core";
 import card from "../../../../content/ai/credit_benchmark.json";
 import metrics from "../../../../content/ai/credit_metrics.json";
 import PageTitle from "../PageTitle";
+import Link from "next/link";
+import { getMilkInsights } from "@/lib/ai/queries";
+import { simulateEarlyWarning } from "@/lib/ai/milk";
+import ForecastChart from "./ForecastChart";
 import ModelCharts from "./ModelCharts";
 
 export async function generateMetadata() {
@@ -21,7 +25,7 @@ type M = { roc_auc: number; pr_auc: number; ks: number; top_decile_capture: numb
 const ts = metrics.time_split as unknown as Record<string, M>;
 
 export default async function ModelsPage() {
-  await requireSection("models", { readsOnly: true });
+  const session = await requireSection("models", { readsOnly: true });
   const { t } = await getT();
   const A = card.sets.A_all_columns_incl_suspected_leakage;
   const C = card.sets.C_origination_no_calendar;
@@ -42,11 +46,14 @@ export default async function ModelsPage() {
   ] as const;
   const stages = [
     { k: "rm1", tone: "success", label: t("models.live") },
-    { k: "rm2", tone: "primary", label: t("models.next") },
-    { k: "rm3", tone: "primary", label: t("models.next") },
+    { k: "rm2", tone: "success", label: t("models.live") },
+    { k: "rm3", tone: "success", label: t("models.live") },
     { k: "rm4", tone: "secondary", label: t("models.later") },
     { k: "rm5", tone: "secondary", label: t("models.later") },
   ] as const;
+  const live = session.role === "PLATFORM_ADMIN" ? null : await getMilkInsights(session.organizationId).catch(() => null);
+  const sim = simulateEarlyWarning(0.4);
+  const bt = live?.backtest;
   const L = {
     all: t("models.set_A"), honest: t("models.set_C"), random: "Random", decile: t("models.precisionLabel"), base: "Base", fpr: "False alarm rate", tpr: "Defaults caught",
     rocTitle: "ROC curve", decTitle: "Default rate by risk decile", decAxis: "Risk decile (1 = riskiest)",
@@ -57,6 +64,55 @@ export default async function ModelsPage() {
       <PageTitle title={t("models.title")} subtitle={t("models.subtitle")} />
 
       <div className="alert alert-info"><b>{t("models.honestTitle")}.</b> {t("models.honestText")}</div>
+
+      {session.role === "PLATFORM_ADMIN" && <div className="alert alert-light border">{t("models.noLive")}</div>}
+      {live && bt && (
+        <div className="card dx-card">
+          <div className="card-body">
+            <h5 className="card-title">{t("models.liveTitle")}</h5>
+            <p className="text-muted">{t("models.liveIntro", { date: live.asOf })}</p>
+            <h6>{t("models.forecastTitle")}</h6>
+            <div className="row g-3 mb-2">
+              <div className="col-6 col-md-3"><div className="text-muted small">{t("models.forecastLast")}</div><div className="fs-4 fw-semibold">{n0(live.lastWeek)} <span className="fs-6 text-muted">{t("models.forecastUnit")}</span></div></div>
+              <div className="col-6 col-md-3"><div className="text-muted small">{t("models.forecastNext")}</div><div className="fs-4 fw-semibold">{n0(live.nextWeek)} <span className="fs-6 text-muted">{t("models.forecastUnit")}</span></div></div>
+            </div>
+            <ForecastChart data={{ ...live.chart, labels: { actual: t("models.chartActual"), forecast: t("models.chartForecast"), unit: t("models.forecastUnit") } }} />
+            <p className="text-muted small">{t("models.forecastNote", { n: n0(live.farmersModelled) })}</p>
+
+            <h6 className="mt-3">{t("models.backtestTitle")}</h6>
+            <p className="text-muted">{t("models.backtestText", { weeks: bt.weeks, n: n0(bt.n), farmers: n0(bt.farmers) })}</p>
+            {bt.wapeModel !== null && bt.wapeBaseline !== null && (
+              <div className="mb-2">
+                <div>{t("models.errModel")} <b>{pc(bt.wapeModel)}</b> · {t("models.errBase")} <b>{pc(bt.wapeBaseline)}</b></div>
+                {bt.shopWapeModel !== null && bt.shopWapeBaseline !== null && <div className="small text-muted">{t("models.errShop", { m: pc(bt.shopWapeModel), b: pc(bt.shopWapeBaseline) })}</div>}
+              </div>
+            )}
+            <div className={`alert alert-${bt.verdict === "BETTER" ? "success" : bt.verdict === "WORSE" ? "warning" : "light border"} mb-4`}>
+              {t(`models.verdict_${bt.verdict}` as "models.verdict_BETTER", { x: Math.round((bt.improvement ?? 0) * 100) })}
+            </div>
+
+            <h6>{t("models.warnTitle")}</h6>
+            <p className="text-muted">{t("models.warnIntro")}</p>
+            {live.warnings.length === 0 ? (
+              <p className="mb-3">{t("models.warnNone")}</p>
+            ) : (
+              <div className="mb-3">
+                {live.warnings.map((w) => (
+                  <div key={w.farmerId} className="d-flex justify-content-between align-items-center py-2 border-bottom">
+                    <div>
+                      <Link href={`/farmers/${w.farmerId}`} className="fw-semibold">{w.name}</Link> <span className="text-muted small">{w.code}</span>
+                      <div className="text-muted small">{t("models.warnRow", { drop: Math.round(w.drop * 100), last: n0(Math.round(w.lastWeek)), base: n0(Math.round(w.baselineWeek)) })}</div>
+                    </div>
+                    <span className={`badge bg-${w.level === "HIGH" ? "danger" : "warning"}-subtle text-${w.level === "HIGH" ? "danger" : "warning"}`}>{t(w.level === "HIGH" ? "models.levelHigh" : "models.levelMedium")}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+            <h6>{t("models.simTitle")}</h6>
+            <p className="text-muted mb-0">{t("models.simText", { n: n0(sim.farmers), drop: Math.round(sim.dropShare * 100), recall: Math.round(sim.recall * 100), fa: (sim.falseAlarmRate * 100).toFixed(1) })}</p>
+          </div>
+        </div>
+      )}
 
       <div className="card dx-card">
         <div className="card-body">
