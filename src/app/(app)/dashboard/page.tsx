@@ -5,7 +5,7 @@ import { getDashboardData } from "@/lib/dashboard";
 import { intlLocale, type Key } from "@/i18n";
 import { getT } from "@/i18n/server";
 import { formatLitres, greetingKey, timeAgo } from "@/lib/ui/format";
-import { DELIVERY_STATUSES, TONE_HEX, statusInfo, statusLabel } from "@/lib/ui/status";
+import { TONE_HEX, statusInfo, statusLabel } from "@/lib/ui/status";
 import { EmptyState, GradeBadge, KpiCard, ListRow, StatusBadge } from "@/components/ui/Display";
 import PageTitle from "../PageTitle";
 import { getFigures } from "@/lib/figures";
@@ -82,7 +82,22 @@ export default async function DashboardPage() {
   const withBank = c.SENT_TO_BANK + c.BANK_APPROVED;
   const problems = c.REJECTED + c.FAILED;
   const stepsLeft = data.steps.filter((s) => !s.done);
-  const segments = DELIVERY_STATUSES.map((s) => ({ ...s, n: c[s.key], hex: TONE_HEX[s.tone] }));
+  // Nine technical statuses are too many to read at a glance, so the chart shows four plain stages.
+  const segments = [
+    { key: "waiting", n: c.DRAFT + c.GRADED + c.PENDING_APPROVAL, hex: TONE_HEX.warning, label: t("dashboard.stageWaiting"), hint: t("dashboard.stageWaitingHint") },
+    { key: "paying", n: c.APPROVED + withBank, hex: TONE_HEX.primary, label: t("dashboard.stageBeingPaid"), hint: t("dashboard.stageBeingPaidHint") },
+    { key: "paid", n: c.PAID, hex: TONE_HEX.success, label: t("dashboard.paid"), hint: t("dashboard.paidHint") },
+    { key: "problems", n: problems, hex: TONE_HEX.danger, label: t("dashboard.stageProblems"), hint: t("dashboard.stageProblemsHint") },
+  ];
+  const R = 52;
+  const CIRC = 2 * Math.PI * R;
+  let offset = 0;
+  const arcs = segments.filter((x) => x.n).map((x) => {
+    const len = (x.n / (data.total || 1)) * CIRC;
+    const arc = { key: x.key, hex: x.hex, label: x.label, n: x.n, dash: `${len} ${CIRC - len}`, off: -offset };
+    offset += len;
+    return arc;
+  });
 
   return (
     <>
@@ -197,23 +212,32 @@ export default async function DashboardPage() {
               <h5 className="card-title mb-3">{t("dashboard.pipeline")}</h5>
               {data.total ? (
                 <>
-                  <div className="dx-bar" role="img" aria-label={t("dashboard.pipelineAria")}>
-                    {segments.filter((s) => s.n).map((s) => (
-                      <span key={s.key} style={{ flex: s.n, background: s.hex }} title={`${statusLabel(s.key, t)}: ${s.n}`} />
-                    ))}
-                  </div>
-                  <div className="dx-legend">
-                    {segments.map((s) => (
-                      <div key={s.key} className="dx-lg">
-                        <i style={{ background: s.hex }} />
-                        <div>
-                          <div className="dx-lgn">{statusLabel(s.key, t)}</div>
-                          <div>
-                            <b>{s.n}</b> <span className="text-muted dx-s">{pct(s.n)}%</span>
+                  <div className="row align-items-center g-3">
+                    <div className="col-sm-5 text-center">
+                      <svg viewBox="0 0 140 140" width="180" height="180" role="img" aria-label={t("dashboard.pipelineAria")}>
+                        <circle cx="70" cy="70" r={R} fill="none" stroke="#eef0f6" strokeWidth="22" />
+                        {arcs.map((x) => (
+                          <circle key={x.key} cx="70" cy="70" r={R} fill="none" stroke={x.hex} strokeWidth="22" strokeDasharray={x.dash} strokeDashoffset={x.off} transform="rotate(-90 70 70)">
+                            <title>{`${x.label}: ${x.n}`}</title>
+                          </circle>
+                        ))}
+                        <text x="70" y="70" textAnchor="middle" fontSize="26" fontWeight="700" fill="#343a40">{data.total}</text>
+                        <text x="70" y="88" textAnchor="middle" fontSize="11" fill="#74788d">{t("dashboard.pipelineCenter")}</text>
+                      </svg>
+                    </div>
+                    <div className="col-sm-7">
+                      <div className="dx-legend">
+                        {segments.map((s) => (
+                          <div key={s.key} className="dx-lg">
+                            <i style={{ background: s.hex }} />
+                            <div>
+                              <div className="dx-lgn"><b className="text-body">{s.n}</b> · {s.label} <span className="text-muted dx-s">{pct(s.n)}%</span></div>
+                              <div className="text-muted dx-s">{s.hint}</div>
+                            </div>
                           </div>
-                        </div>
+                        ))}
                       </div>
-                    ))}
+                    </div>
                   </div>
                 </>
               ) : (
