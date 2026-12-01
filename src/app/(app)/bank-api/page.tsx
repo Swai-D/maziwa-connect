@@ -8,7 +8,7 @@ import BankApiAdmin from "./BankApiAdmin";
 
 export async function generateMetadata() {
   const { t } = await getT();
-  return { title: `${t("bankApi.pageTitle")} · Maziwa Connect` };
+  return { title: `${t("bankApi.pageTitle")} · Agrismart` };
 }
 export const dynamic = "force-dynamic";
 

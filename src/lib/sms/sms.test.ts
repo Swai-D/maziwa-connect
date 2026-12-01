@@ -7,11 +7,11 @@ const facts = { number: "DL-000042", litres: 20.5, pricePerLitre: 1100, total: 2
 
 describe("farmer messages", () => {
   it("says what was approved, in the farmer's language", () => {
-    expect(buildSms("approved", "en", facts)).toBe("Maziwa Connect: DL-000042 approved. 20.5 L at TZS 1,100/L = TZS 22,550. Payment is being processed.");
+    expect(buildSms("approved", "en", facts)).toBe("Agrismart: DL-000042 approved. 20.5 L at TZS 1,100/L = TZS 22,550. Payment is being processed.");
     expect(buildSms("approved", "sw", facts)).toContain("imeidhinishwa");
   });
   it("says what was paid, with the bank reference", () => {
-    expect(buildSms("paid", "en", facts)).toBe("Maziwa Connect: DL-000042 paid. TZS 22,550 sent. Bank ref TXN-77.");
+    expect(buildSms("paid", "en", facts)).toBe("Agrismart: DL-000042 paid. TZS 22,550 sent. Bank ref TXN-77.");
     expect(buildSms("paid", "sw", { ...facts, bankReference: null })).toContain("Rejea ya benki -");
   });
   it("stays plain enough for one normal SMS", () => {
@@ -28,7 +28,7 @@ const FAKE_USER = ["fake", "user"].join("-");
 const FAKE_PASS = ["fake", "pass"].join("-");
 
 describe("provider", () => {
-  const cfg = (over: Partial<SmsConfig> = {}): SmsConfig => ({ mode: "mock", username: null, password: null, from: "MAZIWA", baseUrl: "https://messaging-service.co.tz", ...over });
+  const cfg = (over: Partial<SmsConfig> = {}): SmsConfig => ({ mode: "mock", username: null, password: null, from: "AGRISMART", baseUrl: "https://messaging-service.co.tz", ...over });
   afterEach(() => vi.unstubAllGlobals());
   it("practice mode sends nothing", async () => {
     const fetchSpy = vi.fn();
@@ -44,7 +44,7 @@ describe("provider", () => {
     const [url, init] = fetchSpy.mock.calls[0];
     expect(url).toBe("https://messaging-service.co.tz/api/sms/v1/text/single");
     expect(init.headers.Authorization).toBe(`Basic ${Buffer.from("uuu:ppp").toString("base64")}`);
-    expect(JSON.parse(init.body).from).toBe("MAZIWA");
+    expect(JSON.parse(init.body).from).toBe("AGRISMART");
   });
   it("test mode uses the test endpoint; errors never contain the login", async () => {
     const c = cfg({ mode: "test", username: FAKE_USER, password: FAKE_PASS });

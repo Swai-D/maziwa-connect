@@ -1,4 +1,4 @@
-# AI in Maziwa Connect
+# AI in Agrismart
 
 Where each number comes from, and how it is tested. The in-app page is **AI and models** (`/models`).
 
@@ -21,3 +21,7 @@ Where each number comes from, and how it is tested. The in-app page is **AI and 
 ## Waiting for real outcomes
 
 Repayment model: needs loans made through the platform with paid/late outcomes. Insurance risk model: needs claims from a partner insurer. Until then these stay rules.
+
+## Data sources
+
+The AI page lists, for every model, the data it reads and what it never uses. The credit benchmark's files are listed with size, row count and SHA-256 (`content/ai/data_sources.json`, produced by `ml/zindi_credit/datasheet.py`). The Zindi files are **not** kept in this repository or app, because the competition rules limit redistribution; the page links to the competition's data page and the checksum proves a downloaded file is the same one.

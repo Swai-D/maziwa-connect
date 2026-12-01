@@ -8,7 +8,7 @@ import NoticeForm from "./NoticeForm";
 
 export async function generateMetadata() {
   const { t } = await getT();
-  return { title: `${t("subscription.title")} · Maziwa Connect` };
+  return { title: `${t("subscription.title")} · Agrismart` };
 }
 export const dynamic = "force-dynamic";
 

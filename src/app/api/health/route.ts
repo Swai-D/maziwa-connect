@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic";
 export function GET() {
   return NextResponse.json({
     status: "ok",
-    service: "maziwa-connect",
+    service: "agrismart",
     time: new Date().toISOString(),
   });
 }

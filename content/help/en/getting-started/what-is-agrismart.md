@@ -1,12 +1,12 @@
 ---
-title: What Maziwa Connect does
+title: What Agrismart does
 summary: How a delivery goes from the cooling center to the farmer's phone.
 keywords: overview, start, workflow, how it works
 order: 1
 ---
 ## The short version
 
-Maziwa Connect replaces the paper book at your collection center. Each step is recorded once and checked by a second person.
+Agrismart replaces the paper book at your collection center. Each step is recorded once and checked by a second person.
 
 1. An **operator** records a farmer's delivery and the quality tests.
 2. The system works out the **grade** and the **price** from your own rules.

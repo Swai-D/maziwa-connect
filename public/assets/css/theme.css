@@ -1,4 +1,4 @@
-/* Maziwa Connect theme: the BRELA Desk design system (class names kept 1:1) on top of the Dason template.
+/* Agrismart theme: the BRELA Desk design system (class names kept 1:1) on top of the Dason template.
    Source: Swai-D/brela-desk public/assets/css/brela.css. Domain-specific parts (Doc Studio, template
    editor, registry import, case scenarios, wizard builder) were left out. */
 
@@ -407,7 +407,7 @@ a.cc-chip:hover{background:#eef1ff;color:#2a4fb5}
 .cc-panel .offcanvas-title{font-size:16px}
 .cc-panel .offcanvas-header .btn-close{margin:0 0 0 4px}
 
-/* ===== Maziwa additions ===== */
+/* ===== Agrismart additions ===== */
 /* Auth pages: show the cow photo as the fallback while the background video loads. */
 .auth-bg-video{position:relative;overflow:hidden;background-image:url(../images/cow-img-background.jpg);background-position:center;background-size:cover;background-repeat:no-repeat}
 .auth-bg-video>.auth-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}

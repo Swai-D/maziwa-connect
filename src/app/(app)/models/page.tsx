@@ -2,6 +2,7 @@ import { requireSection } from "@/lib/auth/guard";
 import { getT } from "@/i18n/server";
 import { DEFAULT_CONFIG as S } from "@/lib/scoring/core";
 import { DEFAULT_PRODUCT as P } from "@/lib/insurance/core";
+import sources from "../../../../content/ai/data_sources.json";
 import card from "../../../../content/ai/credit_benchmark.json";
 import metrics from "../../../../content/ai/credit_metrics.json";
 import PageTitle from "../PageTitle";
@@ -13,7 +14,7 @@ import ModelCharts from "./ModelCharts";
 
 export async function generateMetadata() {
   const { t } = await getT();
-  return { title: `${t("models.title")} · Maziwa Connect` };
+  return { title: `${t("models.title")} · Agrismart` };
 }
 export const dynamic = "force-dynamic";
 
@@ -213,6 +214,56 @@ export default async function ModelsPage() {
             <li>{t("models.learned3")}</li>
           </ul>
           <div className="small text-muted">{t("models.source", { file: "ml/zindi_credit/reports/model_card.json" })}</div>
+        </div>
+      </div>
+
+      <div className="card dx-card">
+        <div className="card-body">
+          <h5 className="card-title">{t("datasrc.title")}</h5>
+          <p className="text-muted">{t("datasrc.intro")}</p>
+          <h6>{t("datasrc.liveTitle")}</h6>
+          <div className="table-responsive mb-3">
+            <table className="table align-middle mb-1">
+              <thead><tr><th>{t("datasrc.colModel")}</th><th>{t("datasrc.colData")}</th></tr></thead>
+              <tbody>
+                {(["scorecard", "insurance", "milk"] as const).map((k) => (
+                  <tr key={k}><td className="fw-semibold">{t(`datasrc.m_${k}` as "datasrc.m_milk")}</td><td className="text-muted">{t(`datasrc.d_${k}` as "datasrc.d_milk")}</td></tr>
+                ))}
+              </tbody>
+            </table>
+            <div className="small"><b>{t("datasrc.colNever")}:</b> {t("datasrc.never")}</div>
+          </div>
+          <h6>{t("datasrc.benchTitle")}</h6>
+          <p className="text-muted">{sources.benchmark.name}. {t("datasrc.benchText")}</p>
+          <div className="d-flex flex-wrap gap-2 mb-3">
+            <a className="btn btn-outline-primary btn-sm" href={sources.benchmark.data_page} target="_blank" rel="noopener noreferrer"><i className="bx bx-link-external me-1" aria-hidden />{t("datasrc.open")}</a>
+            <a className="btn btn-outline-secondary btn-sm" href={sources.benchmark.rules} target="_blank" rel="noopener noreferrer">{t("datasrc.rules")}</a>
+          </div>
+          <div className="table-responsive">
+            <table className="table table-sm align-middle">
+              <thead><tr><th>{t("datasrc.file")}</th><th className="text-end">{t("datasrc.size")}</th><th className="text-end">{t("datasrc.rows")}</th><th>{t("datasrc.used")}</th><th>{t("datasrc.checksum")}</th></tr></thead>
+              <tbody>
+                {sources.benchmark.files.map((f) => (
+                  <tr key={f.name}>
+                    <td className="fw-semibold">{f.name}</td>
+                    <td className="text-end">{(f.bytes / 1024 / 1024).toFixed(1)} MB</td>
+                    <td className="text-end">{"rows" in f && typeof f.rows === "number" ? n0(f.rows) : "–"}</td>
+                    <td className="text-muted small">{f.what}</td>
+                    <td><code className="small text-break">{f.sha256}</code></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {sources.benchmark.files.filter((f) => f.name === "Train.csv").map((f) => (
+            <div key="meta" className="small text-muted mb-2">
+              {"disbursed_from" in f && t("datasrc.period", { from: String(f.disbursed_from), to: String(f.disbursed_to) })}
+              {"customers" in f && ` · ${t("datasrc.customers", { n: n0(Number(f.customers)) })}`}
+              {"default_rate" in f && ` · ${t("datasrc.rate", { pct: (Number(f.default_rate) * 100).toFixed(1) })}`}
+            </div>
+          ))}
+          <div className="alert alert-light border small mb-1">{t("datasrc.notShared")}</div>
+          <div className="small text-muted">{t("datasrc.reproduce")}</div>
         </div>
       </div>
 

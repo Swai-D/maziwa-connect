@@ -12,7 +12,7 @@ import GradingPanel from "./GradingPanel";
 
 export async function generateMetadata() {
   const { t } = await getT();
-  return { title: `${t("prices.pageTitle")} · Maziwa Connect` };
+  return { title: `${t("prices.pageTitle")} · Agrismart` };
 }
 export const dynamic = "force-dynamic";
 

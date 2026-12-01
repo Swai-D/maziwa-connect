@@ -9,7 +9,7 @@ import ApprovalActions from "./ApprovalActions";
 
 export async function generateMetadata() {
   const { t } = await getT();
-  return { title: `${t("approvals.pageTitle")} · Maziwa Connect` };
+  return { title: `${t("approvals.pageTitle")} · Agrismart` };
 }
 export const dynamic = "force-dynamic";
 

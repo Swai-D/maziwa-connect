@@ -1,12 +1,12 @@
 ---
-title: Maziwa Connect inafanya nini
+title: Agrismart inafanya nini
 summary: Jinsi uwasilishaji unavyotoka kituo cha kupoza hadi simu ya mkulima.
 keywords: muhtasari, kuanza, mtiririko
 order: 1
 ---
 ## Kwa ufupi
 
-Maziwa Connect inachukua nafasi ya daftari la karatasi kwenye kituo chako cha ukusanyaji. Kila hatua inaandikwa mara moja na kukaguliwa na mtu wa pili.
+Agrismart inachukua nafasi ya daftari la karatasi kwenye kituo chako cha ukusanyaji. Kila hatua inaandikwa mara moja na kukaguliwa na mtu wa pili.
 
 1. **Mhudumu** anarekodi maziwa ya mkulima na vipimo vya ubora.
 2. Mfumo unahesabu **daraja** na **bei** kwa kanuni zako mwenyewe.

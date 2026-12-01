@@ -11,7 +11,7 @@ import Tabs from "../Tabs";
 
 export async function generateMetadata() {
   const { t } = await getT();
-  return { title: `${t("platform.paymentsPage.title")} · Maziwa Connect` };
+  return { title: `${t("platform.paymentsPage.title")} · Agrismart` };
 }
 export const dynamic = "force-dynamic";
 
