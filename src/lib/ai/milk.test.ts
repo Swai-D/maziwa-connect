@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { backtest, baselineWeek, buildSeries, detectDrop, forecastLevel, forecastWeek, historyDays, simulateEarlyWarning, dayString } from "./milk";
+import { backtest, baselineWeek, buildSeries, detectDrop, forecastLevel, forecastWeek, historyDays, simulateEarlyWarning, simulateShop, dayString, detectAll } from "./milk";
 
 const flat = (n: number, v: number) => new Array<number>(n).fill(v);
 
@@ -91,4 +91,17 @@ describe("simulated check", () => {
     expect(s.falseAlarmRate).toBeLessThan(0.1);
   });
   it("is deterministic", () => expect(simulateEarlyWarning(0.4)).toEqual(simulateEarlyWarning(0.4)));
+});
+
+describe("simulated shop", () => {
+  it("is deterministic and has enough history to test", () => {
+    const a = simulateShop();
+    expect([...a.entries()]).toEqual([...simulateShop().entries()]);
+    expect(backtest(a).verdict).not.toBe("TOO_LITTLE_DATA");
+  });
+  it("contains some farmers with a recent drop", () => {
+    const n = detectAll(simulateShop()).length;
+    expect(n).toBeGreaterThan(3);
+    expect(n).toBeLessThan(40);
+  });
 });

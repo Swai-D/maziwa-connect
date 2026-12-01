@@ -11,6 +11,8 @@ import { simulateEarlyWarning } from "@/lib/ai/milk";
 import AlertBox from "./AlertBox";
 import { ALERT_PHONES_KEY } from "@/lib/ai/alerts";
 import { readSettings } from "@/lib/settings/store";
+import Playground from "./Playground";
+import { getPlaygroundData } from "@/lib/ai/queries";
 import ForecastChart from "./ForecastChart";
 import ModelCharts from "./ModelCharts";
 
@@ -56,6 +58,7 @@ export default async function ModelsPage() {
   ] as const;
   const live = session.role === "PLATFORM_ADMIN" ? null : await getMilkInsights(session.organizationId).catch(() => null);
   const sim = simulateEarlyWarning(0.4);
+  const play = session.role === "PLATFORM_ADMIN" ? null : await getPlaygroundData(session.organizationId).catch(() => null);
   const isManager = session.role === "ADMIN" || session.role === "CENTER_MANAGER";
   const alertPhones = session.role === "ADMIN" ? ((await readSettings(session.organizationId, [ALERT_PHONES_KEY]).catch(() => ({} as Record<string, string | undefined>)))[ALERT_PHONES_KEY] ?? "").split(",").filter(Boolean).join(", ") : "";
   const bt = live?.backtest;
@@ -119,6 +122,12 @@ export default async function ModelsPage() {
           </div>
         </div>
       )}
+
+      <Playground
+        shop={play ?? { series: {}, names: {} }}
+        canScore={session.role === "ADMIN" || session.role === "CENTER_MANAGER"}
+        loans={{ honest: C.deciles.map((d) => ({ loans: d.loans, defaults: d.defaults })), leaky: A.deciles.map((d) => ({ loans: d.loans, defaults: d.defaults })) }}
+      />
 
       <div className="card dx-card">
         <div className="card-body">

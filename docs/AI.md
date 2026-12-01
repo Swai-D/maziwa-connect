@@ -25,3 +25,7 @@ Repayment model: needs loans made through the platform with paid/late outcomes. 
 ## Warning texts
 
 On the AI page an admin saves up to 5 alert phone numbers (stored encrypted in settings; only the count goes in the audit log). An admin or center manager presses **Send warning text now**: each number gets one text with the three biggest drops. The text reference is `milkwarn:<date>:<phone>`, so pressing twice on a day never double-sends. It is a manual button for now; a daily scheduler calling the same action is the next step.
+
+## Playground
+
+`/models` has a playground: sliders for the forecast memory and warning thresholds (run in the browser on the shop's own data, or on a simulated shop when the shop has too little history), for the scorecard weights and band cut-offs (re-scores the shop's farmers on the server with `runScoreExperiment`, nothing saved), and for the share of loans to flag on the benchmark. Each result is shown next to the standard settings. Scorecard inputs are range-checked on the server and weights are scaled to 100.

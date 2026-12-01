@@ -78,3 +78,19 @@ export async function getFarmerSignal(organizationId: string, farmerId: string, 
   const s = buildSeries(rows.map((r) => ({ farmerId, date: eatDay(r.createdAt), litres: Number(r.litres) })), asOf, WINDOW).get(farmerId);
   return s ? detectDrop(farmerId, s) : null;
 }
+
+export type PlaygroundData = { asOf: string; series: Record<string, number[]>; names: Record<string, string> };
+
+/** The shop's daily litres per farmer (the 400 biggest producers with at least a month of history), for the playground to re-run in the browser. */
+export async function getPlaygroundData(organizationId: string, now = new Date()): Promise<PlaygroundData> {
+  const { asOf, series } = await loadSeries(organizationId, now);
+  const picked = [...series.entries()]
+    .filter(([, s]) => historyDays(s) >= AI_CONFIG.minHistoryDays)
+    .sort((a, b) => b[1].reduce((x, y) => x + y, 0) - a[1].reduce((x, y) => x + y, 0))
+    .slice(0, 400);
+  const people = picked.length
+    ? ((await db.farmer.findMany({ where: { organizationId, id: { in: picked.map(([id]) => id) } }, select: { id: true, fullName: true } })) as { id: string; fullName: string }[])
+    : [];
+  const names = Object.fromEntries(people.map((p) => [p.id, p.fullName]));
+  return { asOf, series: Object.fromEntries(picked.map(([id, s]) => [id, s.map((v) => Math.round(v * 10) / 10)])), names };
+}

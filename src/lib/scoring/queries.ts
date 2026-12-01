@@ -1,5 +1,5 @@
 import { db } from "@/lib/db";
-import { computeScore, dayOf, type ScoreResult } from "./core";
+import { DEFAULT_CONFIG, computeScore, dayOf, type ScoreConfig, type ScoreResult } from "./core";
 
 /** Only the last 400 days of deliveries are read; the first-delivery day and the delivery count come from one grouped query. */
 const LOOKBACK_DAYS = 400;
@@ -9,7 +9,7 @@ type DeliveryRow = { farmerId: string; createdAt: Date; litres: unknown; grade: 
 type Totals = { farmerId: string; _min: { createdAt: Date | null }; _count: { _all: number } };
 
 /** Scores for any number of farmers of one organisation, with two database queries in total. */
-export async function scoreFarmers(organizationId: string, farmerIds: string[], now = new Date()): Promise<Map<string, ScoreResult>> {
+export async function scoreFarmers(organizationId: string, farmerIds: string[], now = new Date(), cfg: ScoreConfig = DEFAULT_CONFIG): Promise<Map<string, ScoreResult>> {
   const out = new Map<string, ScoreResult>();
   if (!farmerIds.length) return out;
 
@@ -46,6 +46,7 @@ export async function scoreFarmers(organizationId: string, farmerIds: string[], 
         })),
         asOf,
         { firstDelivery: t?._min.createdAt ? dayOf(t._min.createdAt) : undefined, totalDeliveries: t?._count._all },
+        cfg,
       ),
     );
   }
