@@ -37,8 +37,9 @@ parts (Doc Studio, template editor, registry import, case scenarios, wizard buil
 - The template's blue primary is replaced by the Agrismart green in the last block of `theme.css`
   ("Agrismart green brand"): `--bs-primary` and friends, buttons, focus rings, checks, pills, progress, soft badges,
   and the dark topbar. Use `btn-primary`, `text-primary`, `bg-primary-subtle` as before; never hard-code a blue.
-- Palette: `#187548` primary (5.7:1 on white), `#145f3b` hover, `#0f4630` pressed, `#0e3b2a` deep forest (topbar, sign-in
-  panel), `#e8f4ed` tint, `#fbf8f1` milk cream (sign-in pane).
+- Palette: `#009933` primary, `#007a29` hover, `#006622` pressed, `#00852c` navbar, `#0e3b2a` sign-in
+  panel, `#e8f4ed` tint, `#fbf8f1` milk cream (sign-in pane). The primary green has about 3.7:1 contrast on white;
+  use the darker green for small text on light backgrounds.
 - Charts take their colours from `lib/ui/status.ts` (`primary` is the brand green) or the literal hex in the chart file.
 - The sign-in and lock screens use `AuthShell` (`auth-*` classes in `theme.css`): form pane on the left, cow video and
   user stories on the right (hidden below 992px). Fonts there are Fraunces and Plus Jakarta Sans from Google Fonts,

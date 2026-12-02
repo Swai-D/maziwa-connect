@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 const sql = fs.readFileSync(path.join(process.cwd(), "prisma/migrations/20261202120000_analytics_schema/migration.sql"), "utf8");
 // Only the CREATE VIEW statements: comments and the role section are not data columns.
-const views = [...sql.matchAll(/CREATE OR REPLACE VIEW[\s\S]*?;\n/g)].map((m) => m[0]).join("\n");
+const views = [...sql.matchAll(/CREATE OR REPLACE VIEW[\s\S]*?;\r?\n/g)].map((m) => m[0]).join("\n");
 
 describe("analytics views (central source)", () => {
   it("define the three views", () => {
