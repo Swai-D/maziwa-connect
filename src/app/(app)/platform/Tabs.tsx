@@ -3,7 +3,7 @@ import { getT } from "@/i18n/server";
 import { pendingNoticeCount } from "@/lib/platform/queries";
 
 /** Sub-navigation for the platform area. */
-export default async function Tabs({ active }: { active: "shops" | "plans" | "payments" | "notices" }) {
+export default async function Tabs({ active }: { active: "shops" | "plans" | "payments" | "notices" | "backups" }) {
   const { t } = await getT();
   const pending = await pendingNoticeCount();
   const items = [
@@ -11,6 +11,7 @@ export default async function Tabs({ active }: { active: "shops" | "plans" | "pa
     { key: "plans", href: "/platform/plans", label: t("platform.tabs.plans") },
     { key: "payments", href: "/platform/payments", label: t("platform.tabs.payments") },
     { key: "notices", href: "/platform/notices", label: t("platform.tabs.notices") },
+    { key: "backups", href: "/platform/backups", label: t("platform.tabs.backups") },
   ] as const;
   return (
     <ul className="nav nav-pills mb-3 gap-1">
