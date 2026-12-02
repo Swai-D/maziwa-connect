@@ -25,7 +25,7 @@ export default function ForecastChart({ data }: { data: ForecastData }) {
         xAxis: { type: "category", data: data.dates.map((d) => d.slice(5)), axisLabel: { interval: 3 } },
         yAxis: { type: "value", axisLabel: { formatter: (v: number) => num(v) } },
         series: [
-          { name: data.labels.actual, type: "bar", itemStyle: { color: "#187548" }, data: data.actual },
+          { name: data.labels.actual, type: "bar", itemStyle: { color: "#009933" }, data: data.actual },
           { name: data.labels.forecast, type: "bar", itemStyle: { color: "#f1b44c" }, data: [...new Array<number | null>(n).fill(null), ...data.forecast] },
         ],
       });
