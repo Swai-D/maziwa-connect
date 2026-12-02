@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { backupHealth, type BackupRow } from "./queries";
+import { backupHealth, type BackupRow } from "./backup";
 
 const now = new Date("2026-12-02T12:00:00Z");
 const run = (hoursAgo: number, status: string): BackupRow => ({ id: String(hoursAgo) + status, startedAt: new Date(now.getTime() - hoursAgo * 3_600_000), status, file: "f", bytes: 1, offsite: status === "OK", error: null });
