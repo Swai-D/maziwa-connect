@@ -358,6 +358,10 @@ export const sw: Dict = {
     suspended: "Huduma ya shirika hili imesitishwa. Tafadhali wasiliana na timu ya jukwaa.",
     expiredNotice: "Umetolewa kwenye mfumo. Tafadhali ingia tena.",
     pageTitle: "Ingia",
+    emailPlaceholder: "jina@mfano.com",
+    help: "Huna akaunti bado? Mwombe msimamizi wa shirika lako akualike.",
+    stories: "Wanachosema watumiaji",
+    chips: { grading: "Madaraja ya ubora", approval: "Idhini ya bei", bank: "Malipo ya benki", sms: "Risiti za SMS" },
     showcase: {
       q1: "Kila lita ina thamani. Agrismart huweka wakulima, madaraja ya ubora, bei na malipo pamoja katika kumbukumbu moja iliyo wazi.",
       r1: "Meneja wa Kituo cha Ukusanyaji",

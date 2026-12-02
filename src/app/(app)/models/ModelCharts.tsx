@@ -45,7 +45,7 @@ export default function ModelCharts({ data }: { data: ChartData }) {
       grid: { left: 44, right: 16, top: 36, bottom: 56 },
       xAxis: { type: "value", min: 0, max: 1, name: L.fpr, nameLocation: "middle", nameGap: 26 },
       yAxis: { type: "value", min: 0, max: 1, name: L.tpr },
-      series: [line(L.honest, data.rocHonest, "#556ee6"), line(L.all, data.rocAll, "#f46a6a"), line(L.random, [{ fpr: 0, tpr: 0 }, { fpr: 1, tpr: 1 }], "#8f98b3", true)],
+      series: [line(L.honest, data.rocHonest, "#187548"), line(L.all, data.rocAll, "#f46a6a"), line(L.random, [{ fpr: 0, tpr: 0 }, { fpr: 1, tpr: 1 }], "#8f98b3", true)],
     });
     const r = () => c.resize();
     window.addEventListener("resize", r);
@@ -62,7 +62,7 @@ export default function ModelCharts({ data }: { data: ChartData }) {
       grid: { left: 52, right: 16, top: 36, bottom: 40 },
       xAxis: { type: "category", data: data.deciles.map((_, i) => String(i + 1)), name: L.decAxis, nameLocation: "middle", nameGap: 26 },
       yAxis: { type: "value", axisLabel: { formatter: (v: number) => `${Math.round(v * 100)}%` } },
-      series: [{ name: L.decile, type: "bar", data: data.deciles, itemStyle: { color: "#556ee6" }, markLine: { symbol: "none", lineStyle: { color: "#f46a6a", type: "dashed" }, label: { formatter: `${L.base} ${pctFmt(data.baseRate)}` }, data: [{ yAxis: data.baseRate }] } }],
+      series: [{ name: L.decile, type: "bar", data: data.deciles, itemStyle: { color: "#187548" }, markLine: { symbol: "none", lineStyle: { color: "#f46a6a", type: "dashed" }, label: { formatter: `${L.base} ${pctFmt(data.baseRate)}` }, data: [{ yAxis: data.baseRate }] } }],
     });
     const r = () => c.resize();
     window.addEventListener("resize", r);
