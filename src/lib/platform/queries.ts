@@ -205,3 +205,16 @@ export async function getShop(id: string): Promise<{ shop: ShopRow; owner: { nam
     return null;
   }
 }
+
+export { backupHealth } from "./backup";
+export type { BackupRow, BackupStatus } from "./backup";
+import type { BackupRow } from "./backup";
+
+export async function listBackupRuns(take = 20): Promise<BackupRow[]> {
+  try {
+    const rows = (await db.backupRun.findMany({ orderBy: { startedAt: "desc" }, take, select: { id: true, startedAt: true, status: true, file: true, bytes: true, offsite: true, error: true } })) as (Omit<BackupRow, "bytes"> & { bytes: bigint | null })[];
+    return rows.map((r) => ({ ...r, bytes: r.bytes === null ? null : Number(r.bytes) }));
+  } catch {
+    return [];
+  }
+}

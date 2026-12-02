@@ -15,79 +15,77 @@ export default function LoginForm({ next }: { next?: string }) {
   const error = typed ? undefined : state.error;
 
   return (
-    <form className="mt-4 pt-2" action={action} onSubmit={() => setTyped(false)} noValidate>
+    <form className="mt-4 pt-3" action={action} onSubmit={() => setTyped(false)} noValidate>
       {next && <input type="hidden" name="next" value={next} />}
 
-      <div className="form-floating form-floating-custom mb-4">
-        <input
-          id="em"
-          name="email"
-          type="email"
-          className="form-control"
-          placeholder={t("login.email")}
-          autoComplete="username"
-          autoCapitalize="off"
-          autoCorrect="off"
-          spellCheck={false}
-          enterKeyHint="next"
-          required
-          onChange={() => setTyped(true)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") {
-              e.preventDefault();
-              pw.current?.focus();
-            }
-          }}
-        />
-        <label htmlFor="em">{t("login.email")}</label>
-        <div className="form-floating-icon">
-          <i className="bx bx-user" />
+      <div className="auth-field">
+        <label className="auth-label" htmlFor="em">
+          {t("login.email")}
+        </label>
+        <div className="auth-input">
+          <i className="bx bx-envelope" aria-hidden="true" />
+          <input
+            id="em"
+            name="email"
+            type="email"
+            placeholder={t("login.emailPlaceholder")}
+            autoComplete="username"
+            autoCapitalize="off"
+            autoCorrect="off"
+            spellCheck={false}
+            enterKeyHint="next"
+            required
+            onChange={() => setTyped(true)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                pw.current?.focus();
+              }
+            }}
+          />
         </div>
       </div>
 
-      <div className="form-floating form-floating-custom mb-4 auth-pass-inputgroup">
-        <input
-          id="pw"
-          ref={pw}
-          name="password"
-          type={show ? "text" : "password"}
-          className="form-control pe-5"
-          placeholder={t("login.password")}
-          autoComplete="current-password"
-          autoCapitalize="off"
-          autoCorrect="off"
-          spellCheck={false}
-          enterKeyHint="go"
-          required
-          onChange={() => setTyped(true)}
-        />
-        <button
-          type="button"
-          className="btn btn-link position-absolute h-100 end-0 top-0"
-          tabIndex={-1}
-          title={t("login.showHide")}
-          onClick={() => setShow((s) => !s)}
-        >
-          <i className={`bx ${show ? "bx-hide" : "bx-show"} font-size-18 text-muted`} />
-        </button>
-        <label htmlFor="pw">{t("login.password")}</label>
-        <div className="form-floating-icon">
-          <i className="bx bx-lock-alt" />
+      <div className="auth-field">
+        <label className="auth-label" htmlFor="pw">
+          {t("login.password")}
+        </label>
+        <div className="auth-input">
+          <i className="bx bx-lock-alt" aria-hidden="true" />
+          <input
+            id="pw"
+            ref={pw}
+            name="password"
+            type={show ? "text" : "password"}
+            placeholder="••••••••"
+            autoComplete="current-password"
+            autoCapitalize="off"
+            autoCorrect="off"
+            spellCheck={false}
+            enterKeyHint="go"
+            required
+            onChange={() => setTyped(true)}
+          />
+          <button
+            type="button"
+            className="auth-eye"
+            title={t("login.showHide")}
+            aria-label={t("login.showHide")}
+            aria-pressed={show}
+            onClick={() => setShow((s) => !s)}
+          >
+            <i className={`bx ${show ? "bx-hide" : "bx-show"}`} aria-hidden="true" />
+          </button>
         </div>
       </div>
 
-      <div className="text-danger mb-2" role="alert" aria-live="polite">
+      <div className="auth-error" role="alert" aria-live="polite">
         {error}
       </div>
-      <div className="mb-3">
-        <button
-          type="submit"
-          className="btn btn-primary w-100 waves-effect waves-light"
-          disabled={pending}
-        >
-          {pending ? t("login.signingIn") : t("login.signIn")}
-        </button>
-      </div>
+      <button type="submit" className="btn btn-primary auth-submit" disabled={pending}>
+        {pending ? t("login.signingIn") : t("login.signIn")}
+        {!pending && <i className="bx bx-right-arrow-alt" aria-hidden="true" />}
+      </button>
     </form>
   );
 }

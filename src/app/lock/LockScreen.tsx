@@ -32,18 +32,13 @@ export default function LockScreen() {
   if (!user) return null;
 
   return (
-    <AuthShell>
+    <AuthShell headerRight={<LanguageSwitcher />}>
       <div className="text-center">
-        <h5 className="mb-0">{t("lock.title")}</h5>
-        <p className="text-muted mt-2">{t("lock.hint")}</p>
+        <h1 className="auth-title">{t("lock.title")}</h1>
+        <p className="auth-sub">{t("lock.hint")}</p>
       </div>
       <div className="user-thumb text-center mb-4 mt-4 pt-2">
-        <div
-          className="rounded-circle d-inline-flex align-items-center justify-content-center bg-primary-subtle text-primary fw-semibold"
-          style={{ width: 80, height: 80, fontSize: 26 }}
-        >
-          {initials(user.name)}
-        </div>
+        <div className="auth-user">{initials(user.name)}</div>
         <h5 className="font-size-15 mt-3 mb-1">{user.name}</h5>
         <small className="text-muted">{user.email}</small>
       </div>
@@ -63,9 +58,6 @@ export default function LockScreen() {
           {t("lock.otherUser")}
         </Link>
       </div>
-      <div className="text-center mt-3">
-        <LanguageSwitcher />
-      </div>
     </AuthShell>
   );
 }
@@ -79,40 +71,41 @@ function LockedLogin({ user }: { user: Locked }) {
     <form action={action} onSubmit={() => setTyped(false)} noValidate>
       <input type="hidden" name="email" value={user.email} />
       {user.next && <input type="hidden" name="next" value={user.next} />}
-      <div className="form-floating form-floating-custom mb-4 auth-pass-inputgroup">
-        <input
-          id="lock-pw"
-          name="password"
-          type={show ? "text" : "password"}
-          className="form-control pe-5"
-          placeholder={t("login.password")}
-          autoComplete="current-password"
-          autoFocus
-          required
-          onChange={() => setTyped(true)}
-        />
-        <button
-          type="button"
-          className="btn btn-link position-absolute h-100 end-0 top-0"
-          tabIndex={-1}
-          title={t("login.showHide")}
-          onClick={() => setShow((s) => !s)}
-        >
-          <i className={`bx ${show ? "bx-hide" : "bx-show"} font-size-18 text-muted`} />
-        </button>
-        <label htmlFor="lock-pw">{t("login.password")}</label>
-        <div className="form-floating-icon">
-          <i className="bx bx-lock-alt" />
+      <div className="auth-field">
+        <label className="auth-label" htmlFor="lock-pw">
+          {t("login.password")}
+        </label>
+        <div className="auth-input">
+          <i className="bx bx-lock-alt" aria-hidden="true" />
+          <input
+            id="lock-pw"
+            name="password"
+            type={show ? "text" : "password"}
+            placeholder="••••••••"
+            autoComplete="current-password"
+            autoFocus
+            required
+            onChange={() => setTyped(true)}
+          />
+          <button
+            type="button"
+            className="auth-eye"
+            title={t("login.showHide")}
+            aria-label={t("login.showHide")}
+            aria-pressed={show}
+            onClick={() => setShow((s) => !s)}
+          >
+            <i className={`bx ${show ? "bx-hide" : "bx-show"}`} aria-hidden="true" />
+          </button>
         </div>
       </div>
-      <div className="text-danger small mb-2" role="alert" aria-live="polite">
+      <div className="auth-error" role="alert" aria-live="polite">
         {typed ? undefined : state.error}
       </div>
-      <div className="mb-3 mt-4">
-        <button type="submit" className="btn btn-primary w-100 waves-effect waves-light" disabled={pending}>
-          {pending ? t("lock.unlocking") : t("lock.unlock")}
-        </button>
-      </div>
+      <button type="submit" className="btn btn-primary auth-submit" disabled={pending}>
+        {pending ? t("lock.unlocking") : t("lock.unlock")}
+        {!pending && <i className="bx bx-right-arrow-alt" aria-hidden="true" />}
+      </button>
     </form>
   );
 }

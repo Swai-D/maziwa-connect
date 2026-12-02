@@ -573,3 +573,19 @@ model PaymentNotice {
   @@index([status, createdAt])
   @@index([organizationId])
 }
+
+/// One row per database backup run (written by scripts/backup.ts). Platform-wide: it holds no shop data.
+model BackupRun {
+  id         String    @id
+  startedAt  DateTime
+  finishedAt DateTime?
+  /// OK, FAILED, or OFFSITE_FAILED (saved locally, copy to the other provider failed).
+  status     String
+  file       String?
+  bytes      BigInt?
+  sha256     String?
+  offsite    Boolean   @default(false)
+  error      String?
+
+  @@index([startedAt])
+}

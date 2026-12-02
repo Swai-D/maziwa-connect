@@ -19,6 +19,7 @@ export const PAGE_GUIDE: Record<string, string> = {
   "/platform/plans": "platform/plans-and-payments",
   "/platform/payments": "platform/plans-and-payments",
   "/platform/notices": "platform/payment-notices",
+  "/platform/backups": "platform/backups",
   "/platform/shops": "platform/shops",
 };
 

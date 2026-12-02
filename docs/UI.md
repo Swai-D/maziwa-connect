@@ -32,6 +32,19 @@ parts (Doc Studio, template editor, registry import, case scenarios, wizard buil
 - Login: Enter in the email box moves to the password, the error clears as you type, show/hide password.
 - Times are shown in East Africa Time; "today" starts at midnight there.
 
+## Brand colour (green)
+
+- The template's blue primary is replaced by the Agrismart green in the last block of `theme.css`
+  ("Agrismart green brand"): `--bs-primary` and friends, buttons, focus rings, checks, pills, progress, soft badges,
+  and the dark topbar. Use `btn-primary`, `text-primary`, `bg-primary-subtle` as before; never hard-code a blue.
+- Palette: `#009933` primary, `#007a29` hover, `#006622` pressed, `#00852c` navbar, `#0e3b2a` sign-in
+  panel, `#e8f4ed` tint, `#fbf8f1` milk cream (sign-in pane). The primary green has about 3.7:1 contrast on white;
+  use the darker green for small text on light backgrounds.
+- Charts take their colours from `lib/ui/status.ts` (`primary` is the brand green) or the literal hex in the chart file.
+- The sign-in and lock screens use `AuthShell` (`auth-*` classes in `theme.css`): form pane on the left, cow video and
+  user stories on the right (hidden below 992px). Fonts there are Fraunces and Plus Jakarta Sans from Google Fonts,
+  loaded only on those pages; system fonts are the fallback.
+
 ## Languages (English / Kiswahili)
 
 - Text lives in `src/i18n/en.ts` (defines the shape) and `src/i18n/sw.ts` (must match it key for key).

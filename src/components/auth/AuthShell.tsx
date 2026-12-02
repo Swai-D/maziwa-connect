@@ -5,77 +5,69 @@ import type { ReactNode } from "react";
 import { useT } from "@/i18n/client";
 import AuthShowcase from "./AuthShowcase";
 
+const CHIPS = ["login.chips.grading", "login.chips.approval", "login.chips.bank", "login.chips.sms"] as const;
+
 /**
- * Two-column sign-in shell copied from the original Dason auth pages in `layouts/`.
- * The cow photo is the fallback/poster while the background video loads.
+ * Two-pane sign-in shell: the form on a milk-cream pane, and a green-tinted cow photo (video once it
+ * loads) with short product chips and the user stories on the right. The photo is the poster while the
+ * background video loads; the right pane is hidden on narrow screens so the form gets the full width.
+ * `headerRight` is for the language switch, which sits opposite the logo.
  */
-export default function AuthShell({ children }: { children: ReactNode }) {
+export default function AuthShell({ children, headerRight }: { children: ReactNode; headerRight?: ReactNode }) {
   const t = useT();
 
   return (
-    <div className="auth-page">
-      <div className="container-fluid p-0">
-        <div className="row g-0">
-          <div className="col-xxl-3 col-lg-4 col-md-5">
-            <div className="auth-full-page-content d-flex p-sm-5 p-4">
-              <div className="w-100">
-                <div className="d-flex flex-column h-100">
-                  <div className="mb-4 mb-md-5 text-center">
-                    <Link href="/" className="d-block auth-logo">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src="/assets/images/eating.png" alt="" height={28} />{" "}
-                      <span className="logo-txt">Agrismart</span>
-                    </Link>
-                  </div>
-                  <div className="auth-content my-auto">{children}</div>
-                  <div className="mt-4 mt-md-5 text-center">
-                    <p className="mb-0 small text-muted">
-                      {t("footer.copyright", { year: new Date().getFullYear() })}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className="col-xxl-9 col-lg-8 col-md-7">
-            <div className="auth-bg auth-bg-video pt-md-5 p-4 d-flex">
-              <video
-                className="auth-video"
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload="metadata"
-                poster="/assets/images/cow-img-background.jpg"
-                aria-hidden="true"
-                tabIndex={-1}
-              >
-                <source src="/assets/videos/background-video-13ccd89e5f545d56.mp4" type="video/mp4" />
-              </video>
-              <div className="bg-overlay" />
-              <ul className="bg-bubbles" aria-hidden="true">
-                <li />
-                <li />
-                <li />
-                <li />
-                <li />
-                <li />
-                <li />
-                <li />
-                <li />
-                <li />
-              </ul>
-              <div className="row justify-content-center align-items-end">
-                <div className="col-xl-7">
-                  <div className="p-0 p-sm-4 px-xl-0">
-                    <AuthShowcase />
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+    <div className="auth-page auth-split">
+      {/* Fonts for the auth screens only (React 19 hoists this into <head>). */}
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+        precedence="default"
+      />
+      <section className="auth-pane">
+        <header className="auth-pane-top">
+          <Link href="/" className="auth-brand">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/assets/images/eating.png" alt="" />
+            <span>Agrismart</span>
+          </Link>
+          {headerRight}
+        </header>
+        <div className="auth-pane-main">
+          <div className="auth-card-wrap">{children}</div>
         </div>
-      </div>
+        <footer className="auth-pane-foot">{t("footer.copyright", { year: new Date().getFullYear() })}</footer>
+      </section>
+
+      <aside className="auth-hero">
+        <video
+          className="auth-hero-video"
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          poster="/assets/images/cow-img-background.jpg"
+          aria-hidden="true"
+          tabIndex={-1}
+        >
+          <source src="/assets/videos/background-video-13ccd89e5f545d56.mp4" type="video/mp4" />
+        </video>
+        <div className="auth-hero-shade" />
+        <div className="auth-deco d1" aria-hidden="true" />
+        <div className="auth-deco d2" aria-hidden="true" />
+        <div className="auth-hero-inner">
+          <div className="auth-chips">
+            {CHIPS.map((key) => (
+              <span key={key} className="auth-chip">
+                <i aria-hidden="true" />
+                {t(key)}
+              </span>
+            ))}
+          </div>
+          <AuthShowcase />
+        </div>
+      </aside>
     </div>
   );
 }
