@@ -28,7 +28,7 @@ export default function AuthShell({ children, headerRight }: { children: ReactNo
         <header className="auth-pane-top">
           <Link href="/" className="auth-brand">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/assets/images/eating.png" alt="" />
+            <img src="/assets/images/cow-logo.gif" alt="" />
             <span>Agrismart</span>
           </Link>
           {headerRight}
