@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { useT } from "@/i18n/client";
 
 const SLIDES = [
@@ -21,7 +21,8 @@ const SLIDES = [
   },
 ] as const;
 
-/** The testimonial carousel on the video panel. It rotates itself, but the avatars can be clicked. */
+/** The user stories on the photo panel. It rotates itself, but the round initials can be clicked.
+ *  All stories sit in one grid cell, so the panel keeps the height of the longest one and nothing jumps. */
 export default function AuthShowcase() {
   const t = useT();
   const [active, setActive] = useState(0);
@@ -33,41 +34,33 @@ export default function AuthShowcase() {
   }, []);
 
   return (
-    <div id="reviewcarouselIndicators" className="carousel slide auth-showcase">
-      <div className="carousel-indicators auth-carousel carousel-indicators-rounded justify-content-center mb-0">
+    <Fragment>
+      <div className="auth-slides">
+        {SLIDES.map((s, i) => (
+          <figure key={s.name} className={`auth-slide ${i === active ? "is-active" : ""}`} aria-hidden={i === active ? undefined : true}>
+            <i className="bx bxs-quote-alt-left auth-quote-mark" aria-hidden="true" />
+            <blockquote className="auth-quote">“{t(s.quote)}”</blockquote>
+            <figcaption className="auth-who">
+              <div className="auth-who-name">{s.name}</div>
+              <div className="auth-who-role">{t(s.role)}</div>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+      <div className="auth-tabs" role="group" aria-label={t("login.stories")}>
         {SLIDES.map((s, i) => (
           <button
             key={s.name}
             type="button"
-            className={i === active ? "active" : ""}
+            className="auth-tab"
             aria-label={s.name}
             aria-current={i === active ? "true" : undefined}
             onClick={() => setActive(i)}
           >
-            <span
-              className="avatar-md rounded-circle d-flex align-items-center justify-content-center bg-primary-subtle text-primary fw-semibold"
-              style={{ width: 44, height: 44 }}
-              aria-hidden="true"
-            >
-              {s.name.split(" ").map((part) => part[0]).join("")}
-            </span>
+            {s.name.split(" ").map((part) => part[0]).join("")}
           </button>
         ))}
       </div>
-      <div className="carousel-inner">
-        {SLIDES.map((s, i) => (
-          <div key={s.name} className={`carousel-item ${i === active ? "active" : ""}`}>
-            <div className="testi-contain text-center text-white">
-              <i className="bx bxs-quote-alt-left text-success display-6" />
-              <h4 className="mt-4 fw-medium lh-base text-white">“{t(s.quote)}”</h4>
-              <div className="mt-4 pt-1 pb-5 mb-5">
-                <h5 className="font-size-16 text-white">{s.name}</h5>
-                <p className="mb-0 text-white-50">{t(s.role)}</p>
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
+    </Fragment>
   );
 }

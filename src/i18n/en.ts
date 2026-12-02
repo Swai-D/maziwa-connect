@@ -356,6 +356,10 @@ export const en = {
     suspended: "This organisation's access is switched off. Please contact the platform team.",
     expiredNotice: "You were signed out. Please sign in again.",
     pageTitle: "Sign in",
+    emailPlaceholder: "name@example.com",
+    help: "No account yet? Ask your organisation's administrator to invite you.",
+    stories: "What users say",
+    chips: { grading: "Quality grading", approval: "Price approval", bank: "Bank payments", sms: "SMS receipts" },
     showcase: {
       q1: "Every litre counts. Agrismart keeps farmers, quality grades, prices and payments together in one clear record.",
       r1: "Collection Center Manager",
