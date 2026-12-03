@@ -65,6 +65,16 @@ export const en = {
   footer: {
     copyright: "© {year} Agrismart.",
     tagline: "Milk collection and payments",
+    privacy: "Privacy Policy",
+    terms: "Terms of Service",
+  },
+  legal: {
+    updated: "Last updated {date} · Version {version}",
+    onThisPage: "On this page",
+    draft: "This document is a draft awaiting legal review and may change before it takes effect.",
+    notTranslated: "This text is not available in your language yet, so it is shown in English.",
+    backToSignIn: "Back to sign in",
+    otherDocs: "Related documents",
   },
   assistant: {
     subtitle: "Ask about your own deliveries, approvals and payments",
@@ -494,6 +504,7 @@ export const en = {
     consentLabel: "The farmer agrees that payment details may be sent to the bank and that statements may be issued.",
     creditConsentLabel: "The farmer agrees that a credit-readiness profile built from their delivery records may be shared with banks.",
     insuranceConsentLabel: "The farmer agrees that herd and delivery data may be shared with insurers.",
+    analysisConsentLabel: "The farmer agrees that their delivery and herd data may be used, without name or phone number, to analyse and improve models.",
     consentYes: "Given",
     consentNo: "Not given",
     consentOn: "Consent given on {date}",
@@ -520,6 +531,7 @@ export const en = {
       consent: "Consent",
       creditConsent: "Credit profile consent",
       insuranceConsent: "Insurance consent",
+      analysisConsent: "Analysis consent",
     },
     err: {
       name: "Enter the farmer's full name (2 to 120 characters).",
