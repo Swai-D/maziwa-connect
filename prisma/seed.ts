@@ -15,6 +15,7 @@ import { PrismaClient, type Prisma, type Role } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { generateApiKey } from "../src/lib/bank/keys";
 import { DEFAULT_PRICES, DEFAULT_PROFILE_NAME, DEFAULT_RULES } from "../src/lib/grading/default-rules";
+import { seedBlocked } from "../src/lib/security/seed-guard";
 import { DEFAULT_MIX, generateDemo, SMALL_MIX, type PersonaKey } from "../src/lib/demo/generate";
 
 const db = new PrismaClient();
@@ -196,6 +197,8 @@ async function seedShop(d: Demo, passwordHash: string) {
 }
 
 async function main() {
+  const blocked = seedBlocked(process.env);
+  if (blocked) throw new Error(blocked);
   const password = process.env.SEED_PASSWORD;
   if (!password || password.length < 10) {
     throw new Error("Set SEED_PASSWORD to at least 10 characters.");
