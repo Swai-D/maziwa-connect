@@ -98,6 +98,9 @@ export type FarmerDetail = FarmerRow & {
   /** Separate consent to share herd and delivery data with insurers. */
   insuranceConsent: boolean;
   insuranceConsentAt: Date | null;
+  /** Separate consent to use de-identified data for analysis and model improvement. */
+  analysisConsent: boolean;
+  analysisConsentAt: Date | null;
   createdAt: Date;
   payoutHint: string | null; // "••••1234": never the full account
   recent: { id: string; number: string; litres: number; status: string; createdAt: Date }[];
@@ -151,6 +154,8 @@ export async function getFarmer(session: Session, id: string): Promise<FarmerDet
       creditConsentAt: f.creditConsentAt,
       insuranceConsent: f.insuranceConsentAt !== null,
       insuranceConsentAt: f.insuranceConsentAt,
+      analysisConsent: f.analysisConsentAt !== null,
+      analysisConsentAt: f.analysisConsentAt,
       createdAt: f.createdAt,
       payoutHint,
       recent: (f.deliveries as { id: string; number: string; litres: unknown; status: string; createdAt: Date }[]).map((d) => ({

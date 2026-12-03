@@ -15,11 +15,11 @@ Operational data lives in the shops' tables, which are walled off by `organizati
 | `analytics.herd` | Sex, breed, birth month, status, last vaccination month | Animal tag or name, exact dates |
 
 - Shops, centers and farmers appear only as **one-way codes** (salted SHA-256). The salt lives in a table only the database owner can read. There is no function an analyst can call to test a guess of a real id against a code. The same farmer has the same code in every view, so tables can be joined.
-- **Only farmers who have given consent** (`consentAt` set) appear. Farmers without it do not exist in these views.
+- **Only farmers who have given the separate analysis consent** (`analysisConsentAt` set) appear. Farmers without it do not exist in these views. The payments consent (`consentAt`) is for paying the farmer and does not open the data for analysis. A shop records or withdraws the analysis consent on the farmer's edit form, and a withdrawal removes the farmer from the views immediately. Existing farmers start with no analysis consent, so the views are empty until shops record it.
 - Analysts connect with a **read-only login** in the role `analytics_ro`. It cannot read any other table (farmers, payments, audit log), the salt, or write anything.
 - Dates are the day for deliveries and the month for everything else.
 
-Tested on PostgreSQL 16: an analyst login sees only consented farmers' rows; reading `"Farmer"`, `"AuditLog"` or the salt is refused; a search of the output for names, phone, notes, farmer numbers and ids finds nothing. A test (`src/lib/analytics/views.test.ts`) fails if a personal column is ever added to a view.
+Tested on PostgreSQL 16: an analyst login sees only the rows of farmers who gave the analysis consent, and a farmer who has only the payments consent is not visible; reading `"Farmer"`, `"AuditLog"` or the salt is refused; a search of the output for names, phone, notes, farmer numbers and ids finds nothing. A test (`src/lib/analytics/views.test.ts`) fails if a personal column is ever added to a view.
 
 ### Giving someone access
 
@@ -41,8 +41,8 @@ If the host does not allow migrations to create roles, the migration prints a no
 | PDPA expectation (per law-firm summaries) | In the system |
 |---|---|
 | Security measures: encryption, access control | Passwords hashed; secrets and payout accounts encrypted (`APP_ENCRYPTION_KEY`); role-based access; shops cannot see each other (tested); backups encrypted (`docs/BACKUP.md`) |
-| Consent, clearly given and withdrawable | Farmer consent recorded for payments/statements, credit and insurance, each with a date. Credit and insurance data are not shared without it |
-| Use data only for the stated purpose | Models read only the fields listed on the AI page; the central source exposes only consented, de-identified data |
+| Consent, clearly given and withdrawable | Farmer consent recorded for payments/statements, credit, insurance and analysis, each separate and with a date. Credit and insurance data are not shared, and no data enters the analytics views, without the matching consent |
+| Use data only for the stated purpose | Models read only the fields listed on the AI page; the central source exposes only de-identified data of farmers who gave the analysis consent |
 | Accountability | Every important action is in the audit log, including platform admins' actions on a shop (visible to the shop) |
 | Retention: do not keep longer than needed | Backups thin out automatically (up to 12 months). Other data has **no** deletion schedule yet (see 5) |
 
@@ -61,7 +61,7 @@ If the host does not allow migrations to create roles, the migration prints a no
 ## 5. Open items before go-live
 
 1. **Register** with the PDPC as controller/processor (the summaries say it is required; registration lasts five years).
-2. **Financial data is sensitive data** under the Act (per the summaries): processing needs prior written consent. Check that the farmer consent wording and record meet "written", and that it covers payment details, credit scoring, insurance checks and use for model training. Today `consentAt` means payments and statements; add a separate, explicit **"use my data for analysis and models"** consent and filter the views on it instead.
+2. **Financial data is sensitive data** under the Act (per the summaries): processing needs prior written consent. Check that the farmer consent wording and record meet "written", and that it covers payment details, credit scoring, insurance checks and use for model training. `consentAt` means payments and statements. The separate, explicit **"use my data for analysis and models"** consent now exists (`analysisConsentAt`, built December 2026) and the analytics views use it; the open part is the wording and the written record.
 3. **Cross-border transfers:** data sent outside Tanzania needs an adequacy basis or safeguards and, per the summaries, a PDPC permit. Check where each of these is hosted: the database host's region, the offsite backup bucket, the SMS provider, and any AI provider used by the assistant. Prefer a region or provider that keeps data in Tanzania, or get the permit.
 4. **Farmers' rights:** build a way to export one farmer's data and to correct or delete it on request (delete means removing it from live tables and letting it age out of backups; say so in the privacy notice).
 5. **Retention schedule:** decide how long deliveries, messages and audit entries are kept, then enforce it.

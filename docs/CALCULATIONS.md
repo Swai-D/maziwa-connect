@@ -102,9 +102,10 @@ The newest deliveries are deliberately spread over every stage so each screen ha
 | Payment consent | 106 / 110 | 17 / 18 |
 | Credit-profile consent | 56 / 110 | 8 / 18 |
 | Insurance consent | 51 / 110 | 13 / 18 |
+| Analysis consent | 77 / 110 | 13 / 18 |
 
 This is on purpose: some farmers can be shared with a bank or insurer and some cannot, so the demo can
-show both sides of every gate.
+show both sides of every gate. Analysis consent is set for 7 farmers in every 10, chosen from the farmer number rather than the random stream, so adding it did not change any other demo figure.
 
 ## 1.6 Credit-readiness distribution in the demo shop
 

@@ -184,7 +184,11 @@ export default function AppShell({
             <div className="row">
               <div className="col-sm-6">{t("footer.copyright", { year: new Date().getFullYear() })}</div>
               <div className="col-sm-6">
-                <div className="text-sm-end d-none d-sm-block">{t("footer.tagline")}</div>
+                <div className="text-sm-end d-none d-sm-block">
+                  <Link href="/privacy" className="me-3">{t("footer.privacy")}</Link>
+                  <Link href="/terms" className="me-3">{t("footer.terms")}</Link>
+                  {t("footer.tagline")}
+                </div>
               </div>
             </div>
           </div>
