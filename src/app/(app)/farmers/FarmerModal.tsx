@@ -19,6 +19,7 @@ export type FarmerFormData = {
   consent: boolean;
   creditConsent: boolean;
   insuranceConsent: boolean;
+  analysisConsent: boolean;
 };
 
 /** A button that opens the add form, or the edit form when `farmer` is given. */
@@ -37,6 +38,7 @@ export default function FarmerModal({ farmer }: { farmer?: FarmerFormData }) {
     consent: farmer?.consent ?? false,
     creditConsent: farmer?.creditConsent ?? false,
     insuranceConsent: farmer?.insuranceConsent ?? false,
+    analysisConsent: farmer?.analysisConsent ?? false,
   };
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState(blank);
@@ -126,6 +128,10 @@ export default function FarmerModal({ farmer }: { farmer?: FarmerFormData }) {
         <div className="form-check mt-2">
           <input id="fm-insurance-consent" type="checkbox" className="form-check-input" checked={form.insuranceConsent} onChange={(e) => set("insuranceConsent", e.target.checked)} />
           <label className="form-check-label" htmlFor="fm-insurance-consent">{t("farmers.insuranceConsentLabel")}</label>
+        </div>
+        <div className="form-check mt-2">
+          <input id="fm-analysis-consent" type="checkbox" className="form-check-input" checked={form.analysisConsent} onChange={(e) => set("analysisConsent", e.target.checked)} />
+          <label className="form-check-label" htmlFor="fm-analysis-consent">{t("farmers.analysisConsentLabel")}</label>
         </div>
       </Modal>
     </>

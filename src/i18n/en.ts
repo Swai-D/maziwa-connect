@@ -504,6 +504,7 @@ export const en = {
     consentLabel: "The farmer agrees that payment details may be sent to the bank and that statements may be issued.",
     creditConsentLabel: "The farmer agrees that a credit-readiness profile built from their delivery records may be shared with banks.",
     insuranceConsentLabel: "The farmer agrees that herd and delivery data may be shared with insurers.",
+    analysisConsentLabel: "The farmer agrees that their delivery and herd data may be used, without name or phone number, to analyse and improve models.",
     consentYes: "Given",
     consentNo: "Not given",
     consentOn: "Consent given on {date}",
@@ -530,6 +531,7 @@ export const en = {
       consent: "Consent",
       creditConsent: "Credit profile consent",
       insuranceConsent: "Insurance consent",
+      analysisConsent: "Analysis consent",
     },
     err: {
       name: "Enter the farmer's full name (2 to 120 characters).",

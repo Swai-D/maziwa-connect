@@ -37,7 +37,7 @@ Each of these is written in the texts as a position the founders can change. Con
 3. **Payments.** The Terms say the service is not a bank or payment provider and never holds money. Ask whether any licence is needed for sending payment instructions.
 4. **Liability cap and indemnity.** The cap is twelve months of fees; the shop indemnifies us for unlawful data. Both are commercial choices.
 5. **Retention.** The policy promises records are kept for the legally required period and backups for up to twelve months. A real retention schedule is still an open item in `docs/DATA_GOVERNANCE.md` (section 5).
-6. **Consent for analysis.** The policy says analysis uses only farmers with a recorded consent. Today that is the payments consent; a separate "use my data for analysis and models" consent is still to be built (`docs/DATA_GOVERNANCE.md`, section 5).
+6. **Consent for analysis.** Done: farmers now have a separate analysis consent (`analysisConsentAt`) and the analytics views use only it. Confirm the wording of the consent line with the advocate, and whether it must be recorded in writing (signed form or a message the farmer replies to).
 7. **Transfers outside Tanzania.** The policy says some providers may store data abroad and that safeguards or permits will be in place. Check where the database, backups and SMS are hosted and whether a permit is needed.
 8. **Data protection officer and PDPC registration.** The policy refers to both. Name the officer and register.
 9. **Google Fonts.** The sign-in pages load fonts from Google, which the policy discloses. Hosting the fonts ourselves would remove that.

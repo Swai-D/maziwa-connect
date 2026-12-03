@@ -87,6 +87,7 @@ export type DemoFarmer = {
   consentAt: Date | null;
   creditConsentAt: Date | null;
   insuranceConsentAt: Date | null;
+  analysisConsentAt: Date | null;
   createdAt: Date;
   persona: PersonaKey;
 };
@@ -210,6 +211,8 @@ export function generateDemo(opts: GenerateOptions): DemoPlan {
         consentAt: r() < 0.95 ? dayStart(firstDay) : null,
         creditConsentAt: r() < P.creditConsent ? dayStart(addDays(firstDay, Math.min(30, historyDays))) : null,
         insuranceConsentAt: r() < P.insuranceConsent ? dayStart(addDays(firstDay, Math.min(45, historyDays))) : null,
+        // Chosen from the farmer number, not from the random stream, so every other demo figure stays exactly as it was.
+        analysisConsentAt: farmerNo % 10 < 7 ? dayStart(addDays(firstDay, Math.min(20, historyDays))) : null,
         createdAt: dayStart(firstDay),
         persona: key,
       };

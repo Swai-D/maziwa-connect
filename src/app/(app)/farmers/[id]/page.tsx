@@ -64,7 +64,7 @@ export default async function FarmerPage({ params }: { params: Promise<{ id: str
         }
         actions={
           <FarmerModal
-            farmer={{ id: f.id, fullName: f.fullName, phone: f.phone, locale: isLocale(f.locale) ? f.locale : "sw", payoutChannel: f.payoutChannel, payoutHint: f.payoutHint, consent: f.consent, creditConsent: f.creditConsent, insuranceConsent: f.insuranceConsent }}
+            farmer={{ id: f.id, fullName: f.fullName, phone: f.phone, locale: isLocale(f.locale) ? f.locale : "sw", payoutChannel: f.payoutChannel, payoutHint: f.payoutHint, consent: f.consent, creditConsent: f.creditConsent, insuranceConsent: f.insuranceConsent, analysisConsent: f.analysisConsent }}
           />
         }
       />
@@ -91,6 +91,10 @@ export default async function FarmerPage({ params }: { params: Promise<{ id: str
               {row(
                 t("farmers.field.insuranceConsent"),
                 f.insuranceConsentAt ? t("farmers.consentOn", { date: formatDate(f.insuranceConsentAt, locale) }) : t("farmers.consentNo"),
+              )}
+              {row(
+                t("farmers.field.analysisConsent"),
+                f.analysisConsentAt ? t("farmers.consentOn", { date: formatDate(f.analysisConsentAt, locale) }) : t("farmers.consentNo"),
               )}
             </div>
           </div>

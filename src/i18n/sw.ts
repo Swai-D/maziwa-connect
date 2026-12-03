@@ -506,6 +506,7 @@ export const sw: Dict = {
     consentLabel: "Mkulima amekubali kuwa taarifa za malipo zitumwe benki na kwamba taarifa za miamala (statements) zitolewe.",
     creditConsentLabel: "Mkulima amekubali kuwa profile ya utayari wa mkopo inayotokana na rekodi zake za uwasilishaji ishirikishwe benki.",
     insuranceConsentLabel: "Mkulima amekubali kuwa data ya mifugo na uwasilishaji ishirikishwe kampuni za bima.",
+    analysisConsentLabel: "Mkulima amekubali kuwa data zake za uwasilishaji na mifugo zitumike, bila jina wala namba ya simu, kuchambua na kuboresha mifumo.",
     consentYes: "Ametoa",
     consentNo: "Hajatoa",
     consentOn: "Ridhaa ilitolewa tarehe {date}",
@@ -532,6 +533,7 @@ export const sw: Dict = {
       consent: "Ridhaa",
       creditConsent: "Ridhaa ya profile ya mkopo",
       insuranceConsent: "Ridhaa ya bima",
+      analysisConsent: "Ridhaa ya uchambuzi",
     },
     err: {
       name: "Weka jina kamili la mkulima (herufi 2 hadi 120).",

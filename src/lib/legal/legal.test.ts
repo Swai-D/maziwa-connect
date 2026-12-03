@@ -65,6 +65,18 @@ describe("legal texts", () => {
     }
   });
 
+  it("the policy lists as many consents as the farmer record keeps", () => {
+    const schema = fs.readFileSync(path.join(process.cwd(), "prisma", "schema.prisma"), "utf8");
+    const farmer = schema.match(/model Farmer \{[\s\S]*?\n\}/)![0];
+    const stored = [...farmer.matchAll(/^\s*(consent|\w+Consent)At\s/gm)].length;
+    expect(stored).toBe(4);
+    for (const lang of ["en", "sw"]) {
+      const text = raw(lang, "privacy");
+      const section = text.split(/^## 5\./m)[1].split(/^## 6\./m)[0];
+      expect((section.match(/^\d+\. \*\*/gm) ?? []).length).toBe(stored);
+    }
+  });
+
   it("the policy names every cookie the app sets", () => {
     for (const lang of ["en", "sw"]) {
       const text = raw(lang, "privacy");
