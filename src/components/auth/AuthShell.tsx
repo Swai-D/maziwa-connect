@@ -36,7 +36,13 @@ export default function AuthShell({ children, headerRight }: { children: ReactNo
         <div className="auth-pane-main">
           <div className="auth-card-wrap">{children}</div>
         </div>
-        <footer className="auth-pane-foot">{t("footer.copyright", { year: new Date().getFullYear() })}</footer>
+        <footer className="auth-pane-foot">
+          {t("footer.copyright", { year: new Date().getFullYear() })}
+          <span className="mx-1" aria-hidden="true">·</span>
+          <Link href="/privacy">{t("footer.privacy")}</Link>
+          <span className="mx-1" aria-hidden="true">·</span>
+          <Link href="/terms">{t("footer.terms")}</Link>
+        </footer>
       </section>
 
       <aside className="auth-hero">

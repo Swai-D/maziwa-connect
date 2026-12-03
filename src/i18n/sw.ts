@@ -67,6 +67,16 @@ export const sw: Dict = {
   footer: {
     copyright: "© {year} Agrismart.",
     tagline: "Ukusanyaji wa maziwa na malipo",
+    privacy: "Sera ya Faragha",
+    terms: "Masharti ya Huduma",
+  },
+  legal: {
+    updated: "Imesasishwa {date} · Toleo {version}",
+    onThisPage: "Kwenye ukurasa huu",
+    draft: "Waraka huu ni rasimu inayosubiri mapitio ya kisheria na unaweza kubadilika kabla haujaanza kutumika.",
+    notTranslated: "Andiko hili bado halipatikani kwa lugha yako, kwa hiyo linaonyeshwa kwa Kiingereza.",
+    backToSignIn: "Rudi kwenye kuingia",
+    otherDocs: "Nyaraka zinazohusiana",
   },
   assistant: {
     subtitle: "Uliza kuhusu uwasilishaji, idhini na malipo yako mwenyewe",
