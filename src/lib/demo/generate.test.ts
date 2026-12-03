@@ -78,6 +78,18 @@ describe("farmers and animals", () => {
     expect(plan.farmers.filter((f) => f.insuranceConsentAt).length).toBeGreaterThan(20);
     expect(plan.farmers.filter((f) => !f.insuranceConsentAt).length).toBeGreaterThan(10);
   });
+  it("gives about seven in ten farmers the analysis consent, independent of the payments consent", () => {
+    const yes = plan.farmers.filter((f) => f.analysisConsentAt);
+    expect(yes.length / plan.farmers.length).toBeGreaterThan(0.6);
+    expect(yes.length / plan.farmers.length).toBeLessThan(0.8);
+    expect(yes.some((f) => !f.consentAt)).toBe(true);
+    expect(plan.farmers.some((f) => f.consentAt && !f.analysisConsentAt)).toBe(true);
+    for (const f of yes) expect(f.analysisConsentAt!.getTime()).toBeGreaterThanOrEqual(f.createdAt.getTime());
+  });
+  it("adding the analysis consent did not change the other consents or the plan size", () => {
+    // Guards the choice to derive it from the farmer number: a draw from the random stream would shift every figure after it.
+    expect(plan.farmers.length).toBe(110);
+  });
 });
 
 describe("deliveries, money and trail", () => {

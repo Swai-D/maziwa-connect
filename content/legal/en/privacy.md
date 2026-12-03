@@ -47,20 +47,21 @@ Payout details and other financial information are treated as sensitive. They ar
 | Calculate farmer scores, milk forecasts and early warnings for the shop | The shop's legitimate interest in running its collection centre well |
 | Run accounts, keep the platform secure, prevent fraud and keep audit records | Our agreement with the shop, our legitimate interests and legal obligations |
 | Provide support and billing | Our agreement with the shop |
-| Improve and test models using de-identified data | The farmer's consent (section 7) |
+| Improve and test models using de-identified data | The farmer's separate analysis consent (sections 5 and 7) |
 | Comply with the law and respond to lawful requests from authorities | Legal obligation |
 
 We do not use personal data for advertising, and we do not sell it.
 
 ## 5. Consent
 
-For each farmer the platform records three separate consents, each with its date:
+For each farmer the platform records four separate consents, each with its date:
 
 1. **Payments and statements.** Payment details may be sent to the shop's bank, and statements may be issued.
 2. **Credit profile.** A credit-readiness profile built from delivery records may be shared with banks.
 3. **Insurance.** Herd and delivery data may be shared with insurers.
+4. **Analysis.** Delivery and herd data, without name or phone number, may be used in de-identified form to analyse and improve models (section 7).
 
-Each consent is optional and independent of the others. Not giving the credit or insurance consent does not stop a farmer's deliveries from being recorded. A farmer can withdraw any consent at any time through their collection centre. After withdrawal we stop using the data for that purpose. Withdrawal does not affect processing that was lawful before it.
+Each consent is optional and independent of the others. Not giving the credit, insurance or analysis consent does not stop a farmer's deliveries from being recorded. A farmer can withdraw any consent at any time through their collection centre. After withdrawal we stop using the data for that purpose. Withdrawal does not affect processing that was lawful before it.
 
 ## 6. Who we share personal data with
 
@@ -80,7 +81,7 @@ Our providers act on our instructions and are bound by contracts that require th
 
 - **Scores and forecasts.** Farmer scores, insurance eligibility checks, milk forecasts and early warnings are calculated from delivery records using published rules and statistics. They help people decide. They do not decide a grade, a price, a payment, a loan or an insurance cover, and staff always review them. The Models page in the application shows how each one works. A farmer may ask for a person to review any score or alert that concerns them.
 - **Assistant.** The assistant answers only from the signed-in person's own shop figures. It never shows phone numbers or payout details. At the date of this policy it does not send personal data to an outside AI provider. If that changes, we will update this policy first and require the shop's agreement.
-- **Analysis and model improvement.** We use one controlled, de-identified source. Names, phone numbers, farmer numbers and free-text notes are removed. Shops, centres and farmers are replaced by one-way codes. Dates are reduced to the day or the month. Only farmers with a recorded consent are included. Analysts use personal, read-only logins that we approve in writing for a stated purpose and record in an access register. We do not try to re-identify anyone, and we do not allow others to.
+- **Analysis and model improvement.** We use one controlled, de-identified source. Names, phone numbers, farmer numbers and free-text notes are removed. Shops, centres and farmers are replaced by one-way codes. Dates are reduced to the day or the month. Only farmers who gave the separate analysis consent are included, and a farmer who withdraws it disappears from this source at once. Analysts use personal, read-only logins that we approve in writing for a stated purpose and record in an access register. We do not try to re-identify anyone, and we do not allow others to.
 
 ## 8. Transfers outside Tanzania
 

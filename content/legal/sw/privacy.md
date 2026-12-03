@@ -47,20 +47,21 @@ Taarifa za malipo na taarifa nyingine za kifedha zinachukuliwa kuwa nyeti. Zinac
 | Kukokotoa alama za wakulima, utabiri wa maziwa na tahadhari za mapema kwa duka | Maslahi halali ya duka katika kuendesha kituo chake vizuri |
 | Kuendesha akaunti, kulinda jukwaa, kuzuia udanganyifu na kutunza kumbukumbu za ukaguzi | Makubaliano yetu na duka, maslahi yetu halali na wajibu wa kisheria |
 | Kutoa msaada na bili | Makubaliano yetu na duka |
-| Kuboresha na kujaribu mifumo kwa kutumia taarifa zisizotambulisha mtu | Idhini ya mkulima (kifungu cha 7) |
+| Kuboresha na kujaribu mifumo kwa kutumia taarifa zisizotambulisha mtu | Idhini tofauti ya mkulima ya uchambuzi (vifungu vya 5 na 7) |
 | Kutii sheria na kujibu maombi halali ya mamlaka | Wajibu wa kisheria |
 
 Hatutumii taarifa binafsi kwa matangazo, na hatuziuzi.
 
 ## 5. Idhini
 
-Kwa kila mkulima, jukwaa linarekodi idhini tatu tofauti, kila moja ikiwa na tarehe yake:
+Kwa kila mkulima, jukwaa linarekodi idhini nne tofauti, kila moja ikiwa na tarehe yake:
 
 1. **Malipo na taarifa za miamala.** Taarifa za malipo zinaweza kutumwa kwa benki ya duka, na taarifa za miamala zinaweza kutolewa.
 2. **Wasifu wa mkopo.** Wasifu wa utayari wa mkopo unaotokana na rekodi za uwasilishaji unaweza kushirikiwa na benki.
 3. **Bima.** Taarifa za mifugo na uwasilishaji zinaweza kushirikiwa na kampuni za bima.
+4. **Uchambuzi.** Taarifa za uwasilishaji na mifugo, bila jina wala namba ya simu, zinaweza kutumika katika hali isiyotambulisha mtu kuchambua na kuboresha mifumo (kifungu cha 7).
 
-Kila idhini ni ya hiari na inajitegemea. Kutotoa idhini ya mkopo au ya bima hakuzuii uwasilishaji wa mkulima kurekodiwa. Mkulima anaweza kuondoa idhini yoyote wakati wowote kupitia kituo chake cha kukusanya maziwa. Baada ya kuiondoa, tunaacha kutumia taarifa hizo kwa madhumuni hayo. Kuondoa idhini hakuathiri uchakataji uliokuwa halali kabla yake.
+Kila idhini ni ya hiari na inajitegemea. Kutotoa idhini ya mkopo, ya bima au ya uchambuzi hakuzuii uwasilishaji wa mkulima kurekodiwa. Mkulima anaweza kuondoa idhini yoyote wakati wowote kupitia kituo chake cha kukusanya maziwa. Baada ya kuiondoa, tunaacha kutumia taarifa hizo kwa madhumuni hayo. Kuondoa idhini hakuathiri uchakataji uliokuwa halali kabla yake.
 
 ## 6. Tunashiriki taarifa binafsi na nani
 
@@ -80,7 +81,7 @@ Watoa huduma wetu wanatenda kwa maelekezo yetu na wamefungwa na mikataba inayowa
 
 - **Alama na utabiri.** Alama za wakulima, ukaguzi wa ustahiki wa bima, utabiri wa maziwa na tahadhari za mapema hukokotolewa kutokana na rekodi za uwasilishaji kwa kutumia kanuni na takwimu zilizo wazi. Zinawasaidia watu kuamua. Haziamui daraja, bei, malipo, mkopo wala bima, na wafanyakazi huzipitia daima. Ukurasa wa Mifumo ndani ya programu unaeleza kila moja inavyofanya kazi. Mkulima anaweza kuomba mtu apitie alama au tahadhari yoyote inayomhusu.
 - **Msaidizi.** Msaidizi hujibu kutokana na takwimu za duka la mtumiaji aliyeingia tu. Haonyeshi namba za simu wala taarifa za malipo. Tarehe ya sera hii, haitumi taarifa binafsi kwa mtoa huduma wa AI wa nje. Hilo likibadilika, tutasasisha sera hii kwanza na kuhitaji makubaliano ya duka.
-- **Uchambuzi na kuboresha mifumo.** Tunatumia chanzo kimoja kinachodhibitiwa na kisichotambulisha mtu. Majina, namba za simu, namba za wakulima na maelezo ya maandishi huondolewa. Maduka, vituo na wakulima hubadilishwa kuwa misimbo isiyorudishika. Tarehe hupunguzwa hadi siku au mwezi. Ni wakulima waliorekodiwa kutoa idhini pekee wanaojumuishwa. Wachambuzi hutumia akaunti binafsi za kusoma tu ambazo tunaziidhinisha kwa maandishi kwa madhumuni yaliyotajwa na kuziandika kwenye daftari la ufikiaji. Hatujaribu kumtambua mtu yeyote, na hatuwaruhusu wengine kufanya hivyo.
+- **Uchambuzi na kuboresha mifumo.** Tunatumia chanzo kimoja kinachodhibitiwa na kisichotambulisha mtu. Majina, namba za simu, namba za wakulima na maelezo ya maandishi huondolewa. Maduka, vituo na wakulima hubadilishwa kuwa misimbo isiyorudishika. Tarehe hupunguzwa hadi siku au mwezi. Ni wakulima waliotoa idhini tofauti ya uchambuzi pekee wanaojumuishwa, na mkulima anayeiondoa hupotea kwenye chanzo hiki mara moja. Wachambuzi hutumia akaunti binafsi za kusoma tu ambazo tunaziidhinisha kwa maandishi kwa madhumuni yaliyotajwa na kuziandika kwenye daftari la ufikiaji. Hatujaribu kumtambua mtu yeyote, na hatuwaruhusu wengine kufanya hivyo.
 
 ## 8. Uhamishaji nje ya Tanzania
 
