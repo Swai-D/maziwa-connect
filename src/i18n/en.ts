@@ -65,6 +65,16 @@ export const en = {
   footer: {
     copyright: "© {year} Agrismart.",
     tagline: "Milk collection and payments",
+    privacy: "Privacy Policy",
+    terms: "Terms of Service",
+  },
+  legal: {
+    updated: "Last updated {date} · Version {version}",
+    onThisPage: "On this page",
+    draft: "This document is a draft awaiting legal review and may change before it takes effect.",
+    notTranslated: "This text is not available in your language yet, so it is shown in English.",
+    backToSignIn: "Back to sign in",
+    otherDocs: "Related documents",
   },
   assistant: {
     subtitle: "Ask about your own deliveries, approvals and payments",
