@@ -591,3 +591,12 @@ model BackupRun {
 
   @@index([startedAt])
 }
+
+/// Failed-attempt counters shared by every server instance (logins, public lookups, bank API key checks).
+model RateLimit {
+  key     String   @id
+  count   Int
+  resetAt DateTime
+
+  @@index([resetAt])
+}
