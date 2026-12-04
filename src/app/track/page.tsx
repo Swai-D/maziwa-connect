@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import { getT } from "@/i18n/server";
-import { isLimited, recordFailure } from "@/lib/auth/rate-limit";
+import { clientIp } from "@/lib/security/client-ip";
+import { forIp, isLimited, POLICIES, recordFailure, type Policy } from "@/lib/security/rate-limit";
 import { db } from "@/lib/db";
 import { normalizeOrder, validLast4 } from "@/lib/track";
 import { GradeBadge, StatusBadge } from "@/components/ui/Display";
@@ -23,16 +24,16 @@ export default async function TrackPage({ searchParams }: { searchParams: Promis
   const asked = !!(sp.order || sp.last4);
   const order = normalizeOrder(orderRaw);
 
-  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const ip = clientIp(await headers());
   // Limits per visitor and per order number, so the four digits cannot be tried one by one.
-  const keys = [`track|ip|${ip}`, `track|order|${order ?? orderRaw.toUpperCase()}`];
+  const keys: [string, Policy][] = [[`track|ip|${ip}`, forIp(POLICIES.trackIp, ip)], [`track|order|${order ?? orderRaw.toUpperCase()}`, POLICIES.trackOrder]];
   let state: "form" | "limited" | "notfound" | "found" = "form";
   let d: Found | null = null;
 
   if (asked) {
-    if (keys.some((k) => isLimited(k))) state = "limited";
+    if ((await Promise.all(keys.map(([k, p]) => isLimited(k, p)))).some(Boolean)) state = "limited";
     else if (!order || !validLast4(last4)) {
-      keys.forEach((k) => recordFailure(k));
+      await Promise.all(keys.map(([k, p]) => recordFailure(k, p)));
       state = "notfound";
     } else {
       const rows = (await db.delivery.findMany({
@@ -44,7 +45,7 @@ export default async function TrackPage({ searchParams }: { searchParams: Promis
         d = rows[0];
         state = "found";
       } else {
-        keys.forEach((k) => recordFailure(k)); // none, or ambiguous across centres: say the same thing
+        await Promise.all(keys.map(([k, p]) => recordFailure(k, p))); // none, or ambiguous across centres: say the same thing
         state = "notfound";
       }
     }

@@ -2,7 +2,8 @@ import { headers } from "next/headers";
 import Link from "next/link";
 import { isLocale } from "@/i18n";
 import { getT } from "@/i18n/server";
-import { isLimited, recordFailure } from "@/lib/auth/rate-limit";
+import { clientIp } from "@/lib/security/client-ip";
+import { forIp, isLimited, POLICIES, recordFailure } from "@/lib/security/rate-limit";
 import { db } from "@/lib/db";
 import { intact, normalizeCode, type ReceiptData } from "@/lib/receipts/core";
 import { qrSvg, siteOrigin, verifyUrl } from "@/lib/receipts/qr";
@@ -18,8 +19,9 @@ export const metadata = { title: "Check a receipt · Agrismart", robots: { index
 export default async function VerifyPage({ params }: { params: Promise<{ code: string }> }) {
   const { t } = await getT();
   const h = await headers();
-  const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const ip = clientIp(h);
   const throttle = `verify|${ip}`;
+  const policy = forIp(POLICIES.verifyIp, ip);
   const code = normalizeCode(decodeURIComponent((await params).code).slice(0, 40));
 
   const message = (text: string, tone: "warning" | "danger") => (
@@ -29,13 +31,13 @@ export default async function VerifyPage({ params }: { params: Promise<{ code: s
     </div>
   );
 
-  if (isLimited(throttle)) return message(t("receipt.tooMany"), "warning");
+  if (await isLimited(throttle, policy)) return message(t("receipt.tooMany"), "warning");
   const r = code
     ? ((await db.receipt.findUnique({ where: { code }, select: { code: true, locale: true, data: true, checksum: true } })) as { code: string; locale: string; data: unknown; checksum: string } | null)
     : null;
   const st = !r && code ? ((await db.farmerStatement.findUnique({ where: { code }, select: { code: true, locale: true, data: true, checksum: true } })) as { code: string; locale: string; data: unknown; checksum: string } | null) : null;
   if (!r && !st) {
-    recordFailure(throttle);
+    await recordFailure(throttle, policy);
     return message(t("receipt.notFound"), "warning");
   }
   if (st) {
