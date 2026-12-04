@@ -10,7 +10,8 @@ import { isLocale } from "@/i18n";
 import { accessState, canSignIn } from "@/lib/platform/subscription";
 import { homeFor } from "@/lib/auth/permissions";
 import { safeNext } from "@/lib/auth/redirect";
-import { clearFailures, isLimited, recordFailure } from "@/lib/auth/rate-limit";
+import { clientIp } from "@/lib/security/client-ip";
+import { clearFailures, forIp, isLimited, POLICIES, recordFailure } from "@/lib/security/rate-limit";
 import { SESSION_COOKIE, SESSION_TTL_SECONDS, signSession } from "@/lib/auth/session";
 
 export type LoginState = { error?: string };
@@ -28,9 +29,11 @@ export async function login(_prev: LoginState, form: FormData): Promise<LoginSta
   const { email, password } = parsed.data;
 
   const h = await headers();
-  const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-  const key = `${email}|${ip}`;
-  if (isLimited(key)) return { error: t("login.tooMany") };
+  const ip = clientIp(h);
+  // Two separate limits: one per account (so changing address does not help a guesser) and one per address (so one machine cannot try many accounts).
+  const accountKey = `login|acct|${email}`;
+  const ipKey = `login|ip|${ip}`;
+  if ((await isLimited(accountKey, POLICIES.loginAccount)) || (await isLimited(ipKey, forIp(POLICIES.loginIp, ip)))) return { error: t("login.tooMany") };
 
   const user = await db.user.findUnique({
     where: { email },
@@ -39,10 +42,11 @@ export async function login(_prev: LoginState, form: FormData): Promise<LoginSta
   // Always run one bcrypt comparison so timing does not reveal whether the email exists.
   const ok = await verifyPassword(password, user?.passwordHash ?? DUMMY_HASH);
   if (!user || !user.active || !ok) {
-    recordFailure(key);
+    await recordFailure(accountKey, POLICIES.loginAccount);
+    await recordFailure(ipKey, forIp(POLICIES.loginIp, ip));
     return { error: GENERIC };
   }
-  clearFailures(key);
+  await clearFailures(accountKey); // the address counter is not cleared: it counts every account that address tried
   // Right password, but the shop is switched off: say so plainly (only after the password is proven, so this reveals nothing to strangers).
   if (!canSignIn(accessState(user.organization))) return { error: t("login.suspended") };
 

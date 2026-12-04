@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
-import { clearFailures, isLimited, recordFailure } from "@/lib/auth/rate-limit";
+import { clientIp } from "@/lib/security/client-ip";
+import { clearFailures, forIp, isLimited, POLICIES, recordFailure } from "@/lib/security/rate-limit";
 import { accessState, canSignIn } from "@/lib/platform/subscription";
 import { bearerToken, hashApiKey } from "./keys";
 import { apiError, type ApiResult, type BankClientCtx } from "./service";
@@ -15,26 +16,27 @@ type Authed = BankClientCtx & { active: boolean };
 /** Shared wrapper for every /api/v1 route: check the API key, run the handler, log the call, answer in JSON. */
 export async function bankRoute(req: Request, path: string, run: (client: BankClientCtx) => Promise<ApiResult>): Promise<Response> {
   const started = Date.now();
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const ip = clientIp(req.headers);
+  const policy = forIp(POLICIES.bankIp, ip);
   let client = null as Authed | null;
   let result: ApiResult;
 
   try {
     const throttle = `bank|${ip}`;
     const token = bearerToken(req.headers.get("authorization"));
-    if (isLimited(throttle)) {
+    if (await isLimited(throttle, policy)) {
       result = apiError(429, "rate_limited", "Too many failed attempts. Try again in 15 minutes");
     } else {
       client = token ? ((await db.bankClient.findUnique({ where: { apiKeyHash: hashApiKey(token) }, select: { id: true, organizationId: true, name: true, active: true } })) as Authed | null) : null;
       if (!client || !client.active) {
-        recordFailure(throttle);
+        await recordFailure(throttle, policy);
         client = null;
         result = apiError(401, "invalid_api_key", "Missing, wrong or disabled API key");
       } else if (!(await shopMayUseApi(client.organizationId))) {
-        clearFailures(throttle); // the key is right; the shop is switched off
+        await clearFailures(throttle); // the key is right; the shop is switched off
         result = apiError(403, "organization_suspended", "This organisation's access is switched off. Contact the platform team");
       } else {
-        clearFailures(throttle);
+        await clearFailures(throttle);
         result = await run(client);
       }
     }
