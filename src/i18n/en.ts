@@ -661,6 +661,7 @@ export const en = {
     saving: "Saving…",
     gradeIs: "Grade",
     pricePerLitre: "Price per litre",
+    trackingCode: "Tracking code",
     total: "Total",
     reviewNote: "Check the figures. The grade and price come from the rules; they are not typed.",
     noPriceWarn: "No price is set for {grade}. The delivery is saved without a price until a manager sets the price list.",
@@ -923,8 +924,8 @@ export const en = {
     resent: "Message queued again.",
     status: { QUEUED: "Waiting", SENT: "Sent", FAILED: "Failed" },
     msg: {
-      approved: "Agrismart: {number} approved. {litres} L at TZS {price}/L = TZS {total}. Payment is being processed.",
-      paid: "Agrismart: {number} paid. TZS {total} sent. Bank ref {ref}.",
+      approved: "Agrismart: {number} approved. {litres} L at TZS {price}/L = TZS {total}. Payment is being processed. Track code {code}",
+      paid: "Agrismart: {number} paid. TZS {total} sent. Bank ref {ref}. Track code {code}",
     },
     err: { notFound: "That message was not found or has already been sent.", server: "Something went wrong. Please try again." },
   },
@@ -977,11 +978,11 @@ export const en = {
   },
   track: {
     title: "Track your delivery",
-    text: "Enter your order number and the last 4 digits of the phone number you registered.",
-    order: "Order number",
+    text: "Enter the tracking code from your text message and the last 4 digits of the phone number you registered.",
+    code: "Tracking code",
     last4: "Last 4 digits",
     check: "Check",
-    notFound: "We could not find that delivery. Check the order number and the 4 digits, or ask the collection center.",
+    notFound: "We could not find that delivery. Check the tracking code and the 4 digits, or ask the collection center.",
     limited: "Too many tries. Please wait a while and try again.",
   },
   herd: {

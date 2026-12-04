@@ -107,6 +107,7 @@ export async function listDeliveries(
 export type DeliveryDetail = {
   id: string;
   number: string;
+  trackingCode: string | null;
   farmer: { id: string; fullName: string; code: string };
   recordedBy: string;
   litres: number;
@@ -155,6 +156,7 @@ export async function getDelivery(session: Session, id: string): Promise<Deliver
     return {
       id: d.id,
       number: d.number,
+      trackingCode: d.trackingCode ?? null,
       farmer: d.farmer,
       recordedBy: d.recordedBy.name,
       litres: Number(d.litres),

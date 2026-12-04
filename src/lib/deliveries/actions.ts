@@ -7,6 +7,7 @@ import { recordAudit } from "@/lib/audit";
 import { farmerScope } from "@/lib/farmers/queries";
 import { gradeMilk, parseReadings, type Grade, type ReadingError } from "@/lib/grading/engine";
 import { priceDelivery } from "@/lib/pricing";
+import { newTrackingCode } from "@/lib/track";
 import { formatNumber, nextSequence } from "@/lib/sequence";
 import type { Key } from "@/i18n";
 import { getSetup } from "./queries";
@@ -80,12 +81,17 @@ export async function recordDelivery(input: unknown): Promise<RecordResult> {
     const status: SavedStatus = !result.accepted ? "REJECTED" : price === null ? "GRADED" : "PENDING_APPROVAL";
     const temperature = typeof parsed.readings.temperature === "number" ? parsed.readings.temperature : null;
 
+    // A hard-to-guess code for public tracking. Checked before saving; the database also refuses a repeat.
+    let trackingCode = newTrackingCode();
+    for (let i = 0; i < 5 && (await db.delivery.findUnique({ where: { trackingCode }, select: { id: true } })); i++) trackingCode = newTrackingCode();
+
     const created = await db.$transaction(async (tx: Tx) => {
       const number = formatNumber("DL", await nextSequence(tx, session.organizationId, "delivery"));
       const delivery = await tx.delivery.create({
         data: {
           organizationId: session.organizationId,
           number,
+          trackingCode,
           centerId: farmer.centerId,
           farmerId: farmer.id,
           recordedById: session.userId,

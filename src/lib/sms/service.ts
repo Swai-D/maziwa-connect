@@ -10,8 +10,8 @@ import { buildSms, type SmsKind } from "./templates";
 export async function queueSms(tx: Tx, a: { organizationId: string; deliveryId: string; kind: SmsKind }): Promise<string | null> {
   const d = (await tx.delivery.findFirst({
     where: { id: a.deliveryId, organizationId: a.organizationId },
-    select: { number: true, litres: true, pricePerLitre: true, totalAmount: true, paymentRequest: { select: { bankReference: true } }, farmer: { select: { phone: true, locale: true } } },
-  })) as { number: string; litres: unknown; pricePerLitre: unknown; totalAmount: unknown; paymentRequest?: { bankReference: string | null } | null; farmer: { phone?: string | null; locale?: string | null } } | null;
+    select: { number: true, trackingCode: true, litres: true, pricePerLitre: true, totalAmount: true, paymentRequest: { select: { bankReference: true } }, farmer: { select: { phone: true, locale: true } } },
+  })) as { number: string; trackingCode: string | null; litres: unknown; pricePerLitre: unknown; totalAmount: unknown; paymentRequest?: { bankReference: string | null } | null; farmer: { phone?: string | null; locale?: string | null } } | null;
   if (!d || d.totalAmount === null || !d.farmer.phone) return null;
   const reference = `${a.kind}:${a.deliveryId}`;
   if (await tx.smsMessage.findFirst({ where: { organizationId: a.organizationId, reference }, select: { id: true } })) return null;
@@ -21,6 +21,7 @@ export async function queueSms(tx: Tx, a: { organizationId: string; deliveryId: 
     pricePerLitre: d.pricePerLitre === null ? null : Number(d.pricePerLitre),
     total: Number(d.totalAmount),
     bankReference: d.paymentRequest?.bankReference ?? null,
+    trackingCode: d.trackingCode,
   });
   const m = (await tx.smsMessage.create({ data: { organizationId: a.organizationId, deliveryId: a.deliveryId, toPhone: d.farmer.phone, body, reference }, select: { id: true } })) as { id: string };
   return m.id;
