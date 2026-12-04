@@ -3,15 +3,15 @@ import { buildSms } from "./templates";
 import { sendViaProvider } from "./provider";
 import type { SmsConfig } from "@/lib/settings/config";
 
-const facts = { number: "DL-000042", litres: 20.5, pricePerLitre: 1100, total: 22550, bankReference: "TXN-77" };
+const facts = { number: "DL-000042", litres: 20.5, pricePerLitre: 1100, total: 22550, bankReference: "TXN-77", trackingCode: "K7Q2M9XD4R" };
 
 describe("farmer messages", () => {
   it("says what was approved, in the farmer's language", () => {
-    expect(buildSms("approved", "en", facts)).toBe("Agrismart: DL-000042 approved. 20.5 L at TZS 1,100/L = TZS 22,550. Payment is being processed.");
+    expect(buildSms("approved", "en", facts)).toBe("Agrismart: DL-000042 approved. 20.5 L at TZS 1,100/L = TZS 22,550. Payment is being processed. Track code K7Q2M-9XD4R");
     expect(buildSms("approved", "sw", facts)).toContain("imeidhinishwa");
   });
   it("says what was paid, with the bank reference", () => {
-    expect(buildSms("paid", "en", facts)).toBe("Agrismart: DL-000042 paid. TZS 22,550 sent. Bank ref TXN-77.");
+    expect(buildSms("paid", "en", facts)).toBe("Agrismart: DL-000042 paid. TZS 22,550 sent. Bank ref TXN-77. Track code K7Q2M-9XD4R");
     expect(buildSms("paid", "sw", { ...facts, bankReference: null })).toContain("Rejea ya benki -");
   });
   it("stays plain enough for one normal SMS", () => {
@@ -54,5 +54,9 @@ describe("provider", () => {
     expect(fetchSpy.mock.calls[0][0]).toContain("/test/");
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error(`connect ECONNREFUSED ${FAKE_USER}`)));
     expect(JSON.stringify(await sendViaProvider(c, "255712345678", "hi", "r1"))).not.toContain(FAKE_USER);
+  });
+  it("still fits one 160-character text with the largest numbers", () => {
+    const big = { number: "DL-999999", litres: 9999.99, pricePerLitre: 99999, total: 999999999, bankReference: "TXN-1234567890", trackingCode: "K7Q2M9XD4R" };
+    for (const k of ["approved", "paid"] as const) for (const l of ["en", "sw"] as const) expect(buildSms(k, l, big).length, `${k} ${l}`).toBeLessThanOrEqual(160);
   });
 });

@@ -663,6 +663,7 @@ export const sw: Dict = {
     saving: "Inahifadhi…",
     gradeIs: "Daraja",
     pricePerLitre: "Bei kwa lita",
+    trackingCode: "Msimbo wa kufuatilia",
     total: "Jumla",
     reviewNote: "Kagua takwimu. Daraja na bei vinatokana na kanuni; haviandikwi kwa mkono.",
     noPriceWarn: "Hakuna bei iliyowekwa kwa {grade}. Mapokezi yatahifadhiwa bila bei hadi meneja aweke orodha ya bei.",
@@ -925,8 +926,8 @@ export const sw: Dict = {
     resent: "Ujumbe umewekwa tena kwenye foleni.",
     status: { QUEUED: "Unasubiri", SENT: "Umetumwa", FAILED: "Umeshindikana" },
     msg: {
-      approved: "Agrismart: {number} imeidhinishwa. Lita {litres} kwa TZS {price}/L = TZS {total}. Malipo yanashughulikiwa.",
-      paid: "Agrismart: {number} imelipwa. TZS {total} imetumwa. Rejea ya benki {ref}.",
+      approved: "Agrismart: {number} imeidhinishwa. Lita {litres} kwa TZS {price}/L = TZS {total}. Malipo yanashughulikiwa. Msimbo wa kufuatilia {code}",
+      paid: "Agrismart: {number} imelipwa. TZS {total} imetumwa. Rejea ya benki {ref}. Msimbo wa kufuatilia {code}",
     },
     err: { notFound: "Ujumbe huo haukupatikana au umeshatumwa.", server: "Kuna tatizo. Tafadhali jaribu tena." },
   },
@@ -979,11 +980,11 @@ export const sw: Dict = {
   },
   track: {
     title: "Fuatilia uwasilishaji wako",
-    text: "Weka namba ya oda yako na tarakimu 4 za mwisho za namba ya simu uliyosajili.",
-    order: "Namba ya oda",
+    text: "Weka msimbo wa kufuatilia kutoka kwenye ujumbe wako na tarakimu 4 za mwisho za namba ya simu uliyosajili.",
+    code: "Msimbo wa kufuatilia",
     last4: "Tarakimu 4 za mwisho",
     check: "Angalia",
-    notFound: "Hatukuweza kupata uwasilishaji huo. Angalia namba ya oda na tarakimu 4, au uulize kituo cha ukusanyaji.",
+    notFound: "Hatukuweza kupata uwasilishaji huo. Angalia msimbo wa kufuatilia na tarakimu 4, au uulize kituo cha ukusanyaji.",
     limited: "Majaribio mengi mno. Subiri kidogo kisha ujaribu tena.",
   },
   herd: {
