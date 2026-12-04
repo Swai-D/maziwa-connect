@@ -1,3 +1,4 @@
+import { formatTrackingCode } from "@/lib/track";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireSection } from "@/lib/auth/guard";
@@ -56,6 +57,7 @@ export default async function DeliveryPage({ params }: { params: Promise<{ id: s
             <div className="card-body">
               <h5 className="card-title mb-2">{t("delivery.summary")}</h5>
               {row(t("delivery.colFarmer"), <Link href={`/farmers/${d.farmer.id}`}>{d.farmer.fullName}</Link>)}
+              {d.trackingCode && row(t("delivery.trackingCode"), formatTrackingCode(d.trackingCode))}
               {row(t("delivery.colLitres"), formatLitres(d.litres, locale))}
               {row(t("delivery.colGrade"), <GradeBadge grade={d.grade} t={t} />)}
               {row(t("delivery.pricePerLitre"), d.pricePerLitre === null ? t("delivery.notPriced") : formatTzs(d.pricePerLitre, locale))}

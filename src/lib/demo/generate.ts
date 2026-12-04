@@ -4,6 +4,7 @@ import { priceDelivery } from "@/lib/pricing";
 import { buildSms } from "@/lib/sms/templates";
 import { addDays, daysBetween } from "@/lib/scoring/core";
 import { eatDay } from "@/lib/statements/core";
+import { CODE_ALPHABET, CODE_LENGTH } from "@/lib/track";
 import { COW_NAMES, farmerName } from "./people";
 
 /**
@@ -93,7 +94,7 @@ export type DemoFarmer = {
 };
 export type DemoAnimal = { id: string; farmerId: string; tag: string; sex: "FEMALE" | "MALE"; breed: string | null; birthDate: Date | null; status: "ACTIVE" | "SOLD" | "DIED"; lastVaccinatedAt: Date | null };
 export type DemoDelivery = {
-  id: string; number: string; farmerId: string; litres: number; temperatureC: number; measurements: unknown; grade: "GRADE_1" | "GRADE_2" | "GRADE_3" | "GRADE_4";
+  id: string; number: string; trackingCode: string; farmerId: string; litres: number; temperatureC: number; measurements: unknown; grade: "GRADE_1" | "GRADE_2" | "GRADE_3" | "GRADE_4";
   pricePerLitre: number | null; totalAmount: number | null; status: string; rejectionReason: string | null; approvedById: string | null; approvedAt: Date | null; createdAt: Date;
 };
 export type DemoEvent = { deliveryId: string; fromStatus: string | null; toStatus: string; actorId: string; note: string | null; createdAt: Date };
@@ -194,6 +195,7 @@ export function generateDemo(opts: GenerateOptions): DemoPlan {
 
   type Raw = { farmer: DemoFarmer; at: Date; litres: number; readings: Readings; result: ReturnType<typeof gradeMilk> };
   const raws: Raw[] = [];
+  const codes = new Set<string>();
 
   for (const key of Object.keys(PERSONAS) as PersonaKey[]) {
     const P = PERSONAS[key];
@@ -290,6 +292,10 @@ export function generateDemo(opts: GenerateOptions): DemoPlan {
     deliveryNo++;
     const number = `DL-${String(deliveryNo).padStart(6, "0")}`;
     const did = id("d", deliveryNo);
+    let trackingCode = "";
+    do trackingCode = Array.from({ length: CODE_LENGTH }, () => CODE_ALPHABET[Math.floor(r() * CODE_ALPHABET.length)]).join("");
+    while (codes.has(trackingCode));
+    codes.add(trackingCode);
     const res = x.result;
     const grade = res.grade as DemoDelivery["grade"];
     const t0 = x.at.getTime();
@@ -302,7 +308,7 @@ export function generateDemo(opts: GenerateOptions): DemoPlan {
     const price = res.accepted ? DEFAULT_PRICES[res.grade as "GRADE_1" | "GRADE_2" | "GRADE_3"] : null;
     const total = price === null ? null : priceDelivery(x.litres, price);
     const base: DemoDelivery = {
-      id: did, number, farmerId: x.farmer.id, litres: x.litres, temperatureC: x.readings.temperature as number, measurements, grade,
+      id: did, number, trackingCode, farmerId: x.farmer.id, litres: x.litres, temperatureC: x.readings.temperature as number, measurements, grade,
       pricePerLitre: price, totalAmount: total, status: "GRADED", rejectionReason: null, approvedById: null, approvedAt: null, createdAt: x.at,
     };
     ev(null, "GRADED", refs.operatorId, x.at);
@@ -379,7 +385,7 @@ export function generateDemo(opts: GenerateOptions): DemoPlan {
       const failed = smsNo % 23 === 0;
       sms.push({
         id: id("s", smsNo), deliveryId: did, toPhone: x.farmer.phone,
-        body: buildSms("paid", x.farmer.locale, { number, litres: x.litres, pricePerLitre: price, total: total as number, bankReference: ref }),
+        body: buildSms("paid", x.farmer.locale, { number, litres: x.litres, pricePerLitre: price, total: total as number, bankReference: ref, trackingCode }),
         status: failed ? "FAILED" : "SENT", providerMessageId: failed ? null : `demo-${smsNo}`, reference: number,
         error: failed ? "Number not reachable" : null, createdAt: paidAt, sentAt: failed ? null : new Date(paidAt.getTime() + 4000),
       });
