@@ -78,6 +78,8 @@ describe("validateFarmer", () => {
   });
   it("keeps the insurance consent separate from the other two", () => {
     expect(validateFarmer(good)).toMatchObject({ ok: true, data: { consent: true, creditConsent: false, insuranceConsent: false } });
+    expect(validateFarmer(good)).toMatchObject({ ok: true, data: { analysisConsent: false } });
+    expect(validateFarmer({ ...good, consent: false, analysisConsent: true })).toMatchObject({ ok: true, data: { consent: false, analysisConsent: true } });
     expect(validateFarmer({ ...good, consent: false, insuranceConsent: true })).toMatchObject({ ok: true, data: { consent: false, creditConsent: false, insuranceConsent: true } });
   });
   it("reports each bad field", () => {

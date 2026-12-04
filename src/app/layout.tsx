@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   title: "Agrismart",
   description:
     "Milk collection-center platform: quality grading, price approval, bank payments and farmer records.",
-  icons: { icon: "/assets/images/eating.png" },
+  icons: { icon: "/assets/images/cow-logo.gif" },
 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {

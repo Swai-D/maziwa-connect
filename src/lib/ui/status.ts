@@ -49,7 +49,7 @@ export const TONE_HEX: Record<Tone, string> = {
   secondary: "#8f98b3",
   info: "#50a5f1",
   warning: "#f1b44c",
-  primary: "#556ee6",
+  primary: "#009933",
   danger: "#f46a6a",
   success: "#34c38f",
 };

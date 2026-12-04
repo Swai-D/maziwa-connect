@@ -67,6 +67,16 @@ export const sw: Dict = {
   footer: {
     copyright: "© {year} Agrismart.",
     tagline: "Ukusanyaji wa maziwa na malipo",
+    privacy: "Sera ya Faragha",
+    terms: "Masharti ya Huduma",
+  },
+  legal: {
+    updated: "Imesasishwa {date} · Toleo {version}",
+    onThisPage: "Kwenye ukurasa huu",
+    draft: "Waraka huu ni rasimu inayosubiri mapitio ya kisheria na unaweza kubadilika kabla haujaanza kutumika.",
+    notTranslated: "Andiko hili bado halipatikani kwa lugha yako, kwa hiyo linaonyeshwa kwa Kiingereza.",
+    backToSignIn: "Rudi kwenye kuingia",
+    otherDocs: "Nyaraka zinazohusiana",
   },
   assistant: {
     subtitle: "Uliza kuhusu uwasilishaji, idhini na malipo yako mwenyewe",
@@ -358,6 +368,10 @@ export const sw: Dict = {
     suspended: "Huduma ya shirika hili imesitishwa. Tafadhali wasiliana na timu ya jukwaa.",
     expiredNotice: "Umetolewa kwenye mfumo. Tafadhali ingia tena.",
     pageTitle: "Ingia",
+    emailPlaceholder: "jina@mfano.com",
+    help: "Huna akaunti bado? Mwombe msimamizi wa shirika lako akualike.",
+    stories: "Wanachosema watumiaji",
+    chips: { grading: "Madaraja ya ubora", approval: "Idhini ya bei", bank: "Malipo ya benki", sms: "Risiti za SMS" },
     showcase: {
       q1: "Kila lita ina thamani. Agrismart huweka wakulima, madaraja ya ubora, bei na malipo pamoja katika kumbukumbu moja iliyo wazi.",
       r1: "Meneja wa Kituo cha Ukusanyaji",
@@ -492,6 +506,7 @@ export const sw: Dict = {
     consentLabel: "Mkulima amekubali kuwa taarifa za malipo zitumwe benki na kwamba taarifa za miamala (statements) zitolewe.",
     creditConsentLabel: "Mkulima amekubali kuwa profile ya utayari wa mkopo inayotokana na rekodi zake za uwasilishaji ishirikishwe benki.",
     insuranceConsentLabel: "Mkulima amekubali kuwa data ya mifugo na uwasilishaji ishirikishwe kampuni za bima.",
+    analysisConsentLabel: "Mkulima amekubali kuwa data zake za uwasilishaji na mifugo zitumike, bila jina wala namba ya simu, kuchambua na kuboresha mifumo.",
     consentYes: "Ametoa",
     consentNo: "Hajatoa",
     consentOn: "Ridhaa ilitolewa tarehe {date}",
@@ -518,6 +533,7 @@ export const sw: Dict = {
       consent: "Ridhaa",
       creditConsent: "Ridhaa ya profile ya mkopo",
       insuranceConsent: "Ridhaa ya bima",
+      analysisConsent: "Ridhaa ya uchambuzi",
     },
     err: {
       name: "Weka jina kamili la mkulima (herufi 2 hadi 120).",

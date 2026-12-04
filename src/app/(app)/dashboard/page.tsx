@@ -42,7 +42,7 @@ export default async function DashboardPage() {
             <>
               {dateText} ·{" "}
               <Link href="/approvals" className="fw-semibold text-danger">
-                {t(data.counts.PENDING_APPROVAL === 1 ? "dashboard.needApprovalOne" : "dashboard.needApprovalMany", { count: data.counts.PENDING_APPROVAL })}
+                {t(data.counts.PENDING_APPROVAL === 1 ? "dashboard.needApprovalOne" : "dashboard.needApprovalMany", { count: data.counts.PENDING_APPROVAL.toLocaleString("en-US") })}
               </Link>
             </>
           ) : (
@@ -78,6 +78,7 @@ export default async function DashboardPage() {
     );
   }
 
+  const count = (n: number) => n.toLocaleString("en-US");
   const pct = (n: number) => (data.total ? Math.round((n / data.total) * 100) : 0);
   const c = data.counts;
   const withBank = c.SENT_TO_BANK + c.BANK_APPROVED;
@@ -102,7 +103,7 @@ export default async function DashboardPage() {
               {t("dashboard.gettingStarted")}
             </h5>
             <div className="text-muted dx-s mb-2">
-              {t("dashboard.stepsDone", { done: data.steps.length - stepsLeft.length, total: data.steps.length })}
+              {t("dashboard.stepsDone", { done: count(data.steps.length - stepsLeft.length), total: count(data.steps.length) })}
             </div>
             <div className="progress mb-2" style={{ height: 6 }}>
               <div className="progress-bar" style={{ width: `${((data.steps.length - stepsLeft.length) / data.steps.length) * 100}%` }} />
@@ -128,11 +129,11 @@ export default async function DashboardPage() {
       )}
 
       <div className="row g-3 mb-3 align-items-stretch">
-        <KpiCard label={t("dashboard.litresToday")} value={formatLitres(data.litresToday, locale)} hint={t(data.deliveriesToday === 1 ? "dashboard.deliveriesTodayOne" : "dashboard.deliveriesTodayMany", { count: data.deliveriesToday })} tone="primary" iconImage="/assets/images/drop.png" />
-        <KpiCard label={t("dashboard.awaitingApproval")} value={c.PENDING_APPROVAL} hint={t("dashboard.awaitingApprovalHint")} tone="warning" icon="bx-time-five" pct={pct(c.PENDING_APPROVAL)} alert={c.PENDING_APPROVAL > 0} />
-        <KpiCard label={t("dashboard.withBank")} value={withBank} hint={t("dashboard.withBankHint")} tone="info" icon="bx-transfer" pct={pct(withBank)} />
-        <KpiCard label={t("dashboard.paid")} value={c.PAID} hint={t("dashboard.paidHint")} tone="success" icon="bx-check-circle" pct={pct(c.PAID)} />
-        <KpiCard label={t("dashboard.problems")} value={problems} hint={t("dashboard.problemsHint")} tone="danger" icon="bx-error-circle" pct={pct(problems)} />
+        <KpiCard label={t("dashboard.litresToday")} value={formatLitres(data.litresToday, locale)} hint={t(data.deliveriesToday === 1 ? "dashboard.deliveriesTodayOne" : "dashboard.deliveriesTodayMany", { count: count(data.deliveriesToday) })} tone="primary" iconImage="/assets/images/drop.png" />
+        <KpiCard label={t("dashboard.awaitingApproval")} value={count(c.PENDING_APPROVAL)} hint={t("dashboard.awaitingApprovalHint")} tone="warning" icon="bx-time-five" pct={pct(c.PENDING_APPROVAL)} alert={c.PENDING_APPROVAL > 0} />
+        <KpiCard label={t("dashboard.withBank")} value={count(withBank)} hint={t("dashboard.withBankHint")} tone="info" icon="bx-transfer" pct={pct(withBank)} />
+        <KpiCard label={t("dashboard.paid")} value={count(c.PAID)} hint={t("dashboard.paidHint")} tone="success" icon="bx-check-circle" pct={pct(c.PAID)} />
+        <KpiCard label={t("dashboard.problems")} value={count(problems)} hint={t("dashboard.problemsHint")} tone="danger" icon="bx-error-circle" pct={pct(problems)} />
       </div>
 
       {fig && (
@@ -170,7 +171,7 @@ export default async function DashboardPage() {
                     const tone = GRADE_TONES[g.grade] ?? "secondary";
                     return (
                       <div key={g.grade} className="mb-2">
-                        <div className="d-flex justify-content-between"><span className="fw-medium">{gradeLabel(g.grade, t)}</span><span className="text-muted dx-s">{t("dashboard.gradeMixRow", { litres: formatLitres(g.litres, locale), count: g.deliveries })}</span></div>
+                        <div className="d-flex justify-content-between"><span className="fw-medium">{gradeLabel(g.grade, t)}</span><span className="text-muted dx-s">{t("dashboard.gradeMixRow", { litres: formatLitres(g.litres, locale), count: count(g.deliveries) })}</span></div>
                         <div className="progress" style={{ height: 6 }}><div className="progress-bar" style={{ width: `${(g.litres / total) * 100}%`, background: TONE_HEX[tone] }} /></div>
                       </div>
                     );
@@ -209,7 +210,7 @@ export default async function DashboardPage() {
                       <div key={s.key} className="dx-lg">
                         <i style={{ background: s.hex }} />
                         <div>
-                          <div className="dx-lgn"><b className="text-body">{s.n.toLocaleString("en-US")}</b> · {s.label} <span className="text-muted dx-s">{pct(s.n)}%</span></div>
+                          <div className="dx-lgn"><b className="text-body">{count(s.n)}</b> · {s.label} <span className="text-muted dx-s">{pct(s.n)}%</span></div>
                           <div className="text-muted dx-s">{s.hint}</div>
                         </div>
                       </div>

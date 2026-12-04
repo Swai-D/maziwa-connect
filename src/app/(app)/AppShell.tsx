@@ -20,11 +20,11 @@ function Logo() {
     <>
       <span className="logo-sm">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/assets/images/eating.png" alt="Agrismart" height={30} />
+        <img src="/assets/images/cow-logo.gif" alt="Agrismart" height={30} />
       </span>
       <span className="logo-lg">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/assets/images/eating.png" alt="" height={24} /> <span className="logo-txt">Agrismart</span>
+        <img src="/assets/images/cow-logo.gif" alt="" height={24} /> <span className="logo-txt">Agrismart</span>
       </span>
     </>
   );
@@ -184,7 +184,11 @@ export default function AppShell({
             <div className="row">
               <div className="col-sm-6">{t("footer.copyright", { year: new Date().getFullYear() })}</div>
               <div className="col-sm-6">
-                <div className="text-sm-end d-none d-sm-block">{t("footer.tagline")}</div>
+                <div className="text-sm-end d-none d-sm-block">
+                  <Link href="/privacy" className="me-3">{t("footer.privacy")}</Link>
+                  <Link href="/terms" className="me-3">{t("footer.terms")}</Link>
+                  {t("footer.tagline")}
+                </div>
               </div>
             </div>
           </div>

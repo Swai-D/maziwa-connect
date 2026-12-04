@@ -183,6 +183,8 @@ model Farmer {
   creditConsentAt DateTime?
   /// Separate consent: herd and delivery data may be shared with insurers.
   insuranceConsentAt DateTime?
+  /// Separate consent: de-identified delivery and herd data may be used to analyse and improve models (see the analytics schema).
+  analysisConsentAt DateTime?
   /// Language of this farmer's SMS and receipts.
   locale         String        @default("sw")
   createdAt      DateTime      @default(now())

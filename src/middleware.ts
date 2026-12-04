@@ -8,6 +8,8 @@ export async function middleware(req: NextRequest) {
 
   // Public pages: anyone with a receipt code can check it; farmers can track a delivery.
   if (pathname === "/verify" || pathname.startsWith("/verify/") || pathname === "/track") return NextResponse.next();
+  // The legal pages must be readable before anyone has an account.
+  if (pathname === "/privacy" || pathname === "/terms") return NextResponse.next();
 
   if (pathname === "/login" || pathname === "/lock") {
     if (session && pathname === "/login" && !req.nextUrl.searchParams.has("expired") && !req.nextUrl.searchParams.has("suspended")) {
