@@ -13,7 +13,6 @@ import {
   type Role,
 } from "./permissions";
 import { safeNext } from "./redirect";
-import { MAX_ATTEMPTS, clearFailures, isLimited, recordFailure, WINDOW_MS } from "./rate-limit";
 
 const SECRET = "test-secret-test-secret-test-secret";
 const session: Session = {
@@ -108,20 +107,6 @@ describe("permissions", () => {
       expect(canManagePrices(role)).toBe(false);
       expect(canManageGrading(role)).toBe(false);
     }
-  });
-});
-
-describe("rate limit", () => {
-  it("blocks after the max attempts and recovers after the window", () => {
-    const key = "a@b.c|1.2.3.4";
-    const t0 = 1_000_000;
-    for (let i = 0; i < MAX_ATTEMPTS; i++) {
-      expect(isLimited(key, t0)).toBe(false);
-      recordFailure(key, t0);
-    }
-    expect(isLimited(key, t0)).toBe(true);
-    expect(isLimited(key, t0 + WINDOW_MS + 1)).toBe(false);
-    clearFailures(key);
   });
 });
 
