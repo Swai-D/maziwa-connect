@@ -6,6 +6,7 @@ import { requireSection } from "@/lib/auth/guard";
 import { recordAudit } from "@/lib/audit";
 import { isLocale, type Key } from "@/i18n";
 import { writeSettings } from "./store";
+import { normalizePem } from "@/lib/payouts/core";
 
 export type SettingsResult = { ok: true } | { ok: false; error: Key };
 
@@ -82,6 +83,34 @@ export async function saveLlm(raw: { provider: unknown; model: unknown; apiKey: 
     return { ok: true };
   } catch (e) {
     console.error("Save AI settings failed:", e);
+    return { ok: false, error: "settings.err.server" };
+  }
+}
+
+/** Mobile-money payouts (Selcom). Empty secret fields keep what is saved; the clear flags remove them. Secrets never go to the audit log. */
+export async function savePayouts(raw: { mode: unknown; apiKey: unknown; privateKey: unknown; origin: unknown; clearKeys: unknown }): Promise<SettingsResult> {
+  const session = await admin();
+  if (!session) return { ok: false, error: "settings.err.role" };
+  if (raw.mode !== "off" && raw.mode !== "mock" && raw.mode !== "sandbox" && raw.mode !== "live") return { ok: false, error: "settings.payout.err.mode" };
+  const apiKey = text(raw.apiKey, 200);
+  const pem = typeof raw.privateKey === "string" ? normalizePem(raw.privateKey.slice(0, 6000)) : null;
+  if (pem && !/-----BEGIN [A-Z ]*PRIVATE KEY-----/.test(pem)) return { ok: false, error: "settings.payout.err.key" };
+  const origin = text(raw.origin, 120).replace(/\/+$/, "");
+  if (origin && !/^https?:\/\/[A-Za-z0-9.-]+(:\d+)?$/.test(origin)) return { ok: false, error: "settings.payout.err.origin" };
+  const clear = raw.clearKeys === true;
+  try {
+    await db.$transaction(async (tx: Tx) => {
+      await writeSettings(tx, session.organizationId, {
+        "payout.mode": raw.mode === "off" ? null : (raw.mode as string),
+        "payout.origin": origin || null,
+        ...(clear ? { "payout.apiKey": null, "payout.privateKey": null } : { ...(apiKey ? { "payout.apiKey": apiKey } : {}), ...(pem ? { "payout.privateKey": pem } : {}) }),
+      });
+      await recordAudit(tx, { organizationId: session.organizationId, actorId: session.userId, action: "SETTINGS_PAYOUT", entity: "Setting", entityId: "payout", label: raw.mode as string, changes: { mode: { old: null, new: raw.mode }, ...(apiKey || pem || clear ? { keys: { old: "••••", new: clear ? "removed" : "changed" } } : {}) } });
+    });
+    revalidatePath("/settings");
+    return { ok: true };
+  } catch (e) {
+    console.error("Save payout settings failed:", e);
     return { ok: false, error: "settings.err.server" };
   }
 }

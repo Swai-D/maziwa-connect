@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { randomBytes } from "node:crypto";
 
 type Row = Record<string, any>;
@@ -12,6 +12,9 @@ const h = vi.hoisted(() => {
   const match = (row: Row, where: Row = {}): boolean =>
     Object.entries(where).every(([k, v]) => {
       if (v === undefined) return true;
+      if (k === "OR") return (v as Row[]).some((w) => match(row, w));
+      if (k === "bankClient") return Object.entries(v as Row).every(([bk, bv]) => state.bankClient.find((b) => b.id === row.bankClientId)?.[bk] === bv);
+      if (v && typeof v === "object" && "not" in (v as Row)) return row[k] !== (v as Row).not;
       if (k === "delivery") return Object.entries(v as Row).every(([dk, dv]) => state.delivery.find((d) => d.id === row.deliveryId)?.[dk] === dv);
       if (k === "bankClientId_key") return row.bankClientId === (v as Row).bankClientId && row.key === (v as Row).key;
       if (v && typeof v === "object" && !(v instanceof Date) && "in" in (v as Row)) return (v as { in: unknown[] }).in.includes(row[k]);
@@ -21,7 +24,7 @@ const h = vi.hoisted(() => {
     if (!row) return null;
     if (table === "paymentRequest") {
       const d = state.delivery.find((x) => x.id === row.deliveryId)!;
-      return { ...row, delivery: { ...d, farmer: state.farmer.find((f) => f.id === d.farmerId) } };
+      return { ...row, bankClient: state.bankClient.find((b) => b.id === row.bankClientId), delivery: { ...d, farmer: state.farmer.find((f) => f.id === d.farmerId) } };
     }
     if (table === "delivery") return { ...row, farmer: state.farmer.find((f) => f.id === row.farmerId) };
     return { ...row };
@@ -36,7 +39,7 @@ const h = vi.hoisted(() => {
     },
     updateMany: async ({ where, data }: Row) => {
       const rows = state[name].filter((r) => match(r, where));
-      for (const r of rows) for (const [k, v] of Object.entries(data)) if (v !== undefined) r[k] = v;
+      for (const r of rows) for (const [k, v] of Object.entries(data)) if (v !== undefined) r[k] = v && typeof v === "object" && "increment" in (v as Row) ? (r[k] ?? 0) + (v as Row).increment : v;
       return { count: rows.length };
     },
     create: async ({ data }: Row) => {
@@ -81,6 +84,7 @@ vi.mock("@/lib/db", () => ({ db: h.db }));
 
 import { encrypt } from "@/lib/crypto";
 import { dispatchPayment, retryPayment } from "./dispatch";
+import { runPayout, reconcileOne } from "@/lib/payouts/service";
 import { decidePayment, getPayment, listPayments, type BankClientCtx } from "./service";
 
 const A: BankClientCtx = { id: "bankA", organizationId: "org1", name: "Bank A" };
@@ -213,12 +217,58 @@ describe("listing", () => {
   });
 });
 
+describe("sending to the mobile-money rail", () => {
+  const args = { organizationId: "org1", actorId: "mgr1", deliveryId: "d1" };
+  const setup = (farmer: Partial<Row> = {}) => {
+    S.farmer.push({ id: "f1", fullName: "Asha", payoutAccountEnc: encrypt("255712345678"), consentAt: new Date(), payoutChannel: "MOBILE_MONEY", ...farmer });
+    S.delivery.push({ id: "d1", organizationId: "org1", number: "DL-000001", status: "APPROVED", totalAmount: 44000, farmerId: "f1" });
+    S.bankClient.push({ id: "bankA", organizationId: "org1", active: true, kind: "BANK", createdAt: new Date() });
+  };
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("pays mobile-money farmers through the aggregator when it is switched on", async () => {
+    vi.stubEnv("PAYOUT_MODE", "mock");
+    setup();
+    const out = await dispatchPayment(h.db as never, args);
+    expect(out).toMatchObject({ ok: true, viaAggregator: true });
+    const agg = S.bankClient.find((b) => b.kind === "AGGREGATOR")!;
+    expect(agg).toBeTruthy();
+    expect(S.paymentRequest[0].bankClientId).toBe(agg.id);
+    expect(S.delivery[0].status).toBe("SENT_TO_BANK");
+  });
+
+  it("works with no bank at all, which is the point", async () => {
+    vi.stubEnv("PAYOUT_MODE", "mock");
+    setup();
+    S.bankClient.length = 0;
+    expect(await dispatchPayment(h.db as never, args)).toMatchObject({ ok: true, viaAggregator: true });
+  });
+
+  it("still sends bank-account farmers to the bank", async () => {
+    vi.stubEnv("PAYOUT_MODE", "mock");
+    setup({ payoutChannel: "BANK_ACCOUNT" });
+    const out = await dispatchPayment(h.db as never, args);
+    expect(out).toMatchObject({ ok: true, clientId: "bankA", viaAggregator: false });
+  });
+
+  it("uses the bank for everyone while the aggregator is off", async () => {
+    setup();
+    expect(await dispatchPayment(h.db as never, args)).toMatchObject({ ok: true, clientId: "bankA", viaAggregator: false });
+  });
+
+  it("does not use the aggregator in sandbox or live until the keys are set", async () => {
+    vi.stubEnv("PAYOUT_MODE", "sandbox");
+    setup();
+    expect(await dispatchPayment(h.db as never, args)).toMatchObject({ ok: true, clientId: "bankA", viaAggregator: false });
+  });
+});
+
 describe("sending to the bank", () => {
   const args = { organizationId: "org1", actorId: "mgr1", deliveryId: "d1" };
   const setup = (over: Partial<Row> = {}, farmer: Partial<Row> = {}) => {
     S.farmer.push({ id: "f1", fullName: "Asha", payoutAccountEnc: encrypt("255712345678"), consentAt: new Date(), payoutChannel: "MOBILE_MONEY", ...farmer });
     S.delivery.push({ id: "d1", organizationId: "org1", number: "DL-000001", status: "APPROVED", totalAmount: 44000, farmerId: "f1", ...over });
-    S.bankClient.push({ id: "bankA", organizationId: "org1", active: true, createdAt: new Date() });
+    S.bankClient.push({ id: "bankA", organizationId: "org1", active: true, kind: "BANK", createdAt: new Date() });
   };
 
   it("creates the request and moves the delivery to Sent to bank", async () => {
@@ -263,5 +313,86 @@ describe("sending to the bank", () => {
     expect(S.delivery[0].status).toBe("SENT_TO_BANK");
     S.delivery[0].status = "PAID";
     expect(await retryPayment(h.db as never, args)).toEqual({ ok: false, hold: "state" });
+  });
+});
+
+
+describe("paying a farmer by mobile money", () => {
+  const setup = (phone: string, over: Partial<Row> = {}) => {
+    vi.stubEnv("PAYOUT_MODE", "mock");
+    vi.stubEnv("PAYOUT_RECHECK_MS", "0");
+    S.farmer.push({ id: "f1", fullName: "Asha Mwakyusa", payoutAccountEnc: encrypt(phone), consentAt: new Date(), payoutChannel: "MOBILE_MONEY", phone, locale: "sw" });
+    S.delivery.push({ id: "d1", organizationId: "org1", number: "DL-000001", status: "SENT_TO_BANK", totalAmount: 44000, farmerId: "f1", rejectionReason: null });
+    S.bankClient.push({ id: "agg1", organizationId: "org1", name: "Selcom (mobile money)", active: true, kind: "AGGREGATOR", createdAt: new Date() });
+    S.paymentRequest.push({ id: "p1", deliveryId: "d1", bankClientId: "agg1", amount: 44000, channel: "MOBILE_MONEY", status: "PENDING", bankReference: null, failureReason: null, sentAt: new Date(), decidedAt: null, paidAt: null, provider: null, providerStatus: null, transRef: null, attempts: 0, ...over });
+  };
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("pays, marks the delivery paid, records the receipt and queues the paid SMS", async () => {
+    setup("255767265780");
+    await runPayout("p1");
+    expect(S.paymentRequest[0]).toMatchObject({ status: "PAID", provider: "selcom", providerStatus: "COMPLETED", attempts: 1 });
+    expect(S.paymentRequest[0].bankReference).toMatch(/^MOCK/);
+    expect(S.delivery[0].status).toBe("PAID");
+    expect(S.deliveryEvent.map((e) => e.toStatus)).toEqual(["BANK_APPROVED", "PAID"]);
+    expect(S.deliveryEvent[0].actorId).toBe("aggregator:selcom");
+    expect(S.smsMessage.some((m) => m.reference === "paid:d1")).toBe(true);
+  });
+
+  it("marks the payment failed, with the reason, when the wallet refuses", async () => {
+    setup("255767265700");
+    await runPayout("p1");
+    expect(S.paymentRequest[0]).toMatchObject({ status: "FAILED", providerStatus: "FAILED" });
+    expect(S.paymentRequest[0].failureReason).toContain("00");
+    expect(S.delivery[0].status).toBe("FAILED");
+  });
+
+  it("fails without calling anyone when the number is not a known wallet", async () => {
+    setup("255772345678");
+    await runPayout("p1");
+    expect(S.paymentRequest[0].status).toBe("FAILED");
+    expect(S.paymentRequest[0].failureReason).toContain("network");
+  });
+
+  it("follows an in-progress payment to the end with the same transaction id", async () => {
+    setup("255767265799");
+    await runPayout("p1");
+    expect(S.paymentRequest[0]).toMatchObject({ status: "PAID", attempts: 1 });
+  });
+
+  it("never submits the same request twice", async () => {
+    setup("255767265780");
+    await runPayout("p1");
+    const ref = S.paymentRequest[0].transRef;
+    await runPayout("p1");
+    expect(S.paymentRequest[0]).toMatchObject({ attempts: 1, transRef: ref });
+    expect(S.deliveryEvent).toHaveLength(2);
+  });
+
+  it("a failed payment retried gets a new transaction id", async () => {
+    setup("255767265700");
+    await runPayout("p1");
+    const first = S.paymentRequest[0].transRef;
+    expect(S.delivery[0].status).toBe("FAILED");
+    const back = await retryPayment(h.db as never, { organizationId: "org1", actorId: "mgr1", deliveryId: "d1" }); // what the Retry button does
+    expect(back).toMatchObject({ ok: true, viaAggregator: true });
+    await runPayout("p1");
+    expect(S.paymentRequest[0].attempts).toBe(2);
+    expect(S.paymentRequest[0].transRef).not.toBe(first);
+  });
+
+  it("leaves a payment alone when the answer is unknown, and a later check settles it", async () => {
+    setup("255767265780", { status: "PENDING", providerStatus: "UNKNOWN", provider: "selcom", transRef: "AGRp1A1", attempts: 1 });
+    await runPayout("p1"); // already submitted: must not send again
+    expect(S.paymentRequest[0].attempts).toBe(1);
+    expect(await reconcileOne("p1")).toBe("changed");
+    expect(S.paymentRequest[0].status).toBe("PAID");
+  });
+
+  it("ignores a bank's payment requests", async () => {
+    setup("255767265780");
+    S.bankClient[0].kind = "BANK";
+    await runPayout("p1");
+    expect(S.paymentRequest[0]).toMatchObject({ status: "PENDING", attempts: 0 });
   });
 });

@@ -39,12 +39,13 @@ export async function decidePaymentInPortal(id: unknown, action: unknown, value?
   try {
     const request = await db.paymentRequest.findFirst({
       where: { id, delivery: { is: { organizationId: session.organizationId } } },
-      select: { bankClient: { select: { id: true, name: true, organizationId: true } } },
+      select: { bankClient: { select: { id: true, name: true, organizationId: true, kind: true } } },
     });
     if (!request || request.bankClient.organizationId !== session.organizationId) return { ok: false, error: E.notFound };
+    if (request.bankClient.kind === "AGGREGATOR") return { ok: false, error: E.forbidden }; // paid by the mobile-money rail, not by a bank officer
 
     const result = await decidePayment(
-      { ...request.bankClient },
+      { id: request.bankClient.id, name: request.bankClient.name, organizationId: request.bankClient.organizationId },
       id,
       decision,
       body,

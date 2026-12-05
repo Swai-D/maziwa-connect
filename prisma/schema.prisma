@@ -316,6 +316,13 @@ model PaymentRequest {
   sentAt        DateTime      @default(now())
   decidedAt     DateTime?
   paidAt        DateTime?
+  /// Set when a mobile-money aggregator pays this request ("selcom"); null for a bank.
+  provider      String?
+  /// What the aggregator last told us: SUBMITTING, ACCEPTED, UNKNOWN, COMPLETED, FAILED.
+  providerStatus String?
+  /// The transaction id sent to the aggregator. A new one for every real attempt; never reused.
+  transRef      String?
+  attempts      Int           @default(0)
 
   @@index([bankClientId, status])
 }
@@ -333,6 +340,8 @@ model BankClient {
   /// Webhook signing secret, encrypted at rest.
   webhookSecretEnc String?
   active         Boolean      @default(true)
+  /// BANK: an outside bank that uses our API. AGGREGATOR: the built-in mobile-money payout rail (never has a usable API key).
+  kind           String       @default("BANK")
   createdAt      DateTime     @default(now())
 
   paymentRequests PaymentRequest[]

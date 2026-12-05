@@ -18,6 +18,8 @@ export const ALLOWED: Record<string, string> = {
   "lib/bank/service.ts::deliveryEvent.create": "History row for a delivery reached through the bank client's own, organisation-checked payment request.",
   "lib/bank/service.ts::paymentRequest.findFirst": "Re-read of the request this transaction just updated, found earlier by id and bank client.",
   "lib/deliveries/approvals.ts::deliveryEvent.create": "History row for a delivery that was loaded with the person's organisation and centre first.",
+  "lib/payouts/service.ts::paymentRequest.findFirst": "Mobile-money payout: the id comes from a request this system just created or from an organisation-checked action; the organisation is read from the request's own client.",
+  "lib/payouts/service.ts::paymentRequest.updateMany": "Mobile-money payout: claims and updates one request by the id of a request this system created.",
   "lib/sms/service.ts::smsMessage.updateMany": "Claims a message by the id of a row this system queued; the sender runs outside any request.",
   "lib/sms/service.ts::smsMessage.update": "Records the outcome of a message this system queued; the sender runs outside any request.",
 };

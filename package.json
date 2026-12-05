@@ -19,7 +19,9 @@
     "mock-bank": "tsx scripts/mock-bank.ts",
     "db:backup": "tsx scripts/backup.ts",
     "db:restore": "tsx scripts/restore.ts",
-    "sms:check": "tsx scripts/sms-check.ts"
+    "sms:check": "tsx scripts/sms-check.ts",
+    "payouts:check": "tsx scripts/payouts-check.ts",
+    "payouts:reconcile": "tsx scripts/payouts-reconcile.ts"
   },
   "engines": {
     "node": ">=20"
