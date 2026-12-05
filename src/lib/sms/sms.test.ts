@@ -50,10 +50,40 @@ describe("provider", () => {
     const c = cfg({ mode: "test", username: FAKE_USER, password: FAKE_PASS });
     const fetchSpy = vi.fn().mockResolvedValue(new Response("nope", { status: 401 }));
     vi.stubGlobal("fetch", fetchSpy);
-    expect(await sendViaProvider(c, "255712345678", "hi", "r1")).toEqual({ ok: false, error: "Provider answered 401" });
+    expect(await sendViaProvider(c, "255712345678", "hi", "r1")).toEqual({ ok: false, error: "Provider answered 401 (the username or password was not accepted)" });
     expect(fetchSpy.mock.calls[0][0]).toContain("/test/");
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error(`connect ECONNREFUSED ${FAKE_USER}`)));
     expect(JSON.stringify(await sendViaProvider(c, "255712345678", "hi", "r1"))).not.toContain(FAKE_USER);
+  });
+  describe("a 200 answer is not always an accepted message", () => {
+    const live = () => cfg({ mode: "live", username: "uuu", password: "ppp", from: "BUFFALO" });
+    const answer = (status: object, http = 200) => vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ messages: [{ to: "255712345678", messageId: "m1", status }] }), { status: http })));
+    it("accepted and pending counts as sent", async () => {
+      answer({ groupName: "PENDING", name: "PENDING_ENROUTE", description: "Message sent to next instance" });
+      expect(await sendViaProvider(live(), "255712345678", "hi", "r1")).toEqual({ ok: true, providerMessageId: "m1" });
+    });
+    it("a refused sender name is a failure with the reason, not a silent success", async () => {
+      answer({ groupName: "REJECTED", name: "REJECTED_SENDER", description: "Sender not allowed for this account" });
+      expect(await sendViaProvider(live(), "255712345678", "hi", "r1")).toEqual({ ok: false, error: "Provider refused the message: REJECTED_SENDER (Sender not allowed for this account)" });
+    });
+    it("no credit, bad destination and undeliverable are failures too", async () => {
+      for (const name of ["REJECTED_NOT_ENOUGH_CREDITS", "REJECTED_DESTINATION", "UNDELIVERABLE_NOT_DELIVERED"]) {
+        answer({ groupName: name.split("_")[0], name });
+        const r = await sendViaProvider(live(), "255712345678", "hi", "r1");
+        expect(r.ok).toBe(false);
+        expect(JSON.stringify(r)).toContain(name);
+      }
+    });
+    it("a delivered status is fine", async () => {
+      answer({ groupName: "DELIVERED", name: "DELIVERED_TO_HANDSET" });
+      expect(await sendViaProvider(live(), "255712345678", "hi", "r1")).toMatchObject({ ok: true });
+    });
+    it("an error answer carries the provider's own reason, on one line and never the login", async () => {
+      vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ message: "Invalid\nsender  id" }), { status: 400 })));
+      const r = await sendViaProvider(live(), "255712345678", "hi", "r1");
+      expect(r).toEqual({ ok: false, error: "Provider answered 400 (Invalid sender id)" });
+      expect(JSON.stringify(r)).not.toMatch(/uuu|ppp/);
+    });
   });
   it("still fits one 160-character text with the largest numbers", () => {
     const big = { number: "DL-999999", litres: 9999.99, pricePerLitre: 99999, total: 999999999, bankReference: "TXN-1234567890", trackingCode: "K7Q2M9XD4R" };
