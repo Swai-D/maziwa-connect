@@ -14,6 +14,8 @@ export type PaymentListRow = {
   sentAt: Date;
   bankReference: string | null;
   failureReason: string | null;
+  viaAggregator: boolean;
+  waiting: boolean;
 };
 export type HeldRow = { id: string; number: string; farmer: string; amount: number; why: Hold | null };
 
@@ -26,7 +28,7 @@ export async function listPaymentsPage(session: Session) {
         where: { delivery: scope },
         orderBy: { sentAt: "desc" },
         take: 100,
-        include: { bankClient: { select: { name: true } }, delivery: { select: { id: true, number: true, farmer: { select: { fullName: true } } } } },
+        include: { bankClient: { select: { name: true, kind: true } }, delivery: { select: { id: true, number: true, farmer: { select: { fullName: true } } } } },
       }),
       db.delivery.findMany({
         where: { ...scope, status: "APPROVED", paymentRequest: { is: null } },
@@ -34,9 +36,9 @@ export async function listPaymentsPage(session: Session) {
         take: 50,
         select: { id: true, number: true, totalAmount: true, farmer: { select: { fullName: true, consentAt: true, payoutAccountEnc: true } } },
       }),
-      db.bankClient.count({ where: { organizationId: session.organizationId, active: true } }),
+      db.bankClient.count({ where: { organizationId: session.organizationId, active: true, kind: "BANK" } }),
     ]);
-    type R = { id: string; amount: unknown; status: string; sentAt: Date; bankReference: string | null; failureReason: string | null; bankClient: { name: string }; delivery: { id: string; number: string; farmer: { fullName: string } } };
+    type R = { id: string; amount: unknown; status: string; sentAt: Date; bankReference: string | null; failureReason: string | null; providerStatus: string | null; bankClient: { name: string; kind: string }; delivery: { id: string; number: string; farmer: { fullName: string } } };
     type H = { id: string; number: string; totalAmount: unknown; farmer: { fullName: string; consentAt: Date | null; payoutAccountEnc: string | null } };
     return {
       rows: (rows as R[]).map<PaymentListRow>((r) => ({
@@ -50,6 +52,8 @@ export async function listPaymentsPage(session: Session) {
         sentAt: r.sentAt,
         bankReference: r.bankReference,
         failureReason: r.failureReason,
+        viaAggregator: r.bankClient.kind === "AGGREGATOR",
+        waiting: r.bankClient.kind === "AGGREGATOR" && (r.status === "PENDING" || r.status === "APPROVED") && r.providerStatus !== null && r.providerStatus !== "FAILED",
       })),
       held: (held as H[]).map<HeldRow>((d) => ({
         id: d.id,
@@ -72,7 +76,7 @@ export async function getBankApiPage(session: Session) {
   const org = session.organizationId;
   try {
     const [clients, logs] = await Promise.all([
-      db.bankClient.findMany({ where: { organizationId: org }, orderBy: { createdAt: "asc" } }),
+      db.bankClient.findMany({ where: { organizationId: org, kind: "BANK" }, orderBy: { createdAt: "asc" } }),
       db.bankApiLog.findMany({ where: { organizationId: org }, orderBy: { createdAt: "desc" }, take: 40 }),
     ]);
     type C = { id: string; name: string; active: boolean; webhookUrl: string | null; webhookSecretEnc: string | null; createdAt: Date };

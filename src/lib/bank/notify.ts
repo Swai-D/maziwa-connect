@@ -43,3 +43,11 @@ async function log(organizationId: string | null, bankClientId: string, path: st
     console.error("Could not write the bank API log:", e);
   }
 }
+
+/** After a request is sent: a bank gets its webhook; the mobile-money rail pays straight away. */
+export async function afterDispatch(out: { clientId: string; paymentId: string; viaAggregator: boolean }): Promise<void> {
+  if (out.viaAggregator) {
+    const { runPayout } = await import("@/lib/payouts/service");
+    await runPayout(out.paymentId);
+  } else await notifyBank(out.clientId, out.paymentId);
+}
