@@ -17,6 +17,8 @@ export const POLICIES = {
   trackOrder: { max: 5, windowMs: MIN15 },
   verifyIp: { max: 20, windowMs: MIN15 },
   bankIp: { max: 5, windowMs: MIN15 },
+  /** Wrong current passwords on the change-password page, per person. */
+  passwordChange: { max: 5, windowMs: MIN15 },
 } as const satisfies Record<string, Policy>;
 
 /** When the address is unknown every visitor shares one bucket, so that bucket is ten times wider. */
