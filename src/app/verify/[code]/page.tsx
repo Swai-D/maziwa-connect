@@ -3,7 +3,7 @@ import Link from "next/link";
 import { isLocale } from "@/i18n";
 import { getT } from "@/i18n/server";
 import { clientIp } from "@/lib/security/client-ip";
-import { forIp, isLimited, POLICIES, recordFailure } from "@/lib/security/rate-limit";
+import { checkLimit, forIp, POLICIES, recordFailure } from "@/lib/security/rate-limit";
 import { db } from "@/lib/db";
 import { intact, normalizeCode, type ReceiptData } from "@/lib/receipts/core";
 import { qrSvg, siteOrigin, verifyUrl } from "@/lib/receipts/qr";
@@ -31,7 +31,9 @@ export default async function VerifyPage({ params }: { params: Promise<{ code: s
     </div>
   );
 
-  if (await isLimited(throttle, policy)) return message(t("receipt.tooMany"), "warning");
+  const limit = await checkLimit(throttle, policy);
+  if (limit === "limited") return message(t("receipt.tooMany"), "warning");
+  if (limit === "unavailable") return message(t("receipt.unavailable"), "warning");
   const r = code
     ? ((await db.receipt.findUnique({ where: { code }, select: { code: true, locale: true, data: true, checksum: true } })) as { code: string; locale: string; data: unknown; checksum: string } | null)
     : null;

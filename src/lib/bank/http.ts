@@ -1,6 +1,6 @@
 import { db } from "@/lib/db";
 import { clientIp } from "@/lib/security/client-ip";
-import { clearFailures, forIp, isLimited, POLICIES, recordFailure } from "@/lib/security/rate-limit";
+import { checkLimit, clearFailures, forIp, POLICIES, recordFailure } from "@/lib/security/rate-limit";
 import { accessState, canSignIn } from "@/lib/platform/subscription";
 import { bearerToken, hashApiKey } from "./keys";
 import { apiError, type ApiResult, type BankClientCtx } from "./service";
@@ -24,8 +24,12 @@ export async function bankRoute(req: Request, path: string, run: (client: BankCl
   try {
     const throttle = `bank|${ip}`;
     const token = bearerToken(req.headers.get("authorization"));
-    if (await isLimited(throttle, policy)) {
+    const limit = await checkLimit(throttle, policy);
+    if (limit === "limited") {
       result = apiError(429, "rate_limited", "Too many failed attempts. Try again in 15 minutes");
+    } else if (limit === "unavailable") {
+      // The counter store is down: refuse the call (fail closed) but say it is our problem, not the bank's key.
+      result = apiError(503, "service_unavailable", "The API is temporarily unavailable. Please try again shortly");
     } else {
       client = token ? ((await db.bankClient.findUnique({ where: { apiKeyHash: hashApiKey(token) }, select: { id: true, organizationId: true, name: true, active: true } })) as Authed | null) : null;
       if (!client || !client.active) {
