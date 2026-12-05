@@ -124,3 +124,16 @@ describe("safeNext", () => {
     expect(safeNext("/", "ADMIN")).toBeNull();
   });
 });
+
+describe("session version in the cookie", () => {
+  const secret = "k".repeat(40);
+  const base = { userId: "u1", organizationId: "o1", centerId: null, name: "A", email: "a@x.co", role: "OPERATOR" as const };
+  it("travels in the signed cookie", async () => {
+    const t = await signSession({ ...base, sv: 4 }, secret);
+    expect((await readSession(t, secret))?.sv).toBe(4);
+  });
+  it("is simply absent in an older cookie", async () => {
+    const t = await signSession(base, secret);
+    expect((await readSession(t, secret))?.sv).toBeUndefined();
+  });
+});

@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { redirect } from "next/navigation";
 import { accessState, canChange, canSignIn, daysLeft, type AccessState } from "@/lib/platform/subscription";
 import { canAccess, homeFor, type Section } from "./permissions";
+import { sessionProblem } from "./revocation";
 import { SESSION_COOKIE, readSession, type Session } from "./session";
 
 export async function getSession(): Promise<Session | null> {
@@ -13,6 +14,8 @@ export async function getSession(): Promise<Session | null> {
 
 type Account = {
   active: boolean;
+  sessionVersion: number;
+  mustChangePassword: boolean;
   role: string;
   organizationId: string;
   organization: { plan: string; status: "ACTIVE" | "TRIAL" | "SUSPENDED"; paidUntil: Date | null; trialEndsAt: Date | null; deletedAt: Date | null; isPlatform: boolean };
@@ -23,7 +26,7 @@ const loadAccount = cache(async (userId: string): Promise<Account> => {
   try {
     return (await db.user.findUnique({
       where: { id: userId },
-      select: { active: true, role: true, organizationId: true, organization: { select: { plan: true, status: true, paidUntil: true, trialEndsAt: true, deletedAt: true, isPlatform: true } } },
+      select: { active: true, sessionVersion: true, mustChangePassword: true, role: true, organizationId: true, organization: { select: { plan: true, status: true, paidUntil: true, trialEndsAt: true, deletedAt: true, isPlatform: true } } },
     })) as Account;
   } catch (e) {
     console.error("Could not check the account:", e);
@@ -49,15 +52,19 @@ async function isAction(): Promise<boolean> {
 
 /** The signed-in person. Also checks the account is still active with the same role, and that their shop may still
  *  use the system, so stopping a user or suspending a shop takes effect at once instead of when the 8-hour session ends. */
-export async function requireSession(opts: { readsOnly?: boolean } = {}): Promise<Session> {
+export async function requireSession(opts: { readsOnly?: boolean; allowPasswordChange?: boolean } = {}): Promise<Session> {
   const session = await getSession();
   if (!session) redirect("/login");
   const current = await loadAccount(session.userId);
-  if (!current || !current.active || current.role !== session.role || current.organizationId !== session.organizationId) redirect("/login?expired=1"); // the old cookie is still valid, so the login page must let this through
+  // Gone, stopped, changed role or shop, or signed out from elsewhere (a newer session version): the old cookie is still valid, so the login page must let this through.
+  if (sessionProblem(session, current)) redirect("/login?expired=1");
+  if (!current) redirect("/login?expired=1");
   // Platform administrators live only in the platform organisation, and nobody else may be in it.
   if ((current.role === "PLATFORM_ADMIN") !== current.organization.isPlatform) redirect("/login?expired=1");
   const state = accessState(current.organization);
   if (!canSignIn(state)) redirect("/login?suspended=1");
+  // A password someone else chose must be replaced before anything else.
+  if (current.mustChangePassword && !opts.allowPasswordChange) redirect("/account/password");
   // Read-only period: pages still open, but anything that changes data is refused.
   if (!opts.readsOnly && !canChange(state) && (await isAction())) redirect("/subscription");
   return session;
