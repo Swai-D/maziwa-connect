@@ -18,7 +18,8 @@
     "db:tdb-rules": "tsx scripts/apply-tdb-rules.ts",
     "mock-bank": "tsx scripts/mock-bank.ts",
     "db:backup": "tsx scripts/backup.ts",
-    "db:restore": "tsx scripts/restore.ts"
+    "db:restore": "tsx scripts/restore.ts",
+    "sms:check": "tsx scripts/sms-check.ts"
   },
   "engines": {
     "node": ">=20"
