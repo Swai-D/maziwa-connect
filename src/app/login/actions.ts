@@ -11,8 +11,7 @@ import { accessState, canSignIn } from "@/lib/platform/subscription";
 import { homeFor } from "@/lib/auth/permissions";
 import { safeNext } from "@/lib/auth/redirect";
 import { clientIp } from "@/lib/security/client-ip";
-import { dbStore } from "@/lib/security/rate-limit";
-import { clearFailures, forIp, isLimited, POLICIES, recordFailure } from "@/lib/security/rate-limit";
+import { checkLimit, clearFailures, dbStore, forIp, POLICIES, recordFailure, worstLimit } from "@/lib/security/rate-limit";
 import { SESSION_COOKIE, SESSION_TTL_SECONDS, signSession } from "@/lib/auth/session";
 
 export type LoginState = { error?: string };
@@ -34,7 +33,11 @@ export async function login(_prev: LoginState, form: FormData): Promise<LoginSta
   // Two separate limits: one per account (so changing address does not help a guesser) and one per address (so one machine cannot try many accounts).
   const accountKey = `login|acct|${email}`;
   const ipKey = `login|ip|${ip}`;
-  if ((await isLimited(accountKey, POLICIES.loginAccount)) || (await isLimited(ipKey, forIp(POLICIES.loginIp, ip)))) return { error: t("login.tooMany") };
+  const [account, address] = await Promise.all([checkLimit(accountKey, POLICIES.loginAccount), checkLimit(ipKey, forIp(POLICIES.loginIp, ip))]);
+  const limit = worstLimit([account, address]);
+  if (limit === "limited") return { error: t("login.tooMany") };
+  // The store could not be read: still refuse, but do not blame the person for "too many attempts".
+  if (limit === "unavailable") return { error: t("login.unavailable") };
 
   const user = await db.user.findUnique({
     where: { email },

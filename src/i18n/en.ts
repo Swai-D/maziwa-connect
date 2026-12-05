@@ -363,6 +363,7 @@ export const en = {
     signingIn: "Signing in…",
     wrong: "Wrong email or password.",
     tooMany: "Too many attempts. Try again in 15 minutes.",
+    unavailable: "Sign-in is temporarily unavailable. Please try again in a moment.",
     suspended: "This organisation's access is switched off. Please contact the platform team.",
     expiredNotice: "You were signed out. Please sign in again.",
     pageTitle: "Sign in",
@@ -969,6 +970,7 @@ export const en = {
     altered: "Warning: this record does not match what was issued. Do not rely on it.",
     notFound: "No receipt matches that code. Check it and try again.",
     tooMany: "Too many tries. Please wait a while and try again.",
+    unavailable: "Checking is temporarily unavailable. Please try again in a moment.",
     err: {
       notFound: "That delivery was not found.",
       notReady: "A receipt can be issued once the delivery has been graded.",
@@ -984,6 +986,7 @@ export const en = {
     check: "Check",
     notFound: "We could not find that delivery. Check the tracking code and the 4 digits, or ask the collection center.",
     limited: "Too many tries. Please wait a while and try again.",
+    unavailable: "Tracking is temporarily unavailable. Please try again in a moment.",
   },
   herd: {
     title: "Herd",

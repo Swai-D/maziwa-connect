@@ -1,7 +1,7 @@
 import { headers } from "next/headers";
 import { getT } from "@/i18n/server";
 import { clientIp } from "@/lib/security/client-ip";
-import { forIp, isLimited, POLICIES, recordFailure, type Policy } from "@/lib/security/rate-limit";
+import { checkLimit, forIp, POLICIES, recordFailure, worstLimit, type Policy } from "@/lib/security/rate-limit";
 import { db } from "@/lib/db";
 import { normalizeTrackingCode, validLast4 } from "@/lib/track";
 import { GradeBadge, StatusBadge } from "@/components/ui/Display";
@@ -27,11 +27,13 @@ export default async function TrackPage({ searchParams }: { searchParams: Promis
   const ip = clientIp(await headers());
   // Limits per visitor and per code, so the four digits cannot be tried one by one.
   const keys: [string, Policy][] = [[`track|ip|${ip}`, forIp(POLICIES.trackIp, ip)], [`track|code|${code ?? codeRaw.toUpperCase()}`, POLICIES.trackOrder]];
-  let state: "form" | "limited" | "notfound" | "found" = "form";
+  let state: "form" | "limited" | "unavailable" | "notfound" | "found" = "form";
   let d: Found | null = null;
 
   if (asked) {
-    if ((await Promise.all(keys.map(([k, p]) => isLimited(k, p)))).some(Boolean)) state = "limited";
+    const limit = worstLimit(await Promise.all(keys.map(([k, p]) => checkLimit(k, p))));
+    if (limit === "limited") state = "limited";
+    else if (limit === "unavailable") state = "unavailable";
     else if (!code || !validLast4(last4)) {
       await Promise.all(keys.map(([k, p]) => recordFailure(k, p)));
       state = "notfound";
@@ -69,6 +71,7 @@ export default async function TrackPage({ searchParams }: { searchParams: Promis
         </div>
       </form>
       {state === "limited" && <div className="alert alert-warning">{t("track.limited")}</div>}
+      {state === "unavailable" && <div className="alert alert-warning">{t("track.unavailable")}</div>}
       {state === "notfound" && <div className="alert alert-warning">{t("track.notFound")}</div>}
       {state === "found" && d && (
         <div className="card">

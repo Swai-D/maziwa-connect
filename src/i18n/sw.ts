@@ -365,6 +365,7 @@ export const sw: Dict = {
     signingIn: "Inaingia…",
     wrong: "Barua pepe au nenosiri si sahihi.",
     tooMany: "Majaribio mengi mno. Jaribu tena baada ya dakika 15.",
+    unavailable: "Kuingia hakupatikani kwa muda. Tafadhali jaribu tena baada ya muda mfupi.",
     suspended: "Huduma ya shirika hili imesitishwa. Tafadhali wasiliana na timu ya jukwaa.",
     expiredNotice: "Umetolewa kwenye mfumo. Tafadhali ingia tena.",
     pageTitle: "Ingia",
@@ -971,6 +972,7 @@ export const sw: Dict = {
     altered: "Onyo: rekodi hii haifanani na iliyotolewa. Usiitegemee.",
     notFound: "Hakuna risiti yenye msimbo huo. Angalia na ujaribu tena.",
     tooMany: "Majaribio mengi mno. Subiri kidogo kisha ujaribu tena.",
+    unavailable: "Uhakiki haupatikani kwa muda. Tafadhali jaribu tena baada ya muda mfupi.",
     err: {
       notFound: "Uwasilishaji huo haukupatikana.",
       notReady: "Risiti inaweza kutolewa baada ya uwasilishaji kupewa daraja.",
@@ -986,6 +988,7 @@ export const sw: Dict = {
     check: "Angalia",
     notFound: "Hatukuweza kupata uwasilishaji huo. Angalia msimbo wa kufuatilia na tarakimu 4, au uulize kituo cha ukusanyaji.",
     limited: "Majaribio mengi mno. Subiri kidogo kisha ujaribu tena.",
+    unavailable: "Ufuatiliaji haupatikani kwa muda. Tafadhali jaribu tena baada ya muda mfupi.",
   },
   herd: {
     title: "Mifugo",
