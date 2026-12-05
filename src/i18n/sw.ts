@@ -1353,6 +1353,8 @@ export const sw: Dict = {
       REJECT: "Imekataliwa",
       PRICE: "Imewekewa bei",
       LOGIN: "Aliingia",
+      LOGIN_FAILED: "Jaribio la kuingia lililoshindwa",
+      LOGIN_LOCKED: "Kuingia kumefungwa baada ya kushindwa mara nyingi",
       SEND_TO_BANK: "Imetumwa benki",
       BANK_APPROVE: "Benki imeidhinisha",
       BANK_REJECT: "Benki imekataa",

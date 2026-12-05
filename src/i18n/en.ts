@@ -1351,6 +1351,8 @@ export const en = {
       REJECT: "Rejected",
       PRICE: "Priced",
       LOGIN: "Signed in",
+      LOGIN_FAILED: "Failed sign-in attempt",
+      LOGIN_LOCKED: "Sign-in locked after repeated failures",
       SEND_TO_BANK: "Sent to bank",
       BANK_APPROVE: "Bank approved",
       BANK_REJECT: "Bank rejected",

@@ -11,7 +11,7 @@ import { accessState, canSignIn } from "@/lib/platform/subscription";
 import { homeFor } from "@/lib/auth/permissions";
 import { safeNext } from "@/lib/auth/redirect";
 import { clientIp } from "@/lib/security/client-ip";
-import { checkLimit, clearFailures, forIp, POLICIES, recordFailure, worstLimit } from "@/lib/security/rate-limit";
+import { checkLimit, clearFailures, dbStore, forIp, POLICIES, recordFailure, worstLimit } from "@/lib/security/rate-limit";
 import { SESSION_COOKIE, SESSION_TTL_SECONDS, signSession } from "@/lib/auth/session";
 
 export type LoginState = { error?: string };
@@ -48,6 +48,7 @@ export async function login(_prev: LoginState, form: FormData): Promise<LoginSta
   if (!user || !user.active || !ok) {
     await recordFailure(accountKey, POLICIES.loginAccount);
     await recordFailure(ipKey, forIp(POLICIES.loginIp, ip));
+    if (user) await recordLoginEvent(user.organizationId, user.id, accountKey, ip); // only for real accounts: unknown emails would let anyone fill the log
     return { error: GENERIC };
   }
   await clearFailures(accountKey); // the address counter is not cleared: it counts every account that address tried
@@ -91,4 +92,16 @@ export async function lockSession(): Promise<void> {
   const jar = await cookies();
   jar.delete(SESSION_COOKIE);
   redirect("/lock");
+}
+
+/** A failed sign-in on a real account is written to that shop's log, and so is the moment the account gets locked. */
+async function recordLoginEvent(organizationId: string, userId: string, accountKey: string, ip: string) {
+  try {
+    const locked = (await dbStore.count(accountKey, Date.now())) === POLICIES.loginAccount.max;
+    await db.auditLog.create({
+      data: { organizationId, actorId: userId, action: locked ? "LOGIN_LOCKED" : "LOGIN_FAILED", entity: "User", entityId: userId, meta: { address: { new: ip } } },
+    });
+  } catch (e) {
+    console.error("Could not write the sign-in event:", e);
+  }
 }

@@ -1,3 +1,4 @@
+import { hostLooksInternal } from "@/lib/security/ssrf";
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 /** Webhook signing. Header:  X-Agrismart-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256 of "<t>.<body>">
@@ -22,7 +23,7 @@ export function webhookUrlOk(url: string, production = process.env.NODE_ENV === 
   try {
     const u = new URL(url);
     if (u.username || u.password) return false;
-    if (u.protocol === "https:") return true;
+    if (u.protocol === "https:") return !production || !hostLooksInternal(u.hostname); // production refuses names and addresses that point inside a network
     return !production && u.protocol === "http:" && (u.hostname === "localhost" || u.hostname === "127.0.0.1");
   } catch {
     return false;

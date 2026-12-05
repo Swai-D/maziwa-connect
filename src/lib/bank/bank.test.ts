@@ -49,6 +49,14 @@ describe("webhook signature", () => {
     expect(webhookUrlOk("ftp://x", false)).toBe(false);
     expect(webhookUrlOk("not a url", false)).toBe(false);
   });
+  it("in production refuses addresses and names that point inside a network", () => {
+    for (const u of ["https://localhost/hook", "https://127.0.0.1/hook", "https://10.0.0.5/hook", "https://192.168.1.10:8443/hook", "https://169.254.169.254/latest", "https://[::1]/hook", "https://[fd00::1]/hook", "https://db/hook", "https://api.internal/hook", "https://printer.local/hook"]) {
+      expect(webhookUrlOk(u, true), u).toBe(false);
+    }
+    expect(webhookUrlOk("https://hooks.bank.co.tz/payments", true)).toBe(true);
+    expect(webhookUrlOk("https://41.59.10.20/hook", true)).toBe(true);
+    expect(webhookUrlOk("https://10.0.0.5/hook", false)).toBe(true); // development: the address check at send time still applies
+  });
 });
 
 describe("bank actions", () => {
