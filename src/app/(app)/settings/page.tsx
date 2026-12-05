@@ -4,7 +4,7 @@ import { getT } from "@/i18n/server";
 import { getSettingsPage } from "@/lib/settings/queries";
 import { EmptyState } from "@/components/ui/Display";
 import PageTitle from "../PageTitle";
-import { AiPanel, OrgPanel, SmsPanel, UsersPanel } from "./Panels";
+import { AiPanel, OrgPanel, PayoutPanel, SmsPanel, UsersPanel } from "./Panels";
 
 export async function generateMetadata() {
   const { t } = await getT();
@@ -12,7 +12,7 @@ export async function generateMetadata() {
 }
 export const dynamic = "force-dynamic";
 
-const TABS = ["users", "org", "sms", "ai"] as const;
+const TABS = ["users", "org", "sms", "payout", "ai"] as const;
 
 export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const session = await requireSection("settings");
@@ -39,6 +39,8 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         <OrgPanel org={data.org} />
       ) : tab === "sms" ? (
         <SmsPanel sms={data.sms} />
+      ) : tab === "payout" ? (
+        <PayoutPanel payout={data.payout} />
       ) : (
         <AiPanel llm={data.llm} />
       )}

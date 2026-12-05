@@ -9,7 +9,7 @@ import { farmerScope } from "@/lib/farmers/queries";
 import { priceDelivery } from "@/lib/pricing";
 import { dispatchPayment, retryPayment, type Dispatched, type Hold } from "@/lib/bank/dispatch";
 import { deliverSms, queueSms } from "@/lib/sms/service";
-import { notifyBank } from "@/lib/bank/notify";
+import { afterDispatch } from "@/lib/bank/notify";
 import type { Key } from "@/i18n";
 import { getSetup } from "./queries";
 import { approvalCheck, canTransition } from "./state";
@@ -93,8 +93,8 @@ export async function approveDelivery(id: unknown): Promise<DecisionResult> {
     const text = smsId;
     after(() => deliverSms(text));
     if (!out.ok) return { ok: true, hold: out.hold };
-    const { clientId, paymentId } = out;
-    after(() => notifyBank(clientId, paymentId)); // webhook after the answer is sent; failures only go to the log
+    const sent = out;
+    after(() => afterDispatch(sent)); // webhook or mobile-money payout after the answer is sent; failures only go to the log
     return { ok: true };
   } catch (e) {
     console.error("Approve failed:", e);
@@ -158,7 +158,7 @@ export async function sendToBank(id: unknown): Promise<DecisionResult> {
     if (approvalCheck(session, d.recordedById) === "role") return { ok: false, error: E.role };
     const out: Dispatched = await db.$transaction((tx: Tx) => dispatchPayment(tx, { organizationId: session.organizationId, actorId: session.userId, deliveryId: d.id }));
     if (!out.ok) return { ok: false, error: HOLD_KEY[out.hold] };
-    after(() => notifyBank(out.clientId, out.paymentId));
+    after(() => afterDispatch(out));
     revalidateAll(d.id);
     return { ok: true };
   } catch (e) {
@@ -177,7 +177,7 @@ export async function retryFailedPayment(id: unknown): Promise<DecisionResult> {
     if (approvalCheck(session, d.recordedById) === "role") return { ok: false, error: E.role };
     const out: Dispatched = await db.$transaction((tx: Tx) => retryPayment(tx, { organizationId: session.organizationId, actorId: session.userId, deliveryId: d.id }));
     if (!out.ok) return { ok: false, error: HOLD_KEY[out.hold] };
-    after(() => notifyBank(out.clientId, out.paymentId));
+    after(() => afterDispatch(out));
     revalidateAll(d.id);
     return { ok: true };
   } catch (e) {

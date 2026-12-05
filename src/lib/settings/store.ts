@@ -1,6 +1,7 @@
 import { db, type Tx } from "@/lib/db";
 import { decrypt, encrypt } from "@/lib/crypto";
 import { resolveSmsConfig, type SmsConfig } from "./config";
+import { resolvePayoutConfig, type PayoutConfig } from "@/lib/payouts/core";
 
 /** Per-organisation settings. Every value is encrypted at rest and only read on the server. */
 export async function readSettings(organizationId: string, keys: string[]): Promise<Record<string, string | undefined>> {
@@ -33,5 +34,17 @@ export async function getSmsConfig(organizationId: string): Promise<SmsConfig> {
   } catch (e) {
     console.error("Could not read SMS settings, using the environment:", e);
     return resolveSmsConfig({}, process.env);
+  }
+}
+
+export const PAYOUT_KEYS = ["payout.mode", "payout.apiKey", "payout.privateKey", "payout.origin"];
+
+/** Mobile-money payout settings for one organisation. A read failure means "not switched on", so payments fall back to the bank. */
+export async function getPayoutConfig(organizationId: string): Promise<PayoutConfig> {
+  try {
+    return resolvePayoutConfig(await readSettings(organizationId, PAYOUT_KEYS), process.env);
+  } catch (e) {
+    console.error("Could not read payout settings, using the environment:", e);
+    return resolvePayoutConfig({}, process.env);
   }
 }

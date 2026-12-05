@@ -7,7 +7,7 @@ import Modal from "@/components/ui/Modal";
 import { LOCALES, LOCALE_NAMES, type Key } from "@/i18n";
 import { useT } from "@/i18n/client";
 import { SHOP_ROLES, type Role } from "@/lib/auth/permissions";
-import { saveLlm, saveOrganization, saveSms, type SettingsResult } from "@/lib/settings/actions";
+import { saveLlm, saveOrganization, savePayouts, saveSms, type SettingsResult } from "@/lib/settings/actions";
 import { createUser, resetUserPassword, updateUser, type UserResult } from "@/lib/users/actions";
 
 type U = { id: string; name: string; email: string; role: string; active: boolean; locale: string | null; centerId: string | null; centerName: string | null };
@@ -252,6 +252,43 @@ export function AiPanel({ llm }: { llm: { provider: string; model: string; hasKe
           </div>
         )}
       </Field>
+    </Card>
+  );
+}
+
+export function PayoutPanel({ payout }: { payout: { mode: string; origin: string; hasApiKey: boolean; hasPrivateKey: boolean } }) {
+  const t = useT();
+  const { run, busy, error } = useSave();
+  const [mode, setMode] = useState(payout.mode);
+  const [apiKey, setApiKey] = useState("");
+  const [privateKey, setPrivateKey] = useState("");
+  const [origin, setOrigin] = useState(payout.origin);
+  const [clear, setClear] = useState(false);
+  return (
+    <Card title={t("settings.payout.title")} help={t("settings.payout.help")} busy={busy} error={error} onSave={() => run(() => savePayouts({ mode, apiKey, privateKey, origin, clearKeys: clear }), t("settings.saved"), () => { setApiKey(""); setPrivateKey(""); setClear(false); })}>
+      <Field label={t("settings.payout.mode")}>
+        <select className="form-select" value={mode} onChange={(e) => setMode(e.target.value)}>
+          <option value="off">{t("settings.payout.modeOff")}</option>
+          <option value="mock">{t("settings.payout.modeMock")}</option>
+          <option value="sandbox">{t("settings.payout.modeSandbox")}</option>
+          <option value="live">{t("settings.payout.modeLive")}</option>
+        </select>
+      </Field>
+      <Field label={t("settings.payout.apiKey")} hint={payout.hasApiKey ? t("settings.payout.keySet") : undefined}>
+        <input className="form-control" type="password" autoComplete="new-password" value={apiKey} maxLength={200} onChange={(e) => setApiKey(e.target.value)} />
+      </Field>
+      <Field label={t("settings.payout.privateKey")} hint={payout.hasPrivateKey ? t("settings.payout.keySet") : t("settings.payout.privateKeyHelp")}>
+        <textarea className="form-control" rows={4} autoComplete="off" spellCheck={false} value={privateKey} maxLength={6000} onChange={(e) => setPrivateKey(e.target.value)} placeholder="-----BEGIN PRIVATE KEY-----" />
+      </Field>
+      <Field label={t("settings.payout.origin")} hint={t("settings.payout.originHelp")}>
+        <input className="form-control" value={origin} maxLength={120} onChange={(e) => setOrigin(e.target.value)} placeholder="https://app.example.co.tz" />
+      </Field>
+      {(payout.hasApiKey || payout.hasPrivateKey) && (
+        <div className="form-check mb-3">
+          <input className="form-check-input" type="checkbox" id="clrpay" checked={clear} onChange={(e) => setClear(e.target.checked)} />
+          <label className="form-check-label" htmlFor="clrpay">{t("settings.payout.clearKeys")}</label>
+        </div>
+      )}
     </Card>
   );
 }
