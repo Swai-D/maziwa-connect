@@ -105,6 +105,12 @@ describe("deliveries, money and trail", () => {
     expect(plan.lastDeliveryNumber).toBe(plan.deliveries.length);
   });
 
+  it("gives every delivery its own hard-to-guess tracking code", () => {
+    expect(new Set(plan.deliveries.map((d) => d.trackingCode)).size).toBe(plan.deliveries.length);
+    for (const d of plan.deliveries) expect(d.trackingCode).toMatch(/^[2-9A-HJKMNP-TV-Z]{10}$/);
+    expect(plan.sms.some((s) => /Track code|Msimbo wa kufuatilia/.test(s.body))).toBe(true);
+  });
+
   it("never puts anything in the future", () => {
     const t = NOW.getTime();
     for (const d of plan.deliveries) expect(d.createdAt.getTime()).toBeLessThanOrEqual(t);

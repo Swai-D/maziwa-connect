@@ -2,7 +2,8 @@ import { db } from "@/lib/db";
 
 /**
  * Failed-attempt limiter shared by every server instance, kept in the database so a restart or a second instance does not reset it.
- * Counting failures (not requests) keeps honest users unaffected. Anything that cannot be checked is treated as limited.
+ * Counting failures (not requests) keeps honest users unaffected. Anything that cannot be checked is refused (fail closed),
+ * but it is reported as `unavailable` so callers can tell the visitor the truth instead of "too many attempts".
  */
 export type Policy = { max: number; windowMs: number };
 const MIN15 = 15 * 60 * 1000;
@@ -72,13 +73,23 @@ export const dbStore: Store = {
   },
 };
 
-/** True when the key has used up its failures. If the check itself fails, answer true: safer to refuse than to let it through. */
-export async function isLimited(key: string, policy: Policy, store: Store = dbStore, now = Date.now()): Promise<boolean> {
+/** The outcome of one check. `unavailable` means the store could not be read, so the caller must still refuse (fail closed). */
+export type LimitStatus = "ok" | "limited" | "unavailable";
+
+/** The worst of several checks: a real limit outranks an unreadable store, which outranks ok. */
+export function worstLimit(statuses: LimitStatus[]): LimitStatus {
+  if (statuses.includes("limited")) return "limited";
+  if (statuses.includes("unavailable")) return "unavailable";
+  return "ok";
+}
+
+/** What the key has used up. If the check itself fails, answer `unavailable`: safer to refuse than to let it through. */
+export async function checkLimit(key: string, policy: Policy, store: Store = dbStore, now = Date.now()): Promise<LimitStatus> {
   try {
-    return (await store.count(key, now)) >= policy.max;
+    return (await store.count(key, now)) >= policy.max ? "limited" : "ok";
   } catch (e) {
     console.error("Rate limit check failed:", e);
-    return true;
+    return "unavailable";
   }
 }
 

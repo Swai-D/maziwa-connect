@@ -110,7 +110,7 @@ async function seedActivity(d: Demo, orgId: string, centerId: string) {
   await insertAll(plan.deliveries, (c) =>
     db.delivery.createMany({
       data: c.map((x) => ({
-        id: x.id, organizationId: orgId, number: x.number, centerId, farmerId: x.farmerId, recordedById: operator.id, litres: x.litres, temperatureC: x.temperatureC,
+        id: x.id, organizationId: orgId, number: x.number, trackingCode: x.trackingCode, centerId, farmerId: x.farmerId, recordedById: operator.id, litres: x.litres, temperatureC: x.temperatureC,
         measurements: x.measurements as Prisma.InputJsonValue, gradingProfileId: profile.id, grade: x.grade, pricePerLitre: x.pricePerLitre, totalAmount: x.totalAmount,
         status: x.status as never, rejectionReason: x.rejectionReason, approvedById: x.approvedById, approvedAt: x.approvedAt, createdAt: x.createdAt, updatedAt: lastEvent.get(x.id) ?? x.createdAt,
       })),
