@@ -56,7 +56,7 @@ export async function createShop(raw: Record<string, unknown>): Promise<Platform
         select: { id: true },
       })) as { id: string };
       await tx.center.create({ data: { organizationId: org.id, name: s.centerName, region: s.region } });
-      const owner = (await tx.user.create({ data: { organizationId: org.id, name: s.ownerName, email: s.ownerEmail, role: "ADMIN", passwordHash }, select: { id: true } })) as { id: string };
+      const owner = (await tx.user.create({ data: { organizationId: org.id, name: s.ownerName, email: s.ownerEmail, role: "ADMIN", passwordHash, mustChangePassword: true }, select: { id: true } })) as { id: string };
       await tx.gradingProfile.create({ data: { organizationId: org.id, name: DEFAULT_PROFILE_NAME, version: 1, active: true, rules: JSON.parse(JSON.stringify(DEFAULT_RULES)) } });
       await tx.priceList.create({
         data: {
@@ -277,7 +277,7 @@ export async function resetOwnerPassword(id: unknown): Promise<PlatformResult> {
     const password = tempPassword();
     const passwordHash = await hashPassword(password);
     await db.$transaction(async (tx: Tx) => {
-      await tx.user.updateMany({ where: { id: owner.id, organizationId: o.id }, data: { passwordHash } });
+      await tx.user.updateMany({ where: { id: owner.id, organizationId: o.id }, data: { passwordHash, mustChangePassword: true, passwordChangedAt: new Date(), sessionVersion: { increment: 1 } } });
       await audit(tx, session, o.id, o.name, "PLATFORM_OWNER_PASSWORD_RESET", null); // the password itself is never logged
     });
     return { ok: true, password };

@@ -62,6 +62,7 @@ export async function login(_prev: LoginState, form: FormData): Promise<LoginSta
     name: user.name,
     email: user.email,
     role: user.role,
+    sv: user.sessionVersion,
     ...(isLocale(user.locale ?? user.organization.defaultLocale)
       ? { locale: (user.locale ?? user.organization.defaultLocale) as "en" | "sw" }
       : {}),
@@ -78,6 +79,7 @@ export async function login(_prev: LoginState, form: FormData): Promise<LoginSta
     data: { organizationId: user.organizationId, actorId: user.id, action: "LOGIN", entity: "User", entityId: user.id },
   });
 
+  if (user.mustChangePassword) redirect("/account/password"); // a password someone else chose: pick your own first
   redirect(safeNext(form.get("next"), user.role) ?? homeFor(user.role));
 }
 
