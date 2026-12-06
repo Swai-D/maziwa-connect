@@ -37,7 +37,7 @@ export async function createUser(raw: Raw, password: unknown): Promise<UserResul
     if (await db.user.findUnique({ where: { email: v.value.email! }, select: { id: true } })) return { ok: false, error: "settings.users.err.exists" };
     const passwordHash = await hashPassword(password as string);
     await db.$transaction(async (tx: Tx) => {
-      const u = (await tx.user.create({ data: { organizationId: session.organizationId, name: v.value.name, email: v.value.email!, role: v.value.role, centerId: v.value.centerId, locale: v.value.locale, passwordHash }, select: { id: true } })) as { id: string };
+      const u = (await tx.user.create({ data: { organizationId: session.organizationId, name: v.value.name, email: v.value.email!, role: v.value.role, centerId: v.value.centerId, locale: v.value.locale, passwordHash, mustChangePassword: true }, select: { id: true } })) as { id: string };
       await recordAudit(tx, { organizationId: session.organizationId, actorId: session.userId, action: "USER_CREATE", entity: "User", entityId: u.id, label: v.value.email, changes: { role: { old: null, new: v.value.role } } });
     });
     revalidatePath("/settings");
@@ -69,7 +69,9 @@ export async function updateUser(id: unknown, raw: Raw, active: unknown): Promis
       const blocked = guardChange({ actorId: session.userId, targetId: u.id, targetRole: u.role, targetActive: u.active, newRole: v.value.role, newActive, activeAdmins });
       if (blocked) return blocked;
       const next = { name: v.value.name, role: v.value.role, centerId: v.value.centerId, locale: v.value.locale, active: newActive };
-      await tx.user.updateMany({ where: { id, organizationId: session.organizationId }, data: next });
+      // A changed role or a stopped account ends the person's older sessions straight away.
+      const ends = u.role !== v.value.role || u.active !== newActive;
+      await tx.user.updateMany({ where: { id, organizationId: session.organizationId }, data: ends ? { ...next, sessionVersion: { increment: 1 } } : next });
       await recordAudit(tx, { organizationId: session.organizationId, actorId: session.userId, action: "USER_UPDATE", entity: "User", entityId: id, label: u.email, changes: diffFields({ name: u.name, role: u.role, centerId: u.centerId, locale: u.locale, active: u.active } as Record<string, unknown>, next as Record<string, unknown>, ["name", "role", "centerId", "locale", "active"]) });
       return null;
     });
@@ -91,7 +93,7 @@ export async function resetUserPassword(id: unknown, password: unknown): Promise
   try {
     const passwordHash = await hashPassword(password as string);
     const ok = await db.$transaction(async (tx: Tx) => {
-      const r = await tx.user.updateMany({ where: { id, organizationId: session.organizationId }, data: { passwordHash } });
+      const r = await tx.user.updateMany({ where: { id, organizationId: session.organizationId }, data: { passwordHash, mustChangePassword: true, passwordChangedAt: new Date(), sessionVersion: { increment: 1 } } });
       if (r.count !== 1) return false;
       await recordAudit(tx, { organizationId: session.organizationId, actorId: session.userId, action: "USER_PASSWORD_RESET", entity: "User", entityId: id, changes: null });
       return true;
