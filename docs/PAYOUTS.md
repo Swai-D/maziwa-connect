@@ -6,8 +6,8 @@ Farmers who are paid to a bank account still go to the bank, exactly as before. 
 ## How a payment moves
 
 1. The manager approves the delivery (maker-checker is unchanged).
-2. If the farmer is paid by mobile money and the payout mode is on, the payment request is created under the built-in client **"Selcom (mobile money)"** and the delivery becomes *Sent to bank* (the status name is shared with the bank flow).
-3. The app signs a request and calls Selcom `POST /v1/transaction/process`. Selcom accepts it (*Bank approved*), then confirms (*Paid*) or refuses (*Failed*).
+2. If the farmer is paid by mobile money and the payout mode is on, the payment request is created under the built-in client **"Selcom (mobile money)"** and the delivery becomes *Sent for payment* (the same status a bank request gets).
+3. The app signs a request and calls Selcom `POST /v1/transaction/process`. Selcom accepts it (*Payment accepted*), then confirms (*Paid*) or refuses (*Failed*).
 4. On *Paid* the farmer gets the usual "paid" SMS, and the receipt reference is Selcom's receipt number.
 5. If Selcom is still working, the app asks again after a few seconds. After that, **Payments > Check status** (or `npm run payouts:reconcile` on a schedule) asks again. Asking never sends money.
 
@@ -56,7 +56,7 @@ Prepare (the day before): payout mode **Sandbox** (or Practice if the keys are l
 
 1. Record a delivery for that farmer (operator).
 2. Approve it as a different person (manager). Say: the person who recorded it cannot approve it.
-3. Open **Payments**: the request shows under "Selcom (mobile money)", then Bank approved, then Paid with Selcom's receipt. The farmer's phone gets the SMS.
+3. Open **Payments**: the request shows under "Selcom (mobile money)", then Payment accepted, then Paid with Selcom's receipt. The farmer's phone gets the SMS.
 4. Show the farmer's statement, the audit log (Logs) and the receipt check page.
 5. Show a failure on purpose in Practice mode: a farmer whose wallet number ends in 00. It shows Failed with a reason and a Retry button.
 6. Close with: "When our bank is ready, the same flow uses the bank API; nothing here changes."
