@@ -11,8 +11,8 @@ describe("farmer messages", () => {
     expect(buildSms("approved", "sw", facts)).toContain("imeidhinishwa");
   });
   it("says what was paid, with the bank reference", () => {
-    expect(buildSms("paid", "en", facts)).toBe("Agrismart: DL-000042 paid. TZS 22,550 sent. Bank ref TXN-77. Track code K7Q2M-9XD4R");
-    expect(buildSms("paid", "sw", { ...facts, bankReference: null })).toContain("Rejea ya benki -");
+    expect(buildSms("paid", "en", facts)).toBe("Agrismart: DL-000042 paid. TZS 22,550 sent. Ref TXN-77. Track code K7Q2M-9XD4R");
+    expect(buildSms("paid", "sw", { ...facts, bankReference: null })).toContain("Rejea -");
   });
   it("stays plain enough for one normal SMS", () => {
     for (const k of ["approved", "paid"] as const) for (const l of ["en", "sw"] as const) {

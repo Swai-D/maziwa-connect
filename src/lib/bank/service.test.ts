@@ -271,7 +271,7 @@ describe("sending to the bank", () => {
     S.bankClient.push({ id: "bankA", organizationId: "org1", active: true, kind: "BANK", createdAt: new Date() });
   };
 
-  it("creates the request and moves the delivery to Sent to bank", async () => {
+  it("creates the request and moves the delivery to Sent for payment", async () => {
     setup();
     const out = await dispatchPayment(h.db as never, args);
     expect(out).toMatchObject({ ok: true, clientId: "bankA" });
