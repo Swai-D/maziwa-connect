@@ -8,9 +8,9 @@ import { LOCALES, LOCALE_NAMES, type Key } from "@/i18n";
 import { useT } from "@/i18n/client";
 import { SHOP_ROLES, type Role } from "@/lib/auth/permissions";
 import { saveLlm, saveOrganization, savePayouts, saveSms, type SettingsResult } from "@/lib/settings/actions";
-import { createUser, resetUserPassword, updateUser, type UserResult } from "@/lib/users/actions";
+import { createUser, resetUserMfa, resetUserPassword, updateUser, type UserResult } from "@/lib/users/actions";
 
-type U = { id: string; name: string; email: string; role: string; active: boolean; locale: string | null; centerId: string | null; centerName: string | null };
+type U = { id: string; name: string; email: string; role: string; active: boolean; locale: string | null; centerId: string | null; centerName: string | null; mfa: boolean };
 type Center = { id: string; name: string };
 
 /** Runs a save, shows the result as a toast and refreshes the page. */
@@ -86,6 +86,9 @@ export function UsersPanel({ users, centers, meId }: { users: U[]; centers: Cent
                     <div className="d-flex gap-2 justify-content-end flex-wrap">
                       <button className="btn btn-sm btn-light" onClick={() => { setError(undefined); setForm({ id: u.id, name: u.name, email: u.email, role: u.role as Role, centerId: u.centerId ?? "", locale: u.locale ?? "", active: u.active, password: "" }); }}>{t("settings.users.edit")}</button>
                       <button className="btn btn-sm btn-light" onClick={() => { setError(undefined); setPw({ id: u.id, name: u.name, password: "" }); }}>{t("settings.users.resetPassword")}</button>
+                      {u.mfa && u.id !== meId && (
+                        <button className="btn btn-sm btn-light" onClick={() => { if (window.confirm(t("mfa.adminResetConfirm", { name: u.name }))) run(() => resetUserMfa(u.id), t("mfa.adminResetDone")); }}>{t("mfa.adminReset")}</button>
+                      )}
                       {u.id === meId && <span className="badge bg-primary-subtle text-primary align-self-center">•</span>}
                     </div>
                   </td>
