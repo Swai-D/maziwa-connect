@@ -6,6 +6,13 @@ explanations). This is a methodology and benchmark exercise. **It is not the mod
 farmers.** Farmers are scored by the transparent scorecard (see `docs/SCORING.md`) until the pilot
 produces our own repayment data.
 
+## Data and licence
+
+Download `Train.csv` yourself from the competition page (Zindi account and acceptance of the
+competition rules required). Zindi data is either open (CC BY-SA 4.0) or owned by Zindi and the
+host and not to be redistributed, depending on the competition: read the rules page of this
+competition before using it. **Do not commit the data** (`.gitignore` blocks `*.csv` and `*.zip`)
+and do not upload it to third-party tools. Only aggregate metrics are kept here.
 
 ## Run
 
