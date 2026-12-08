@@ -12,7 +12,9 @@ import { homeFor } from "@/lib/auth/permissions";
 import { safeNext } from "@/lib/auth/redirect";
 import { clientIp } from "@/lib/security/client-ip";
 import { checkLimit, clearFailures, dbStore, forIp, POLICIES, recordFailure, worstLimit } from "@/lib/security/rate-limit";
-import { SESSION_COOKIE, SESSION_TTL_SECONDS, signSession } from "@/lib/auth/session";
+import { SESSION_COOKIE } from "@/lib/auth/session";
+import { PENDING_COOKIE, PENDING_TTL_SECONDS, signPending } from "@/lib/auth/mfa";
+import { finishSignIn } from "@/lib/auth/sign-in";
 
 export type LoginState = { error?: string };
 
@@ -55,32 +57,14 @@ export async function login(_prev: LoginState, form: FormData): Promise<LoginSta
   // Right password, but the shop is switched off: say so plainly (only after the password is proven, so this reveals nothing to strangers).
   if (!canSignIn(accessState(user.organization))) return { error: t("login.suspended") };
 
-  const token = await signSession({
-    userId: user.id,
-    organizationId: user.organizationId,
-    centerId: user.centerId,
-    name: user.name,
-    email: user.email,
-    role: user.role,
-    sv: user.sessionVersion,
-    ...(isLocale(user.locale ?? user.organization.defaultLocale)
-      ? { locale: (user.locale ?? user.organization.defaultLocale) as "en" | "sw" }
-      : {}),
-  });
-  const jar = await cookies();
-  jar.set(SESSION_COOKIE, token, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: SESSION_TTL_SECONDS,
-  });
-  await db.auditLog.create({
-    data: { organizationId: user.organizationId, actorId: user.id, action: "LOGIN", entity: "User", entityId: user.id },
-  });
-
-  if (user.mustChangePassword) redirect("/account/password"); // a password someone else chose: pick your own first
-  redirect(safeNext(form.get("next"), user.role) ?? homeFor(user.role));
+  // Two-step verification: the password alone does not sign anyone in. A short-lived proof goes in a cookie and the code page finishes the job.
+  if (user.totpEnabledAt) {
+    const nextRaw = form.get("next");
+    const pending = await signPending({ userId: user.id, sv: user.sessionVersion, ...(typeof nextRaw === "string" && nextRaw ? { next: nextRaw } : {}) });
+    (await cookies()).set(PENDING_COOKIE, pending, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/login", maxAge: PENDING_TTL_SECONDS });
+    redirect("/login/verify");
+  }
+  return finishSignIn(user, form.get("next"));
 }
 
 export async function logout(): Promise<void> {
