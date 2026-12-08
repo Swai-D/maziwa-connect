@@ -149,6 +149,11 @@ model User {
   /// True while the person is still using a password someone else chose; they must pick their own first.
   mustChangePassword Boolean   @default(false)
   passwordChangedAt  DateTime?
+  /// Two-step verification: the authenticator secret (encrypted), when it was confirmed, and the last 30-second step accepted (so a code cannot be used twice).
+  totpSecretEnc      String?
+  totpEnabledAt      DateTime?
+  totpLastStep       Int?
+  recoveryCodes      RecoveryCode[]
   id             String       @id @default(cuid())
   organizationId String
   organization   Organization @relation(fields: [organizationId], references: [id])
@@ -615,4 +620,16 @@ model RateLimit {
   resetAt DateTime
 
   @@index([resetAt])
+}
+
+/// One-time codes for signing in without the phone. Only a hash is kept.
+model RecoveryCode {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  codeHash  String    @unique
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
 }

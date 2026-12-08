@@ -105,3 +105,24 @@ export async function resetUserPassword(id: unknown, password: unknown): Promise
     return { ok: false, error: "settings.err.server" };
   }
 }
+
+/** An admin switches off another person's two-step verification (a lost phone with no recovery codes). They set it up again at their next sign-in. Never your own: that would be a way around the code. */
+export async function resetUserMfa(id: unknown): Promise<UserResult> {
+  const session = await admin();
+  if (!session) return { ok: false, error: "settings.err.role" };
+  if (typeof id !== "string" || !id) return { ok: false, error: "settings.users.err.notFound" };
+  if (id === session.userId) return { ok: false, error: "mfa.err.self" };
+  try {
+    const ok = await db.$transaction(async (tx: Tx) => {
+      const r = await tx.user.updateMany({ where: { id, organizationId: session.organizationId }, data: { totpSecretEnc: null, totpEnabledAt: null, totpLastStep: null, sessionVersion: { increment: 1 } } });
+      if (r.count !== 1) return false;
+      await tx.recoveryCode.deleteMany({ where: { userId: id } });
+      await recordAudit(tx, { organizationId: session.organizationId, actorId: session.userId, action: "MFA_RESET", entity: "User", entityId: id, changes: null });
+      return true;
+    });
+    return ok ? { ok: true } : { ok: false, error: "settings.users.err.notFound" };
+  } catch (e) {
+    console.error("Reset two-step verification failed:", e);
+    return { ok: false, error: "settings.err.server" };
+  }
+}

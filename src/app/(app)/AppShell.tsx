@@ -145,6 +145,9 @@ export default function AppShell({
                 <Link href="/account/password" className="dropdown-item">
                   <i className="mdi mdi-key-variant font-size-16 align-middle me-1" /> {t("topbar.account")}
                 </Link>
+                <Link href="/account/security" className="dropdown-item">
+                  <i className="mdi mdi-shield-lock-outline font-size-16 align-middle me-1" /> {t("topbar.security")}
+                </Link>
                 <div className="dropdown-divider" />
                 <form action={logout}>
                   <button type="submit" className="dropdown-item">

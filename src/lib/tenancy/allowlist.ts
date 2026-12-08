@@ -5,6 +5,7 @@ export const ALLOWED: Record<string, string> = {
   "lib/platform/queries.ts::subscriptionPayment.aggregate": "Platform ledger: totals the platform's own revenue records across shops.",
   "lib/platform/queries.ts::paymentNotice.count": "Platform inbox: counts open 'we have paid' messages across shops.",
   "lib/platform/actions.ts::subscriptionPayment.count": "Plan deletion: checks whether any shop's payment used the plan, across shops.",
+  "app/login/verify/actions.ts::user.findUnique": "The code step finds the person from the signed, five-minute proof made after their password was right; every later write uses their own organisation.",
   "app/login/actions.ts::user.findUnique": "Sign-in finds the person by email, which is unique across the platform; the session then carries their organisation.",
   "app/track/page.tsx::delivery.findMany": "Public tracking: a random 10-character code (unique across shops) plus the last four phone digits, throttled; finds at most one delivery and shows only what the farmer was texted.",
   "lib/deliveries/actions.ts::delivery.findUnique": "Checks that a new tracking code is not used by any shop yet; codes are unique across the platform and only the id comes back.",

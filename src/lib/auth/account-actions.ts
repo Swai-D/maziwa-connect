@@ -5,6 +5,7 @@ import { db, type Tx } from "@/lib/db";
 import { recordAudit } from "@/lib/audit";
 import type { Key } from "@/i18n";
 import { checkLimit, clearFailures, POLICIES, recordFailure, worstLimit } from "@/lib/security/rate-limit";
+import { PAGE_OPTIONS, PASSWORD_PAGE } from "./gate";
 import { requireSession } from "./guard";
 import { hashPassword, verifyPassword } from "./password";
 import { validateNewPassword } from "./password-policy";
@@ -20,7 +21,7 @@ async function keepThisDevice(session: Awaited<ReturnType<typeof requireSession>
 
 /** A person changes their own password. Everyone else signed in as them, on other devices, is signed out. */
 export async function changePassword(current: unknown, next: unknown, confirm: unknown): Promise<AccountResult> {
-  const session = await requireSession({ readsOnly: true, allowPasswordChange: true }); // also works for someone who must change it, and in the read-only period
+  const session = await requireSession({ readsOnly: true, ...PAGE_OPTIONS[PASSWORD_PAGE] }); // also works for someone who must change it, before two-step set-up, and in the read-only period
   const key = `pwd|user|${session.userId}`;
   const status = worstLimit([await checkLimit(key, POLICIES.passwordChange)]);
   if (status === "limited") return { ok: false, error: "account.err.limited" };
@@ -58,7 +59,7 @@ export async function changePassword(current: unknown, next: unknown, confirm: u
 
 /** Sign out every other browser and phone, keeping this one. */
 export async function signOutOtherDevices(): Promise<AccountResult> {
-  const session = await requireSession({ readsOnly: true });
+  const session = await requireSession({ readsOnly: true, allowMfaSetup: true });
   try {
     const version = await db.$transaction(async (tx: Tx) => {
       await tx.user.updateMany({ where: { id: session.userId, organizationId: session.organizationId }, data: { sessionVersion: { increment: 1 } } });
