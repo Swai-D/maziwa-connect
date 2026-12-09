@@ -80,7 +80,9 @@ export const en = {
   },
   assistant: {
     subtitle: "Ask about your own deliveries, approvals and payments",
-    note: "Answers come only from your own records. The assistant never shows phone numbers or payout details, and it never decides a grade, a price or a payment.",
+    note: "Answers come only from your own records. The assistant never shows phone numbers or payout details, and it never decides a grade, a price or a payment. AI answers can be wrong: check important figures on their screen.",
+    byModel: "AI answer · {model}",
+    ai: { key: "The AI provider rejected the API key, so this is the built-in answer.", model: "The AI provider did not accept the model, so this is the built-in answer.", quota: "The AI quota or credit is used up, so this is the built-in answer.", limit: "The AI question limit is reached for now, so this is the built-in answer.", down: "The AI could not be reached, so this is the built-in answer.", empty: "The AI gave no answer, so this is the built-in answer." },
     placeholder: "Ask a question, e.g. how much milk today?",
     nothing: "Nothing recorded yet.",
     suggest: { today: "Milk collected today", week: "Litres this week", pending: "What is waiting for approval?", payments: "How much is unpaid?", grades: "Grade mix this month", farmers: "Top farmers this month" },
@@ -1394,7 +1396,11 @@ export const en = {
       apiKey: "API key",
       keySet: "A key is saved. Leave empty to keep it.",
       clearKey: "Remove the saved key",
-      err: { provider: "Choose a provider.", model: "Enter a model name." },
+      consent: "I agree that, to answer questions, what staff type and our shop's figures are sent to this AI provider, which may be outside Tanzania. Registered farmer names are replaced by codes first; phone numbers and payout details are not sent.",
+      privacy: "Privacy Policy",
+      test: "Test the connection",
+      testOk: "The model answered. The assistant is ready.",
+      err: { provider: "Choose a provider.", model: "Enter a model name.", newKey: "Enter the API key for the new provider.", consent: "Tick the agreement to switch on the AI model.", notReady: "Save a key and the agreement first." },
     },
   },
   logs: {

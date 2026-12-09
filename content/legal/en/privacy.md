@@ -1,8 +1,8 @@
 ---
 title: Privacy Policy
 summary: How {{service}} collects, uses, shares and protects personal data, and the rights people have over it.
-updated: 2026-12-03
-version: 1.0
+updated: 2026-12-08
+version: 1.1
 ---
 
 ## 1. About this policy
@@ -80,7 +80,7 @@ Our providers act on our instructions and are bound by contracts that require th
 ## 7. Scores, forecasts, AI and analysis
 
 - **Scores and forecasts.** Farmer scores, insurance eligibility checks, milk forecasts and early warnings are calculated from delivery records using published rules and statistics. They help people decide. They do not decide a grade, a price, a payment, a loan or an insurance cover, and staff always review them. The Models page in the application shows how each one works. A farmer may ask for a person to review any score or alert that concerns them.
-- **Assistant.** The assistant answers only from the signed-in person's own shop figures. It never shows phone numbers or payout details. At the date of this policy it does not send personal data to an outside AI provider. If that changes, we will update this policy first and require the shop's agreement.
+- **Assistant.** The assistant answers only from the signed-in person's own shop figures. It never shows phone numbers or payout details. By default it uses built-in answers and sends nothing outside the platform. A shop may switch on an AI model from a provider it chooses, using its own API key, after its administrator agrees in Settings. Then each question, recent conversation, and the shop's figures needed to answer are sent to that provider. Names of registered farmers are replaced by codes first, and long numbers and email addresses typed into a question are hidden. Other personal details that a person types may still be sent, so do not type them. The provider processes the data under its own terms with the shop, and may be outside Tanzania.
 - **Analysis and model improvement.** We use one controlled, de-identified source. Names, phone numbers, farmer numbers and free-text notes are removed. Shops, centres and farmers are replaced by one-way codes. Dates are reduced to the day or the month. Only farmers who gave the separate analysis consent are included, and a farmer who withdraws it disappears from this source at once. Analysts use personal, read-only logins that we approve in writing for a stated purpose and record in an access register. We do not try to re-identify anyone, and we do not allow others to.
 
 ## 8. Transfers outside Tanzania

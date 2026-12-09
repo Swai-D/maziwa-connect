@@ -1,8 +1,8 @@
 ---
 title: Sera ya Faragha
 summary: Jinsi {{service}} inavyokusanya, kutumia, kushiriki na kulinda taarifa binafsi, na haki ambazo watu wanazo juu yake.
-updated: 2026-12-03
-version: 1.0
+updated: 2026-12-08
+version: 1.1
 ---
 
 ## 1. Kuhusu sera hii
@@ -80,7 +80,7 @@ Watoa huduma wetu wanatenda kwa maelekezo yetu na wamefungwa na mikataba inayowa
 ## 7. Alama, utabiri, akili bandia (AI) na uchambuzi
 
 - **Alama na utabiri.** Alama za wakulima, ukaguzi wa ustahiki wa bima, utabiri wa maziwa na tahadhari za mapema hukokotolewa kutokana na rekodi za uwasilishaji kwa kutumia kanuni na takwimu zilizo wazi. Zinawasaidia watu kuamua. Haziamui daraja, bei, malipo, mkopo wala bima, na wafanyakazi huzipitia daima. Ukurasa wa Mifumo ndani ya programu unaeleza kila moja inavyofanya kazi. Mkulima anaweza kuomba mtu apitie alama au tahadhari yoyote inayomhusu.
-- **Msaidizi.** Msaidizi hujibu kutokana na takwimu za duka la mtumiaji aliyeingia tu. Haonyeshi namba za simu wala taarifa za malipo. Tarehe ya sera hii, haitumi taarifa binafsi kwa mtoa huduma wa AI wa nje. Hilo likibadilika, tutasasisha sera hii kwanza na kuhitaji makubaliano ya duka.
+- **Msaidizi.** Msaidizi hujibu kutokana na takwimu za duka la mtumiaji aliyeingia tu. Haonyeshi namba za simu wala taarifa za malipo. Kwa kawaida hutumia majibu yaliyojengwa ndani ya mfumo na hatumi chochote nje ya jukwaa. Duka linaweza kuwasha modeli ya AI ya mtoa huduma linayemchagua, kwa kutumia ufunguo wake wa API, baada ya msimamizi wake kukubali kwenye Mipangilio. Hapo kila swali, mazungumzo ya karibuni, na takwimu za duka zinazohitajika kujibu hutumwa kwa mtoa huduma huyo. Majina ya wakulima waliosajiliwa hubadilishwa kuwa misimbo kwanza, na namba ndefu na anwani za barua pepe zilizoandikwa kwenye swali hufichwa. Taarifa nyingine binafsi ambazo mtu anaandika zinaweza bado kutumwa, hivyo usiziandike. Mtoa huduma huchakata taarifa hizo chini ya masharti yake na duka, na anaweza kuwa nje ya Tanzania.
 - **Uchambuzi na kuboresha mifumo.** Tunatumia chanzo kimoja kinachodhibitiwa na kisichotambulisha mtu. Majina, namba za simu, namba za wakulima na maelezo ya maandishi huondolewa. Maduka, vituo na wakulima hubadilishwa kuwa misimbo isiyorudishika. Tarehe hupunguzwa hadi siku au mwezi. Ni wakulima waliotoa idhini tofauti ya uchambuzi pekee wanaojumuishwa, na mkulima anayeiondoa hupotea kwenye chanzo hiki mara moja. Wachambuzi hutumia akaunti binafsi za kusoma tu ambazo tunaziidhinisha kwa maandishi kwa madhumuni yaliyotajwa na kuziandika kwenye daftari la ufikiaji. Hatujaribu kumtambua mtu yeyote, na hatuwaruhusu wengine kufanya hivyo.
 
 ## 8. Uhamishaji nje ya Tanzania
