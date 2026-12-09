@@ -5,7 +5,9 @@ import { db, type Tx } from "@/lib/db";
 import { requireSection } from "@/lib/auth/guard";
 import { recordAudit } from "@/lib/audit";
 import { isLocale, type Key } from "@/i18n";
-import { writeSettings } from "./store";
+import { getLlmConfig, readSettings, writeSettings, LLM_KEYS } from "./store";
+import { isProvider } from "@/lib/assistant/providers";
+import { callModel } from "@/lib/assistant/llm";
 import { normalizePem } from "@/lib/payouts/core";
 
 export type SettingsResult = { ok: true } | { ok: false; error: Key };
@@ -63,21 +65,28 @@ export async function saveSms(raw: { mode: unknown; username: unknown; password:
   }
 }
 
-export async function saveLlm(raw: { provider: unknown; model: unknown; apiKey: unknown; clearKey: unknown }): Promise<SettingsResult> {
+export async function saveLlm(raw: { provider: unknown; model: unknown; apiKey: unknown; clearKey: unknown; consent: unknown }): Promise<SettingsResult> {
   const session = await admin();
   if (!session) return { ok: false, error: "settings.err.role" };
-  if (raw.provider !== "anthropic" && raw.provider !== "openai") return { ok: false, error: "settings.ai.err.provider" };
-  const model = text(raw.model, 80);
+  if (!isProvider(raw.provider)) return { ok: false, error: "settings.ai.err.provider" };
+  const model = text(raw.model, 120);
   if (!model) return { ok: false, error: "settings.ai.err.model" };
   const key = typeof raw.apiKey === "string" ? raw.apiKey.trim().slice(0, 300) : "";
   try {
+    const saved = await readSettings(session.organizationId, LLM_KEYS);
+    const keepsKey = !key && raw.clearKey !== true && !!saved["llm.apiKey"];
+    // A saved key belongs to one company: never send it to another.
+    if (keepsKey && (saved["llm.provider"] ?? "anthropic") !== raw.provider) return { ok: false, error: "settings.ai.err.newKey" };
+    const hasKey = raw.clearKey !== true && (!!key || keepsKey);
+    if (hasKey && raw.consent !== true) return { ok: false, error: "settings.ai.err.consent" };
     await db.$transaction(async (tx: Tx) => {
       await writeSettings(tx, session.organizationId, {
         "llm.provider": raw.provider as string,
         "llm.model": model,
+        "llm.consent": hasKey ? (saved["llm.consent"] ?? new Date().toISOString()) : null,
         ...(raw.clearKey === true ? { "llm.apiKey": null } : key ? { "llm.apiKey": key } : {}),
       });
-      await recordAudit(tx, { organizationId: session.organizationId, actorId: session.userId, action: "SETTINGS_AI", entity: "Setting", entityId: "llm", label: `${raw.provider} ${model}`, changes: { provider: { old: null, new: raw.provider }, model: { old: null, new: model }, ...(key || raw.clearKey === true ? { apiKey: { old: "••••", new: raw.clearKey === true ? "removed" : "changed" } } : {}) } });
+      await recordAudit(tx, { organizationId: session.organizationId, actorId: session.userId, action: "SETTINGS_AI", entity: "Setting", entityId: "llm", label: `${raw.provider} ${model}`, changes: { provider: { old: null, new: raw.provider }, model: { old: null, new: model }, consent: { old: null, new: hasKey }, ...(key || raw.clearKey === true ? { apiKey: { old: "••••", new: raw.clearKey === true ? "removed" : "changed" } } : {}) } });
     });
     revalidatePath("/settings");
     return { ok: true };
@@ -113,4 +122,14 @@ export async function savePayouts(raw: { mode: unknown; apiKey: unknown; private
     console.error("Save payout settings failed:", e);
     return { ok: false, error: "settings.err.server" };
   }
+}
+
+/** Sends one tiny question with the saved settings, so a wrong key or model shows up here and not in front of a user. */
+export async function testLlm(): Promise<SettingsResult> {
+  const session = await admin();
+  if (!session) return { ok: false, error: "settings.err.role" };
+  const cfg = await getLlmConfig(session.organizationId);
+  if (!cfg) return { ok: false, error: "settings.ai.err.notReady" };
+  const r = await callModel({ ...cfg, system: "Reply with the single word OK.", messages: [{ role: "user", content: "Connection test." }] });
+  return r.ok ? { ok: true } : { ok: false, error: `assistant.ai.${r.error}` };
 }

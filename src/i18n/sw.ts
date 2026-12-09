@@ -82,7 +82,9 @@ export const sw: Dict = {
   },
   assistant: {
     subtitle: "Uliza kuhusu uwasilishaji, idhini na malipo yako mwenyewe",
-    note: "Majibu yanatoka kwenye rekodi zako pekee. Msaidizi haonyeshi namba za simu wala taarifa za malipo, na haamui daraja, bei wala malipo.",
+    note: "Majibu yanatoka kwenye rekodi zako pekee. Msaidizi haonyeshi namba za simu wala taarifa za malipo, na haamui daraja, bei wala malipo. Majibu ya AI yanaweza kukosea: hakiki takwimu muhimu kwenye skrini husika.",
+    byModel: "Jibu la AI · {model}",
+    ai: { key: "Mtoa huduma wa AI amekataa ufunguo wa API, hivyo hili ni jibu la kawaida la mfumo.", model: "Mtoa huduma wa AI hajakubali modeli hiyo, hivyo hili ni jibu la kawaida la mfumo.", quota: "Kiwango au salio la AI limeisha, hivyo hili ni jibu la kawaida la mfumo.", limit: "Kikomo cha maswali ya AI kimefikiwa kwa sasa, hivyo hili ni jibu la kawaida la mfumo.", down: "AI haikupatikana, hivyo hili ni jibu la kawaida la mfumo.", empty: "AI haikutoa jibu, hivyo hili ni jibu la kawaida la mfumo." },
     placeholder: "Uliza swali, mfano maziwa ya leo ni kiasi gani?",
     nothing: "Bado hakuna kilichorekodiwa.",
     suggest: { today: "Maziwa yaliyokusanywa leo", week: "Lita za wiki hii", pending: "Nini kinasubiri idhini?", payments: "Kiasi gani hakijalipwa?", grades: "Madaraja ya mwezi huu", farmers: "Wakulima bora wa mwezi huu" },
@@ -1396,7 +1398,11 @@ export const sw: Dict = {
       apiKey: "Ufunguo wa API",
       keySet: "Ufunguo umehifadhiwa. Acha wazi kuuendeleza.",
       clearKey: "Ondoa ufunguo uliohifadhiwa",
-      err: { provider: "Chagua mtoa huduma.", model: "Weka jina la modeli." },
+      consent: "Nakubali kwamba, ili maswali yajibiwe, wanachoandika wafanyakazi na takwimu za duka letu vinatumwa kwa mtoa huduma huyu wa AI, ambaye anaweza kuwa nje ya Tanzania. Majina ya wakulima waliosajiliwa hubadilishwa kuwa misimbo kwanza; namba za simu na taarifa za malipo hazitumwi.",
+      privacy: "Sera ya Faragha",
+      test: "Jaribu muunganisho",
+      testOk: "Modeli imejibu. Msaidizi yuko tayari.",
+      err: { provider: "Chagua mtoa huduma.", model: "Weka jina la modeli.", newKey: "Weka ufunguo wa API wa mtoa huduma mpya.", consent: "Weka alama ya makubaliano ili kuwasha modeli ya AI.", notReady: "Hifadhi kwanza ufunguo na makubaliano." },
     },
   },
   logs: {

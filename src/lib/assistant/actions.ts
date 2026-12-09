@@ -8,14 +8,59 @@ import { getFigures } from "@/lib/figures";
 import { formatLitres, formatTzs, startOfTodayEAT } from "@/lib/ui/format";
 import type { Key } from "@/i18n";
 import { detectIntent, type Intent } from "./intents";
+import { checkLimit, recordFailure, worstLimit } from "@/lib/security/rate-limit";
+import { getLlmConfig } from "@/lib/settings/store";
+import { buildContext, systemPrompt } from "./context";
+import { callModel, type Message } from "./llm";
 
 export type Row = { label: string; value: string; grade?: string };
-export type Answer = { ok: true; intent: Intent; data: Record<string, string | number>; rows: Row[] } | { ok: false; error: Key };
+export type Answer =
+  | { ok: true; ai: true; text: string; model: string }
+  | { ok: true; ai?: false; intent: Intent; data: Record<string, string | number>; rows: Row[]; notice?: Key }
+  | { ok: false; error: Key; notice?: Key };
+export type PastTurn = { q: string; a: string };
+
+// Every model call costs the shop money. These counters reuse the shared rate-limit table.
+const PER_USER = { max: 40, windowMs: 60 * 60_000 };
+const PER_SHOP = { max: 500, windowMs: 24 * 60 * 60_000 };
+
+const pastMessages = (history: unknown, mask: (s: string) => string): Message[] =>
+  (Array.isArray(history) ? history.slice(-4) : []).flatMap((h: Partial<PastTurn> | null) =>
+    h && typeof h.q === "string" && typeof h.a === "string"
+      ? [{ role: "user" as const, content: mask(h.q.slice(0, 500)) }, { role: "assistant" as const, content: mask(h.a.slice(0, 2000)) }]
+      : [],
+  );
+
+/** Uses the shop's chosen AI model when one is switched on. Otherwise, or if the call fails, the built-in answers. */
+export async function ask(question: unknown, history?: unknown): Promise<Answer> {
+  const session = await requireSection("assistant", { readsOnly: true });
+  const text = typeof question === "string" ? question.trim().slice(0, 500) : "";
+  const cfg = text ? await getLlmConfig(session.organizationId) : null;
+  if (!cfg) return builtIn(session, text);
+
+  let notice: Key;
+  try {
+    const keys = [`ai|user|${session.userId}`, `ai|shop|${session.organizationId}`] as const;
+    const limit = worstLimit([await checkLimit(keys[0], PER_USER), await checkLimit(keys[1], PER_SHOP)]);
+    if (limit === "ok") {
+      await recordFailure(keys[0], PER_USER); // counts the attempt, not a failure
+      await recordFailure(keys[1], PER_SHOP);
+      const { facts, masker } = await buildContext(session, text);
+      const messages: Message[] = [...pastMessages(history, masker.mask), { role: "user", content: masker.mask(text) }];
+      const r = await callModel({ ...cfg, system: systemPrompt(facts, session.locale ?? "en"), messages });
+      if (r.ok) return { ok: true, ai: true, text: masker.unmask(r.text), model: cfg.model };
+      notice = `assistant.ai.${r.error}`;
+    } else notice = limit === "limited" ? "assistant.ai.limit" : "assistant.ai.down";
+  } catch (e) {
+    console.error("Assistant model call failed:", e);
+    notice = "assistant.ai.down";
+  }
+  return { ...(await builtIn(session, text)), notice } as Answer;
+}
 
 /** Answers from the signed-in person's own figures only (their organisation, and their center for center users). It reads
  *  counts and totals; it never returns phone numbers or payout details and never decides a grade, price or payment. */
-export async function ask(question: unknown): Promise<Answer> {
-  const session = await requireSection("assistant", { readsOnly: true });
+async function builtIn(session: Awaited<ReturnType<typeof requireSection>>, question: string): Promise<Answer> {
   const intent = detectIntent(question);
   const locale = session.locale ?? "en";
   const scope = farmerScope(session);

@@ -24,7 +24,8 @@ export default function Chat() {
     setTurns((x) => [...x, { q: clean, a: null }]);
     let a: Answer;
     try {
-      a = await ask(clean);
+      const history = turns.flatMap((x) => (x.a?.ok && x.a.ai ? [{ q: x.q, a: x.a.text }] : []));
+      a = await ask(clean, history);
     } catch {
       a = { ok: false, error: "assistant.err.server" };
     }
@@ -49,10 +50,16 @@ export default function Chat() {
               <div className="mt-2 bg-light rounded px-3 py-2">
                 {!turn.a ? (
                   <span className="text-muted">{t("common.pleaseWait")}</span>
+                ) : turn.a.ok && turn.a.ai ? (
+                  <>
+                    <div style={{ whiteSpace: "pre-wrap" }}>{turn.a.text}</div>
+                    <div className="text-muted dx-s mt-1"><i className="bx bx-bot me-1" />{t("assistant.byModel", { model: turn.a.model })}</div>
+                  </>
                 ) : !turn.a.ok ? (
                   <span className="text-danger">{t(turn.a.error)}</span>
                 ) : (
                   <>
+                    {turn.a.notice && <div className="text-warning dx-s mb-1"><i className="bx bx-error me-1" />{t(turn.a.notice)}</div>}
                     <div>{t(`assistant.answer.${turn.a.intent}` as Key, turn.a.data)}</div>
                     {turn.a.rows.length > 0 && (
                       <ul className="list-unstyled mb-0 mt-2 dx-s">
@@ -70,7 +77,7 @@ export default function Chat() {
           <div ref={end} />
         </div>
         <form className="d-flex gap-2" onSubmit={(e) => { e.preventDefault(); void send(text); }}>
-          <input className="form-control" value={text} maxLength={300} placeholder={t("assistant.placeholder")} onChange={(e) => setText(e.target.value)} aria-label={t("assistant.placeholder")} />
+          <input className="form-control" value={text} maxLength={500} placeholder={t("assistant.placeholder")} onChange={(e) => setText(e.target.value)} aria-label={t("assistant.placeholder")} />
           <button className="btn btn-primary" disabled={busy || !text.trim()}><i className="bx bx-send" /></button>
         </form>
       </div>

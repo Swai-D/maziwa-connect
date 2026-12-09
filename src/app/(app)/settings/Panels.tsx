@@ -1,5 +1,6 @@
 "use client";
 
+import { PROVIDERS, PROVIDER_IDS, isProvider } from "@/lib/assistant/providers";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useToast } from "@/components/ui/Feedback";
@@ -7,7 +8,7 @@ import Modal from "@/components/ui/Modal";
 import { LOCALES, LOCALE_NAMES, type Key } from "@/i18n";
 import { useT } from "@/i18n/client";
 import { SHOP_ROLES, type Role } from "@/lib/auth/permissions";
-import { saveLlm, saveOrganization, savePayouts, saveSms, type SettingsResult } from "@/lib/settings/actions";
+import { saveLlm, testLlm, saveOrganization, savePayouts, saveSms, type SettingsResult } from "@/lib/settings/actions";
 import { createUser, resetUserMfa, resetUserPassword, updateUser, type UserResult } from "@/lib/users/actions";
 
 type U = { id: string; name: string; email: string; role: string; active: boolean; locale: string | null; centerId: string | null; centerName: string | null; mfa: boolean };
@@ -230,22 +231,24 @@ export function SmsPanel({ sms }: { sms: { mode: string; username: string; from:
   );
 }
 
-export function AiPanel({ llm }: { llm: { provider: string; model: string; hasKey: boolean } }) {
+export function AiPanel({ llm }: { llm: { provider: string; model: string; hasKey: boolean; consent: boolean } }) {
   const t = useT();
   const { run, busy, error } = useSave();
   const [provider, setProvider] = useState(llm.provider);
-  const [model, setModel] = useState(llm.model);
+  const [model, setModel] = useState(llm.model || (isProvider(llm.provider) ? PROVIDERS[llm.provider].models[0] : ""));
   const [apiKey, setApiKey] = useState("");
   const [clear, setClear] = useState(false);
+  const [consent, setConsent] = useState(llm.consent);
   return (
-    <Card title={t("settings.ai.title")} help={t("settings.ai.help")} busy={busy} error={error} onSave={() => run(() => saveLlm({ provider, model, apiKey, clearKey: clear }), t("settings.saved"), () => { setApiKey(""); setClear(false); })}>
+    <Card title={t("settings.ai.title")} help={t("settings.ai.help")} busy={busy} error={error} onSave={() => run(() => saveLlm({ provider, model, apiKey, clearKey: clear, consent }), t("settings.saved"), () => { setApiKey(""); setClear(false); })}>
       <Field label={t("settings.ai.provider")}>
-        <select className="form-select" value={provider} onChange={(e) => setProvider(e.target.value)}>
-          <option value="anthropic">Anthropic</option>
-          <option value="openai">OpenAI</option>
+        <select className="form-select" value={provider} onChange={(e) => { const p = e.target.value; setProvider(p); if (isProvider(p)) setModel(PROVIDERS[p].models[0]); }}>
+          {PROVIDER_IDS.map((p) => <option key={p} value={p}>{PROVIDERS[p].label}</option>)}
         </select>
       </Field>
-      <Field label={t("settings.ai.model")} hint={t("settings.ai.modelHelp")}><input className="form-control" value={model} maxLength={80} onChange={(e) => setModel(e.target.value)} /></Field>
+      <Field label={t("settings.ai.model")} hint={t("settings.ai.modelHelp")}><input className="form-control" list="ai-models" value={model} maxLength={120} onChange={(e) => setModel(e.target.value)} />
+        <datalist id="ai-models">{isProvider(provider) && PROVIDERS[provider].models.map((m) => <option key={m} value={m} />)}</datalist>
+      </Field>
       <Field label={t("settings.ai.apiKey")} hint={llm.hasKey ? t("settings.ai.keySet") : undefined}>
         <input className="form-control" type="password" autoComplete="new-password" value={apiKey} maxLength={300} onChange={(e) => setApiKey(e.target.value)} />
         {llm.hasKey && (
@@ -255,6 +258,13 @@ export function AiPanel({ llm }: { llm: { provider: string; model: string; hasKe
           </div>
         )}
       </Field>
+      <div className="form-check mb-3">
+        <input className="form-check-input" type="checkbox" id="aiconsent" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+        <label className="form-check-label" htmlFor="aiconsent">{t("settings.ai.consent")} <a href="/privacy" target="_blank" rel="noreferrer">{t("settings.ai.privacy")}</a></label>
+      </div>
+      {llm.hasKey && llm.consent && (
+        <button type="button" className="btn btn-sm btn-outline-primary mb-3" disabled={busy} onClick={() => run(() => testLlm(), t("settings.ai.testOk"))}>{t("settings.ai.test")}</button>
+      )}
     </Card>
   );
 }
